@@ -87,7 +87,7 @@ pub fn install(lua: &Lua) -> Result<()> {
     g.set("extractVersion", func(lua, |lua, a| {
         match crate::utils::extract_version(&arg_str(&a, 0).unwrap_or_default(), &arg_str(&a, 1).unwrap_or_default()) {
             Some(v) => one(s(lua, &v)?),
-            None => none(),
+            None => one(Value::Boolean(false)),
         }
     })?)?;
     g.set("isDefined", func(lua, |lua, a| {
