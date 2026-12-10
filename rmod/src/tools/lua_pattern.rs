@@ -448,6 +448,58 @@ pub fn gsub_fn(s: &str, pat: &str, max_n: Option<usize>, mut f: impl FnMut(&str,
     (String::from_utf8_lossy(&out).into_owned(), n)
 }
 
+/// `gsub_fn` on raw bytes: Lua strings are bytes, and a capture such as
+/// `([^*])` can hold half of a UTF-8 char, which `gsub_fn` would turn into U+FFFD.
+/// `f(whole, captures)`; a position capture is given as its decimal text.
+pub fn gsub_bytes_fn(src: &[u8], pat: &str, max_n: Option<usize>, mut f: impl FnMut(&[u8], &[Vec<u8>]) -> Option<Vec<u8>>) -> (Vec<u8>, usize) {
+    let p = pat.as_bytes();
+    let (anchor, pat0) = if p.first() == Some(&b'^') { (true, 1) } else { (false, 0) };
+    let max_n = max_n.unwrap_or(usize::MAX);
+    let mut out: Vec<u8> = Vec::with_capacity(src.len());
+    let mut s1 = 0;
+    let mut n = 0;
+    while n < max_n {
+        let mut ms = new_ms(src, &p[pat0..]);
+        let e = do_match(&mut ms, s1, 0);
+        if let Some(e) = e {
+            n += 1;
+            let k = if ms.level == 0 { 1 } else { ms.level };
+            let caps: Vec<Vec<u8>> = (0..k)
+                .map(|i| {
+                    if i >= ms.level {
+                        return src[s1..e].to_vec();
+                    }
+                    match ms.capture[i] {
+                        (st, CapLen::Position) => (st + 1).to_string().into_bytes(),
+                        (st, CapLen::Len(l)) => src[st..st + l].to_vec(),
+                        (_, CapLen::Unclosed) => panic!("unfinished capture"),
+                    }
+                })
+                .collect();
+            match f(&src[s1..e], &caps) {
+                Some(r) => out.extend_from_slice(&r),
+                None => out.extend_from_slice(&src[s1..e]),
+            }
+        }
+        match e {
+            Some(e) if e > s1 => s1 = e,
+            _ => {
+                if s1 < src.len() {
+                    out.push(src[s1]);
+                    s1 += 1;
+                } else {
+                    break;
+                }
+            }
+        }
+        if anchor {
+            break;
+        }
+    }
+    out.extend_from_slice(&src[s1.min(src.len())..]);
+    (out, n)
+}
+
 /// `s:gsub(pat, repl)` with a string replacement (`%0`..`%9`, `%%`).
 pub fn gsub(s: &str, pat: &str, repl: &str) -> String {
     gsub_n(s, pat, repl, None).0
@@ -478,6 +530,20 @@ pub fn gsub_n(s: &str, pat: &str, repl: &str, max_n: Option<usize>) -> (String, 
     })
 }
 
+/// `pcall(string.match, s, pat, init)`: Err(message) for a malformed pattern
+/// (needed where Lmod builds a pattern from user text).
+// shortcut: the matcher panics on bad patterns, so this catches the panic
+// with the panic hook silenced; switch to a Result-based matcher if it is hot.
+pub fn try_lmatch(s: &str, pat: &str, init: i64) -> Result<Option<Vec<Cap>>, String> {
+    let prev = std::panic::take_hook();
+    std::panic::set_hook(Box::new(|_| {}));
+    let r = std::panic::catch_unwind(|| lmatch(s, pat, init));
+    std::panic::set_hook(prev);
+    r.map_err(|e| {
+        e.downcast_ref::<&str>().map(|m| m.to_string()).or_else(|| e.downcast_ref::<String>().cloned()).unwrap_or_default()
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -492,6 +558,8 @@ mod tests {
         assert!(find("abc", "^b", 1, false).is_none());
         assert_eq!(match1("f(a(b)c)", "%b()"), Some("(a(b)c)".into()));
         assert_eq!(match1("THE (quick) fox", "%f[%a]%a+"), Some("THE".into()));
+        assert_eq!(try_lmatch("ab", "a(b", 1), Err("unfinished capture".into()));
+        assert_eq!(try_lmatch("ab", "a", 1), Ok(Some(vec![Cap::Str("a".into())])));
     }
 
     #[test]
