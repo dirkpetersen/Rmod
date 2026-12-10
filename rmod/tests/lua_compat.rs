@@ -99,7 +99,8 @@ fn tcl_files() -> (Vec<PathBuf>, Vec<PathBuf>) {
         let head: Vec<u8> = std::fs::read(&p).unwrap_or_default().into_iter().take(8).collect();
         if is_tcl_rc(&p) {
             rc.push(p);
-        } else if head.starts_with(b"#%Module") {
+        } else if head.starts_with(b"#%Module") && name(&p) != "use.own" {
+            // use.own (skipped) creates ~/privatemodules and prints when it is missing
             mf.push(p);
         }
     }

@@ -217,7 +217,8 @@ mod tests {
             }
         }
         for (dir, _, files) in dirs {
-            for f in files.iter().filter(|f| !f.starts_with('.') && !f.ends_with(".lua")) {
+            // use.own creates ~/privatemodules and prints when it is missing: not a test input
+            for f in files.iter().filter(|f| !f.starts_with('.') && !f.ends_with(".lua") && f.as_str() != "use.own") {
                 let mf = format!("{dir}/{f}");
                 if !std::fs::read_to_string(&mf).is_ok_and(|s| s.starts_with("#%Module")) || n >= 60 {
                     continue;

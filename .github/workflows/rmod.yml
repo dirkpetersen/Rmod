@@ -37,6 +37,7 @@ jobs:
         if: ${{ failure() }}
         run: |
           for f in rt/*/t1/*/test.failed; do
+            [ -e "$f" ] || continue
             d=`dirname $f`
             echo ">>>> $d/err.txt"; diff -c $d/_err.left $d/_err.right
             echo ">>>> $d/out.txt"; diff -c $d/_out.left $d/_out.right
