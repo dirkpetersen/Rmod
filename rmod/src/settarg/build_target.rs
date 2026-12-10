@@ -1,7 +1,7 @@
 //! Port of settarg/BuildTarget.lua.
 
 use std::collections::BTreeMap;
-use std::env::var;
+use crate::tools::bytes::var;
 
 use crate::lval::{LKey, LTbl};
 use crate::settarg::base_shell::SettargShell;

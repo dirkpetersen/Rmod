@@ -48,7 +48,7 @@ fn echo(s: &str) {
     shell().echo(&[s]);
 }
 fn err_write(s: &str) {
-    let _ = std::io::stderr().write_all(s.as_bytes());
+    let _ = std::io::stderr().write_all(&crate::tools::bytes::encode(s));
 }
 fn cache_build() -> Option<CacheTbls> {
     let cache = Cache::singleton(CacheOpts { build_cache: true, ..Default::default() });
@@ -279,7 +279,7 @@ pub fn keyword(args: &[String]) {
 
 /// LastError(): `module last-error`.
 pub fn last_error(_args: &[String]) {
-    if let Ok(b64) = std::env::var(utils::last_error_var_name()) {
+    if let Ok(b64) = crate::tools::bytes::var(utils::last_error_var_name()) {
         err_write(&crate::tools::base64::decode64(&b64));
     }
 }
@@ -572,7 +572,7 @@ fn l_reset(print_msg: bool) {
 
 /// l_collectionDir(mode)
 fn l_collection_dir(write: bool) -> Vec<String> {
-    let home = std::env::var("HOME").unwrap_or_default();
+    let home = crate::tools::bytes::var("HOME").unwrap_or_default();
     let mut a = vec![path_join(&[&home, ".config/lmod"])];
     if !write {
         a.push(path_join(&[&home, ".lmod.d"]));

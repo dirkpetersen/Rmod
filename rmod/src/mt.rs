@@ -410,7 +410,7 @@ impl MT {
     /// l_new(self, s, restoreFn): parse a serialized MT (or None: fresh from env).
     pub fn new(s: Option<&str>, restore_fn: Option<&str>) -> MT {
         dbg::start(&["MT l_new(s,restoreFn:", restore_fn.unwrap_or("false"), ")"]);
-        let current_mpath = std::env::var(MODULE_PATH).ok();
+        let current_mpath = crate::tools::bytes::var(MODULE_PATH).ok();
         dbg::print(&["currentMPATH: ", current_mpath.as_deref().unwrap_or("nil"), "\n"]);
         let Some(s) = s else {
             let mut o = MT::blank();
@@ -1328,7 +1328,7 @@ impl MT {
             dbg::print(&["mt after purge", &ss, "\n"]);
         }
         for (k, v) in crate::utils::build_mt_env_t(&s) {
-            std::env::set_var(k, v);
+            crate::tools::bytes::set_var(k, v);
         }
         MT::reset_singleton();
         remove_env_mt();
@@ -1336,7 +1336,7 @@ impl MT {
         let var_t = frame_stk.borrow().var_t();
         FrameStk::clear(false);
         dbg::print(&["Setting MODULEPATH to: ", &saved_mpath, "\n"]);
-        std::env::set_var(MODULE_PATH, &saved_mpath);
+        crate::tools::bytes::set_var(MODULE_PATH, &saved_mpath);
         let frame_stk = FrameStk::singleton_with_var_t(var_t);
         let mt = frame_stk.borrow().mt();
         {
@@ -1454,7 +1454,7 @@ impl MT {
             load_str = Some(a.iter().map(|e| e.name.as_str()).collect::<Vec<_>>().join(":"));
             file_str = Some(a.iter().map(|e| e.fn_.as_str()).collect::<Vec<_>>().join(":"));
         }
-        let old_v = std::env::var("LOADEDMODULES").ok();
+        let old_v = crate::tools::bytes::var("LOADEDMODULES").ok();
         dbg::print(&["RTM: oldV: ", old_v.as_deref().unwrap_or("nil"), ", loadStr: ", load_str.as_deref().unwrap_or("nil"), "\n"]);
         let status = old_v != load_str;
         (status, load_str, file_str)
@@ -1747,7 +1747,7 @@ fn build_family_prefix() -> Vec<String> {
 /// __removeEnvMT(): unset `_ModuleTable_Sz_` and `_ModuleTableNNN_`.
 pub fn remove_env_mt() {
     let sz_str = "_ModuleTable_Sz_";
-    let nblks: usize = std::env::var(sz_str).ok().and_then(|v| v.trim().parse().ok()).unwrap_or(0);
+    let nblks: usize = crate::tools::bytes::var(sz_str).ok().and_then(|v| v.trim().parse().ok()).unwrap_or(0);
     std::env::remove_var(sz_str);
     for i in 1..=nblks {
         std::env::remove_var(format!("_ModuleTable{i:03}_"));

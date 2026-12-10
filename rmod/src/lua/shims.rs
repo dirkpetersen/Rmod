@@ -80,7 +80,7 @@ pub fn install(lua: &Lua) -> Result<()> {
         let (d, f) = file_ops::split_file_name(&arg_str(&a, 0).unwrap_or_default());
         Ok(Variadic::from_iter([s(lua, &d)?, s(lua, &f)?]))
     })?)?;
-    g.set("realpath", func(lua, |lua, a| match arg_str(&a, 0).and_then(|p| std::fs::canonicalize(p).ok()) {
+    g.set("realpath", func(lua, |lua, a| match arg_str(&a, 0).and_then(|p| std::fs::canonicalize(crate::tools::bytes::path(p)).ok()) {
         Some(p) => one(s(lua, &p.to_string_lossy())?),
         None => none(),
     })?)?;
@@ -419,7 +419,7 @@ fn uname(fmt: &str) -> String {
 /// Minimal luaposix: getenv, setenv, uname, realpath, access.
 fn posix_module(lua: &Lua) -> Result<Table> {
     let t = lua.create_table()?;
-    t.set("getenv", func(lua, |lua, a| match arg_str(&a, 0).and_then(|n| std::env::var(n).ok()) {
+    t.set("getenv", func(lua, |lua, a| match arg_str(&a, 0).and_then(|n| crate::tools::bytes::var(n).ok()) {
         Some(v) => one(s(lua, &v)?),
         None => none(),
     })?)?;
@@ -442,7 +442,7 @@ fn posix_module(lua: &Lua) -> Result<Table> {
 fn lfs_module(lua: &Lua) -> Result<Table> {
     let t = lua.create_table()?;
     t.set("attributes", func(lua, |lua, a| {
-        let Some(md) = arg_str(&a, 0).and_then(|p| std::fs::metadata(p).ok()) else { return none() };
+        let Some(md) = arg_str(&a, 0).and_then(|p| std::fs::metadata(crate::tools::bytes::path(p)).ok()) else { return none() };
         use std::os::unix::fs::MetadataExt;
         let mode = if md.is_dir() { "directory" } else if md.is_file() { "file" } else { "other" };
         let at = lua.create_table()?;
@@ -461,8 +461,8 @@ fn lfs_module(lua: &Lua) -> Result<Table> {
     t.set("dir", func(lua, |lua, a| {
         let path = arg_str(&a, 0).unwrap_or_default();
         let mut names = vec![".".to_string(), "..".to_string()];
-        match std::fs::read_dir(&path) {
-            Ok(rd) => names.extend(rd.filter_map(|e| e.ok()).map(|e| e.file_name().to_string_lossy().into_owned())),
+        match std::fs::read_dir(crate::tools::bytes::path(&path)) {
+            Ok(rd) => names.extend(rd.filter_map(|e| e.ok()).map(|e| crate::tools::bytes::decode_os(&e.file_name()))),
             Err(e) => return Err(lua_error(format!("cannot open {path}: {e}"))),
         }
         let idx = RefCell::new(0usize);

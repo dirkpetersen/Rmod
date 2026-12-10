@@ -180,7 +180,7 @@ fn gather() -> ConfigInput {
         usr_cache_dir: crate::my_globals::usr_cache_dir(),
         lua_version: "Lua 5.1".into(),
         posix_version: "rmod".into(),
-        modulepath: std::env::var("MODULEPATH").ok(),
+        modulepath: crate::tools::bytes::var("MODULEPATH").ok(),
         rc_files_real: rc_files.iter().map(|f| std::fs::canonicalize(f).map_or(f.clone(), |p| p.display().to_string())).collect(),
         rc_files,
         sc_descript: rlrc

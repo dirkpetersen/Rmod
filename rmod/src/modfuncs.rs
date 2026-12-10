@@ -71,7 +71,7 @@ fn one(v: Value) -> Result<Args> {
 }
 
 fn lstr(lua: &Lua, s: &str) -> Result<Value> {
-    Ok(Value::String(lua.create_string(s)?))
+    Ok(Value::String(lua.create_string(crate::tools::bytes::encode(s))?))
 }
 
 fn opt_str(lua: &Lua, s: Option<String>) -> Result<Value> {
@@ -298,7 +298,7 @@ fn l_build_arg_table(cmd_name: &str, args: &Args) -> (ArgT, MNameSlots) {
         Value::Table(t) => {
             for (k, v) in t.raw_pairs().unwrap_or_default() {
                 if let (Value::String(k), Some(v)) = (k, to_lval(&v)) {
-                    a.named.insert(LKey::Str(String::from_utf8_lossy(&k.as_bytes().unwrap_or_default()).into_owned()), v);
+                    a.named.insert(LKey::Str(crate::tools::bytes::decode(&k.as_bytes().unwrap_or_default())), v);
                 }
             }
             let n = t.len().unwrap_or(0) as i64;
@@ -1072,7 +1072,7 @@ pub fn lmod_error_exit(msg: Option<&str>) -> ! {
     if let Some(msg) = msg {
         let b64 = crate::tools::base64::encode64(msg);
         if !crate::utils::quiet() {
-            let _ = std::io::stderr().write_all(msg.as_bytes());
+            let _ = std::io::stderr().write_all(&crate::tools::bytes::encode(msg));
         }
         let n = crate::utils::last_error_var_name();
         let mut v = crate::var::Var::new(n, None, false, None);
@@ -1148,7 +1148,7 @@ pub fn purge(_lua: &Lua, args: Args) -> Result<Args> {
 pub fn protected_getenv(lua: &Lua, args: Args) -> Result<Args> {
     let Value::Table(t) = arg(&args, 0) else { return Err(crate::lua::bridge::lua_error("protected_getenv: table expected")) };
     let name = to_string_opt(&t.get::<_, Value>(1)?).unwrap_or_default();
-    if let Ok(r) = std::env::var(&name) {
+    if let Ok(r) = crate::tools::bytes::var(&name) {
         return one(lstr(lua, &r)?);
     }
     let default_v = to_string_opt(&t.get::<_, Value>(2)?).unwrap_or_else(|| format!("${name}"));

@@ -83,7 +83,7 @@ impl Pkg {
             pkg_version: mc.my_module_version().unwrap_or_default(),
             pkg_name_ver: mc.my_module_full_name().unwrap_or_default(),
             display_name: tget(t, "display_name").unwrap_or_else(|| pkg_name.clone()),
-            pkg_root: tget(t, "pkgRoot").unwrap_or_else(|| std::env::var("SITE_PACKAGE_ROOT").unwrap_or_else(|_| "/opt/apps".into())),
+            pkg_root: tget(t, "pkgRoot").unwrap_or_else(|| crate::tools::bytes::var("SITE_PACKAGE_ROOT").unwrap_or_else(|_| "/opt/apps".into())),
             pkg_name,
             pkg_base: String::new(),
             level: tnum(t, "level", 0),
@@ -187,7 +187,7 @@ impl Pkg {
     pub fn module_dir(&self) -> String {
         let level = self.level;
         let mut a: Vec<String> = Vec::new();
-        a.extend(std::env::var("MODULEPATH_ROOT").ok());
+        a.extend(crate::tools::bytes::var("MODULEPATH_ROOT").ok());
         match level {
             0 => a.push("Compiler".into()),
             1 => a.push("MPI".into()),

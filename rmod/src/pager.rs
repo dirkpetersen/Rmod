@@ -17,7 +17,7 @@ pub fn pager(f: &mut dyn Write, s: &str) {
     let p = S_PAGER.with(|c| {
         c.borrow_mut()
             .get_or_insert_with(|| {
-                let path = std::env::var("PATH").unwrap_or_default();
+                let path = crate::tools::bytes::var("PATH").unwrap_or_default();
                 let lmod_pager = cosmic::value("LMOD_PAGER").unwrap_or_else(|| "less".into());
                 build_pager(&lmod_pager, &path, connected2_term())
             })
@@ -33,12 +33,12 @@ pub fn pager(f: &mut dyn Write, s: &str) {
 
 /// bypassPager(f, ...): write `s` to `f`.
 pub fn bypass_pager(f: &mut dyn Write, s: &str) {
-    let _ = f.write_all(s.as_bytes());
+    let _ = f.write_all(&crate::tools::bytes::encode(s));
 }
 
 /// usePager(f, ...): pipe `s` through the pager (output to stderr).
 pub fn use_pager(_f: &mut dyn Write, s: &str) {
-    let path = std::env::var("PATH").unwrap_or_default();
+    let path = crate::tools::bytes::var("PATH").unwrap_or_default();
     let (p, _) = find_in_path(&cosmic::value("LMOD_PAGER").unwrap_or_else(|| "less".into()), &path);
     let _ = page(s, Some(&p), &cosmic::value("LMOD_PAGER_OPTS").unwrap_or_default());
 }
@@ -58,12 +58,12 @@ pub fn build_pager(lmod_pager: &str, path: &str, connected_to_term: bool) -> Opt
 /// pager(io.stderr, text): pipe through `LESS=<opts> <pager> 1>&2`, or write to stderr when `pager` is None.
 pub fn page(text: &str, pager: Option<&str>, pager_opts: &str) -> std::io::Result<()> {
     let Some(p) = pager else {
-        return std::io::stderr().write_all(text.as_bytes());
+        return std::io::stderr().write_all(&crate::tools::bytes::encode(text));
     };
     let mut child = Command::new("/bin/sh")
         .args(["-c", &format!("LESS={pager_opts} {p} 1>&2")])
         .stdin(Stdio::piped())
         .spawn()?;
-    let _ = child.stdin.take().unwrap().write_all(text.as_bytes());
+    let _ = child.stdin.take().unwrap().write_all(&crate::tools::bytes::encode(text));
     child.wait().map(|_| ())
 }

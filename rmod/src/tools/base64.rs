@@ -4,7 +4,7 @@ const CHARS: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0
 
 /// `encode64(data)`
 pub fn encode64(data: &str) -> String {
-    let d = data.as_bytes();
+    let d = &*crate::tools::bytes::encode(data);
     let mut out = String::with_capacity(d.len().div_ceil(3) * 4);
     for spos in (0..d.len()).step_by(3) {
         let b = |i: usize| d.get(spos + i).copied().unwrap_or(0) as usize;
@@ -39,7 +39,7 @@ pub fn decode64(data: &str) -> String {
             }
         }
     }
-    String::from_utf8_lossy(&out).into_owned()
+    crate::tools::bytes::decode(&out)
 }
 
 #[cfg(test)]

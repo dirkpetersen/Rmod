@@ -31,7 +31,7 @@ impl Exec {
     pub fn expand(&self) {
         let mut out = std::io::stdout();
         for v in &self.a {
-            let _ = write!(out, "{};\n", gsub(v, ";%s*$", ""));
+            let _ = out.write_all(&crate::tools::bytes::encode(&format!("{};\n", gsub(v, ";%s*$", ""))));
         }
     }
 }

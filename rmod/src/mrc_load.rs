@@ -25,7 +25,7 @@ pub fn mrc_load(fname: &str) -> Vec<LTbl> {
     let s_fn = path_regularize(fname, false);
     S_FN.with(|f| *f.borrow_mut() = Some(s_fn.clone()));
     if extname(&s_fn) == ".lua" {
-        let status = match std::fs::read(&s_fn) {
+        let status = match std::fs::read(crate::tools::bytes::path(&s_fn)) {
             Ok(bytes) => {
                 let whole = String::from_utf8_lossy(&bytes).into_owned();
                 dbg::start(&["RC_File(", &s_fn, ")"]);

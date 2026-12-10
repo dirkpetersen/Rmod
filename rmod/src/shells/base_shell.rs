@@ -78,7 +78,7 @@ thread_local! {
 pub fn out(s: &str) {
     let done = CAPTURE.with(|c| c.borrow_mut().as_mut().map(|c| c.0.push_str(s)).is_some());
     if !done {
-        let _ = std::io::stdout().write_all(s.as_bytes());
+        let _ = std::io::stdout().write_all(&crate::tools::bytes::encode(s));
     }
 }
 
@@ -86,7 +86,7 @@ pub fn out(s: &str) {
 pub fn err(s: &str) {
     let done = CAPTURE.with(|c| c.borrow_mut().as_mut().map(|c| c.1.push_str(s)).is_some());
     if !done {
-        let _ = std::io::stderr().write_all(s.as_bytes());
+        let _ = std::io::stderr().write_all(&crate::tools::bytes::encode(s));
     }
 }
 
@@ -103,7 +103,7 @@ pub fn capture_output<R>(f: impl FnOnce() -> R) -> (R, String, String) {
 struct ErrSink;
 impl Write for ErrSink {
     fn write(&mut self, b: &[u8]) -> std::io::Result<usize> {
-        err(&String::from_utf8_lossy(b));
+        err(&crate::tools::bytes::decode(b));
         Ok(b.len())
     }
     fn flush(&mut self) -> std::io::Result<()> {
@@ -291,7 +291,7 @@ pub fn echo_quoted(args: &[&str], quote: impl Fn(&str) -> String) {
 pub fn echo_pager(args: &[&str]) {
     std::env::remove_var("LC_ALL");
     crate::pager::pager(&mut ErrSink, &args.concat());
-    std::env::set_var("LC_ALL", "C");
+    crate::tools::bytes::set_var("LC_ALL", "C");
 }
 
 /// `t.vstr` of a shell function: Some((bash body, csh body)), None = unset.

@@ -2,7 +2,7 @@
 
 use crate::lval::LVal;
 use crate::tools::file_ops::path_join;
-use std::env::var;
+use crate::tools::bytes::var;
 
 /// findFileInTree(fn): nearest dir at or above cwd (but not "/") holding `fname`.
 pub fn find_file_in_tree(fname: &str) -> Option<String> {

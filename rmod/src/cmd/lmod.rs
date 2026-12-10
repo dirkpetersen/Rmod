@@ -251,7 +251,7 @@ fn find_cmd(user_cmd: &str) -> Option<(&'static str, &'static CmdT)> {
 }
 
 fn err_write(s: &str) {
-    let _ = std::io::stderr().write_all(s.as_bytes());
+    let _ = std::io::stderr().write_all(&crate::tools::bytes::encode(s));
 }
 
 /// `os.exit(0)` after the info options.
@@ -309,7 +309,7 @@ pub fn main(args: Vec<String>) -> i32 {
         dbg::start(&["lmod(", &args.join(" "), ")"]);
         dbg::print(&["Date: ", &crate::tools::file_ops::os_date(), "\n"]);
         dbg::print(&["Lmod Version: ", &version::name(), "\n"]);
-        dbg::print(&["LOADEDMODULES: ", &std::env::var("LOADEDMODULES").unwrap_or_else(|_| "nil".into()), "\n"]);
+        dbg::print(&["LOADEDMODULES: ", &crate::tools::bytes::var("LOADEDMODULES").unwrap_or_else(|_| "nil".into()), "\n"]);
         dbg::print(&["shellNm: ", &shell_nm, ", Shell:name(): ", &shell().name(), "\n"]);
     }
 

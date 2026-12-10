@@ -1,7 +1,7 @@
 //! Port of settarg/ModifyPath.lua.
 
 use crate::settarg::cmd_line_options::option_tbl;
-use std::env::var;
+use crate::tools::bytes::var;
 
 /// ModifyPath(): put $TARG into PATH (replacing the old $TARG), sets option_tbl().env_vars_tbl["PATH"].
 pub fn modify_path() {

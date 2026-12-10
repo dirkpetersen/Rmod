@@ -42,7 +42,7 @@ pub fn term_width_env() -> i64 {
             env.push((v.to_string(), val));
         }
     }
-    let get = |k| std::env::var(k).ok();
+    let get = |k| crate::tools::bytes::var(k).ok();
     term_width_from(get("LMOD_TERM_WIDTH").as_deref(), get("COLUMNS").as_deref(), |w| {
         ask_system(w, std::env::var_os("TERM").is_some(), &env)
     })

@@ -83,7 +83,7 @@ pub fn main(args: Vec<String>) -> i32 {
             mpath_a.push(my_path);
         }
     }
-    std::env::set_var("MODULEPATH", mpath_a.join(":"));
+    crate::tools::bytes::set_var("MODULEPATH", mpath_a.join(":"));
     setenv_lmod_version(); // push Lmod version info into env for modulefiles.
 
     if debug > 0 || dbglvl.is_some() {
@@ -178,7 +178,7 @@ pub fn main(args: Vec<String>) -> i32 {
 
 /// `Use_Preload` mList: LOADEDMODULES plus each module's sn.
 fn preload_m_list() -> String {
-    let m_list = std::env::var("LOADEDMODULES").unwrap_or_default();
+    let m_list = crate::tools::bytes::var("LOADEDMODULES").unwrap_or_default();
     let mut a = Vec::new();
     for m in split(&m_list, ":") {
         if let Some(i) = m.rfind('/') {

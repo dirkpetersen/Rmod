@@ -31,7 +31,7 @@ pub fn project_dir() -> PathBuf {
 /// binary's own dir in an install). The install wrappers set `RMOD_CMD_DIR`
 /// to their own dir (Lua: dirname of arg[0]).
 pub fn cmd_dir() -> String {
-    if let Ok(d) = std::env::var("RMOD_CMD_DIR") {
+    if let Ok(d) = crate::tools::bytes::var("RMOD_CMD_DIR") {
         return d;
     }
     let d = match (std::env::var_os("RMOD_ROOT"), install_exe_dir()) {
@@ -67,7 +67,7 @@ fn with_sed(mut t: Init<'_>) -> Init<'_> {
 }
 
 fn getenv(n: &str) -> Option<String> {
-    std::env::var(n).ok()
+    crate::tools::bytes::var(n).ok()
 }
 
 fn s(v: &str) -> Option<Option<LVal>> {

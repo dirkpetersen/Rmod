@@ -10,7 +10,7 @@ pub fn lmod_system_execute(cmd: &str) {
     let mut new_t: Vec<(&str, String)> = Vec::new();
     for (k, c) in [("LD_LIBRARY_PATH", "LMOD_LD_LIBRARY_PATH"), ("LD_PRELOAD", "LMOD_LD_PRELOAD")] {
         // Lua only restores vars that were set before (newT[k] = nil is skipped).
-        if let Ok(old) = std::env::var(k) {
+        if let Ok(old) = crate::tools::bytes::var(k) {
             new_t.push((k, old));
         }
         setenv_posix(k, Some(&cosmic::value(c).unwrap_or_default()));
@@ -27,12 +27,12 @@ mod tests {
     #[test]
     fn runs_and_restores() {
         crate::my_globals::init_cosmic();
-        std::env::set_var("LD_PRELOAD", "");
+        crate::tools::bytes::set_var("LD_PRELOAD", "");
         let out = std::env::temp_dir().join(format!("rmod_lse_{}.txt", std::process::id()));
         super::lmod_system_execute(&format!("echo \"[$LD_LIBRARY_PATH]\" > {}", out.display()));
         let want = crate::tools::cosmic::value("LMOD_LD_LIBRARY_PATH").unwrap_or_default();
         assert_eq!(std::fs::read_to_string(&out).unwrap(), format!("[{want}]\n"));
         let _ = std::fs::remove_file(out);
-        assert_eq!(std::env::var("LD_PRELOAD").as_deref(), Ok(""));
+        assert_eq!(crate::tools::bytes::var("LD_PRELOAD").as_deref(), Ok(""));
     }
 }

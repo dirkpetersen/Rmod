@@ -223,7 +223,7 @@ fn l_has_inherit(fn_: &str) -> bool {
     if fn_.is_empty() || !is_file(fn_) {
         return false;
     }
-    match std::fs::read(fn_) {
+    match std::fs::read(crate::tools::bytes::path(fn_)) {
         Ok(b) => lfind(&String::from_utf8_lossy(&b), "inherit%s*%("),
         Err(_) => false,
     }
@@ -554,7 +554,7 @@ impl Hub {
                 Some(fn_) => {
                     g::show_results_push(&prt_hdr());
                     if raw {
-                        let whole = std::fs::read(&fn_).map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default();
+                        let whole = std::fs::read(crate::tools::bytes::path(&fn_)).map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default();
                         g::show_results_push(&whole);
                     } else {
                         let mt = fstk.borrow().mt();

@@ -101,7 +101,7 @@ fn keep_file(f: &str) -> bool {
 /// l_checkValidTCLModulefileReal(fn): the first 20 bytes start with "#%Module".
 fn check_valid_tcl_modulefile(f: &str) -> bool {
     use std::io::Read;
-    let Ok(file) = std::fs::File::open(f) else { return false };
+    let Ok(file) = std::fs::File::open(crate::tools::bytes::path(f)) else { return false };
     let mut buf = Vec::new();
     let _ = file.take(20).read_to_end(&mut buf);
     buf.starts_with(b"#%Module")
@@ -109,9 +109,9 @@ fn check_valid_tcl_modulefile(f: &str) -> bool {
 
 /// l_walk_link(path): follow one level of symlink.
 fn walk_link(path: &str) -> Option<String> {
-    let attr = std::fs::symlink_metadata(path).ok()?;
+    let attr = std::fs::symlink_metadata(crate::tools::bytes::path(path)).ok()?;
     if attr.file_type().is_symlink() {
-        let rl = std::fs::read_link(path).ok()?;
+        let rl = std::fs::read_link(crate::tools::bytes::path(path)).ok()?;
         return Some(path_join(&[&dirname(path), &rl.to_string_lossy()]));
     }
     Some(path.to_string())
@@ -180,7 +180,7 @@ fn walk(
     dbg::start(&["DirTree: l_walk(mrc,mpath:\"", mpath, "\", path:\"", path, "\", dirA, fileT, brokenA, regularFn)"]);
     let mut default_a = Vec::new();
     // Not a directory or no rx access: read_dir fails or the entries cannot be stat'ed.
-    let rd = match (std::fs::metadata(path), std::fs::read_dir(path)) {
+    let rd = match (std::fs::metadata(crate::tools::bytes::path(path)), std::fs::read_dir(crate::tools::bytes::path(path))) {
         (Ok(a), Ok(rd)) if a.is_dir() => rd,
         _ => {
             dbg::fini("DirTree: l_walk");
@@ -190,12 +190,12 @@ fn walk(
     let uid = user_id();
 
     for entry in rd.flatten() {
-        let f = entry.file_name().to_string_lossy().into_owned();
+        let f = crate::tools::bytes::decode_os(&entry.file_name());
         if !keep_file(&f) {
             continue;
         }
         let file = path_join(&[path, &f]);
-        let attr = if f == "default" { std::fs::symlink_metadata(&file) } else { std::fs::metadata(&file) };
+        let attr = if f == "default" { std::fs::symlink_metadata(crate::tools::bytes::path(&file)) } else { std::fs::metadata(crate::tools::bytes::path(&file)) };
         let Ok(attr) = attr else { continue };
         let kind = mode(&attr);
         let perm = attr.permissions().mode();

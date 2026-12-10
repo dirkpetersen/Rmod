@@ -37,7 +37,7 @@ fn l_build_rc() -> ReadLmodRC {
         path_join(&[&cmd_dir, "../../etc/lmodrc.lua"]),
         path_join(&[&config_dir, "lmodrc.lua"]),
         "/etc/lmodrc.lua".to_string(),
-        path_join(&[&std::env::var("HOME").unwrap_or_default(), ".lmodrc.lua"]),
+        path_join(&[&crate::tools::bytes::var("HOME").unwrap_or_default(), ".lmodrc.lua"]),
     ];
     let lmodrc_env = cosmic::value("LMOD_RC").unwrap_or_default();
     if !lmodrc_env.is_empty() {

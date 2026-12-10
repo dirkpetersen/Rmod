@@ -432,7 +432,7 @@ fn dbg_ma(name: &str, m_a: &[MRef]) {
 fn stderr_write(parts: &[&str]) {
     let mut e = std::io::stderr();
     for p in parts {
-        let _ = e.write_all(p.as_bytes());
+        let _ = e.write_all(&crate::tools::bytes::encode(p));
     }
 }
 
@@ -609,7 +609,7 @@ pub fn unsetenv(_mc: &dyn MainControl, a: &ArgT) {
     let value = a.str(2);
     let respect = a.pos.get(2).cloned().flatten().is_some_and(|v| v.truthy());
     dbg::start(&["MainControl:unsetenv(\"", &name, "\", \"", value.as_deref().unwrap_or("nil"), "\")"]);
-    if respect && std::env::var(&name).ok() != value {
+    if respect && crate::tools::bytes::var(&name).ok() != value {
         dbg::print(&["Respecting old value"]);
         dbg::fini("MainControl:unsetenv");
         return;
@@ -634,14 +634,14 @@ pub fn pushenv(_mc: &dyn MainControl, a: &ArgT) {
     };
     dbg::start(&["MainControl:pushenv(\"", &name, "\", \"", value.as_deref().unwrap_or("nil"), "\")"]);
     let stack_name = create_stack_name(&name);
-    let v64 = match std::env::var(&name) {
+    let v64 = match crate::tools::bytes::var(&name) {
         Ok(v) => crate::tools::base64::encode64(&v),
         Err(_) => "false".to_string(),
     };
     with_var(&name, None, false, None, |v| v.set(value.as_deref()));
 
     let nodups = false;
-    match std::env::var(&stack_name) {
+    match crate::tools::bytes::var(&stack_name) {
         Err(_) => {
             // Save old variable at top of stack that is only 1 deep.
             let var = Var::new(&stack_name, Some(&v64), nodups, Some(":"));
