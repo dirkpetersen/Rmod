@@ -533,8 +533,9 @@ Inst_Settarg: $(SETTARG_SOURCE)
 	$(MAKE) FILELIST="$^" DIRLOC=$(DESTDIR)$(SETTARG) GIT_VERSION=$(GIT_VERSION) __installMe
 
 
+# settarg_cmd is a sh wrapper for rmod, so "@path_to_lua@ settarg_cmd" must not start lua.
 Inst_Lmod_MF: $(LMOD_MF_SOURCE)
-	$(MAKE) FILELIST="$^" DIRLOC=$(DESTDIR)$(LMOD_MF) GIT_VERSION=$(GIT_VERSION) __installMe
+	$(MAKE) FILELIST="$^" DIRLOC=$(DESTDIR)$(LMOD_MF) GIT_VERSION=$(GIT_VERSION) PATH_TO_LUA= __installMe
 
 clean:
 	$(RM) config.log *.o
