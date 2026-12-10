@@ -1021,7 +1021,7 @@ pub fn hierarchy_a(lua: &Lua, args: Args) -> Result<Args> {
 }
 
 /// moduleStackTraceBack(msg)
-pub fn module_stack_trace_back_str(msg: Option<&str>) -> String {
+pub fn module_stack_trace_back(msg: Option<&str>) -> String {
     use crate::tools::beautiful_tbl::{BeautifulTbl, BeautifulTblArgs};
     let frame_stk = crate::frame_stk::FrameStk::singleton();
     if frame_stk.borrow().empty() {
@@ -1041,8 +1041,8 @@ pub fn module_stack_trace_back_str(msg: Option<&str>) -> String {
     format!("{msg}{}", bt.build_tbl())
 }
 
-pub fn module_stack_trace_back(lua: &Lua, args: Args) -> Result<Args> {
-    one(lstr(lua, &module_stack_trace_back_str(to_string_opt(&arg(&args, 0)).as_deref()))?)
+pub fn module_stack_trace_back_lua(lua: &Lua, args: Args) -> Result<Args> {
+    one(lstr(lua, &module_stack_trace_back(to_string_opt(&arg(&args, 0)).as_deref()))?)
 }
 
 pub fn require_full_name(_lua: &Lua, _args: Args) -> Result<Args> {
@@ -1056,6 +1056,27 @@ pub fn require_full_name(_lua: &Lua, _args: Args) -> Result<Args> {
         mc.error(&t);
     }
     none()
+}
+
+/// LmodErrorExit(msg): write msg (unless quiet), store it base64 in
+/// __LMOD_LAST_ERROR through the shell, report failure and exit 1.
+pub fn lmod_error_exit(msg: Option<&str>) -> ! {
+    use std::io::Write;
+    let sh = crate::shells::base_shell::shell();
+    if let Some(msg) = msg {
+        let b64 = crate::tools::base64::encode64(msg);
+        if !crate::utils::quiet() {
+            let _ = std::io::stderr().write_all(msg.as_bytes());
+        }
+        let n = crate::utils::last_error_var_name();
+        let mut v = crate::var::Var::new(n, None, false, None);
+        v.set(Some(&b64));
+        let mut var_t = crate::shells::base_shell::VarT::new();
+        var_t.insert(n.to_string(), Rc::new(RefCell::new(v)));
+        sh.expand(&var_t);
+    }
+    sh.report_failure();
+    crate::utils::os_exit(1)
 }
 
 pub fn color_banner(_lua: &Lua, args: Args) -> Result<Args> {
@@ -1208,7 +1229,7 @@ pub const MODFUNCS: &[(&str, ModFn)] = &[
     ("convertToCanonical", convert_to_canonical), ("hierarchyA", hierarchy_a),
     ("isPending", is_pending), ("isloaded", isloaded), ("isAvail", is_avail),
     ("loaded_modules", loaded_modules), ("mode", mode),
-    ("moduleStackTraceBack", module_stack_trace_back), ("myConfig", my_config),
+    ("moduleStackTraceBack", module_stack_trace_back_lua), ("myConfig", my_config),
     ("myFileName", my_file_name), ("myModuleFullName", my_module_full_name),
     ("myModuleName", my_module_name), ("myModuleUsrName", my_module_usr_name),
     ("myModuleUsrAndAliasName", my_module_usr_and_alias_name),
