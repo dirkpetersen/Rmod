@@ -36,13 +36,6 @@ pub fn bypass_pager(f: &mut dyn Write, s: &str) {
     let _ = f.write_all(&crate::tools::bytes::encode(s));
 }
 
-/// usePager(f, ...): pipe `s` through the pager (output to stderr).
-pub fn use_pager(_f: &mut dyn Write, s: &str) {
-    let path = crate::tools::bytes::var("PATH").unwrap_or_default();
-    let (p, _) = find_in_path(&cosmic::value("LMOD_PAGER").unwrap_or_else(|| "less".into()), &path);
-    let _ = page(s, Some(&p), &cosmic::value("LMOD_PAGER_OPTS").unwrap_or_default());
-}
-
 /// fileOps.lua `findInPath(exec, path)`: (command line with full path, found).
 pub fn find_in_path(exec: &str, path: &str) -> (String, bool) {
     crate::tools::file_ops::find_in_path(Some(exec), Some(path))

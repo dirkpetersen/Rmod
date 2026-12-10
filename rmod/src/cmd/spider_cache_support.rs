@@ -1,18 +1,13 @@
 //! Port of src/spiderCacheSupport.in.lua.
 
 use crate::lval::{array, LTbl, LVal};
+use crate::read_lmodrc::ScDescript;
 use crate::tools::file_ops::path_regularize;
 use crate::tools::lua_pattern::find;
 use crate::tools::optiks::{Action, OptType, Optiks, OptiksArgs, OptiksOption};
 use crate::tools::serialize_tbl::{serialize_tbl, Opts};
 use crate::tools::string_utils::{split, trim};
 use std::io::Write;
-
-/// One scDescriptT entry: cache dir and its timestamp file.
-struct ScDescript {
-    dir: String,
-    timestamp: Option<String>,
-}
 
 pub fn main(args: Vec<String>) -> i32 {
     let opt_tbl = options(&args);

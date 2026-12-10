@@ -353,10 +353,6 @@ impl MRC {
     pub fn singleton() -> Rc<RefCell<MRC>> {
         Self::singleton_opt(None)
     }
-    /// MRC:singleton(fnA) with explicit RC files (first call only).
-    pub fn singleton_with(fn_a: &[RcFile]) -> Rc<RefCell<MRC>> {
-        Self::singleton_opt(Some(fn_a))
-    }
     fn singleton_opt(fn_a: Option<&[RcFile]>) -> Rc<RefCell<MRC>> {
         dbg::start(&["MRC:singleton()"]);
         let m = match S_MRC.with(|s| s.borrow().clone()) {

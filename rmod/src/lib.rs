@@ -1,7 +1,5 @@
 //! Rmod: a Rust port of Lmod. See ../RMOD_DESIGN.md for the module map.
 #![allow(clippy::new_without_default)]
-// Phase 0 skeleton: most items are stubs not yet called. Remove when ported.
-#![allow(dead_code)]
 
 pub mod lval;
 pub mod cmd;
