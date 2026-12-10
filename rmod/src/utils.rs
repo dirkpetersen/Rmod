@@ -65,6 +65,27 @@ pub fn tracing_msg(msg_a: &[&str]) {
     crate::shells::base_shell::shell().echo(&[&msg]);
 }
 
+/// `LmodErrorExit(msg)` of src/modfuncs.lua: print msg, store it base64 in
+/// `__LMOD_LAST_ERROR`, report failure to the shell, exit 1.
+pub fn lmod_error_exit(msg: Option<&str>) -> ! {
+    use std::io::Write;
+    use std::{cell::RefCell, rc::Rc};
+    let shell = crate::shells::base_shell::shell();
+    if let Some(msg) = msg {
+        let b64_msg = crate::tools::base64::encode64(msg);
+        if !quiet() {
+            let _ = std::io::stderr().write_all(msg.as_bytes());
+        }
+        let n = last_error_var_name();
+        let mut v = crate::var::Var::new(n, None, false, None);
+        v.set(Some(&b64_msg));
+        let var_t: crate::shells::base_shell::VarT = [(n.to_string(), Rc::new(RefCell::new(v)))].into_iter().collect();
+        shell.expand(&var_t);
+    }
+    shell.report_failure();
+    os_exit(1)
+}
+
 // ---- rest of src/utils.lua (owner: package that owns utils.rs) ----
 
 use crate::lval::LTbl;
