@@ -5,6 +5,7 @@ use std::{cell::RefCell, rc::Rc};
 
 #[allow(unused_imports)]
 use crate::{lval::LTbl, main_control::{self, MainControl, McState, MRef}, modfuncs::ArgT};
+use crate::my_globals::show_results_push;
 
 /// MC_Access object. Methods not listed in the impl keep the MainControl
 /// (load) meaning. Bodies that only return an empty value are MainControl.quiet.
@@ -87,12 +88,12 @@ impl MainControl for MCAccess {
         } else {
             msg.to_string()
         };
-        let nm = main_control::full_name_global().unwrap_or_default();
+        let nm = crate::my_globals::full_name().unwrap_or_default();
         let l = nm.len();
         let nblnks = if l < 20 { 20 - l } else { l + 2 };
-        main_control::show_results_push(format!("{nm}{}: ", " ".repeat(nblnks)));
-        main_control::show_results_push(processed);
-        main_control::show_results_push("\n".into());
+        show_results_push(&format!("{nm}{}: ", " ".repeat(nblnks)));
+        show_results_push(&processed);
+        show_results_push("\n");
     }
     /// help = own MC_Access.help
     fn help(&self, args: &[String]) {
@@ -105,9 +106,9 @@ impl MainControl for MCAccess {
             } else {
                 content.clone()
             };
-            main_control::show_results_push(c);
+            show_results_push(&c);
         }
-        main_control::show_results_push("\n".into());
+        show_results_push("\n");
     }
     /// source_sh = MainControl.quiet
     fn source_sh(&self, shell_name: &str, script: &str) {}

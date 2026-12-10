@@ -5,8 +5,8 @@
 use std::{cell::RefCell, rc::Rc};
 
 use crate::lval::{LTbl, LVal};
-use crate::main_control::{self, show_results_push, MainControl, McState, MRef};
-use crate::mc::show::{pack, show_a};
+use crate::main_control::{self, MainControl, McState, MRef};
+use crate::mc::show::{pack, show_a, show_results_push};
 use crate::modfuncs::ArgT;
 use crate::utils::show_cmd_str;
 
