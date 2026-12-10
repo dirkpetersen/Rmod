@@ -92,6 +92,48 @@ fn bad_site_rc_and_msg_files_stop() {
     assert!(err.contains("msg.lua: bad argument #1 to 'pairs' (table expected, got nil)"), "{err}");
 }
 
+/// `module avail` with one system cache file whose text is `cache`.
+fn avail_with_cache(name: &str, cache: &str) -> (String, String, i32) {
+    let d = tree(name, &[("mf/a/1.0.lua", ""), ("c/spiderT.lua", cache), ("ts", "1\n")]);
+    let rc = d.join("rc.lua");
+    std::fs::write(&rc, format!("scDescriptT = {{ {{ dir = {:?}, timestamp = {:?} }} }}\n", d.join("c"), d.join("ts"))).unwrap();
+    let mp = d.join("mf");
+    lmod(&d, &[("MODULEPATH", mp.to_str().unwrap()), ("LMOD_RC", rc.to_str().unwrap()), ("LMOD_TRACING", "yes")], &["avail"])
+}
+
+/// Second review 6: a very deep spiderT is a broken cache, not a stack overflow.
+#[test]
+fn deep_cache_is_broken_not_overflow() {
+    let n = 300_000;
+    let (_, err, rc) = avail_with_cache("deep", &format!("timestampFn = {{ false }}\nmrcMpathT = {{}}\nspiderT = {}{}\nmpathMapT = {{}}\n", "{".repeat(n), "}".repeat(n)));
+    assert_eq!(rc, 0, "{err}");
+    assert!(err.contains("a/1.0"), "{err}");
+}
+
+/// Second review 7: a cache without mrcMpathT is used (Lua declare() makes it false).
+#[test]
+fn cache_without_mrc_mpath_t() {
+    let (_, err, rc) = avail_with_cache("nomrc", "timestampFn = { false }\nspiderT = {}\nmpathMapT = {}\n");
+    assert_eq!(rc, 0, "{err}");
+    assert!(!err.contains("Lmod has detected") && err.contains("Using Cache file") && err.contains("a/1.0"), "{err}");
+}
+
+/// Second review 9: an installed rmod reports the embedded Lua in --config.
+#[test]
+fn installed_config_reports_embedded_lua() {
+    let d = tree("inst", &[]);
+    let root = Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/.."));
+    std::fs::create_dir_all(d.join("libexec")).unwrap();
+    std::fs::copy(env!("CARGO_BIN_EXE_rmod"), d.join("libexec/rmod")).unwrap();
+    std::os::unix::fs::symlink(root.join("messageDir"), d.join("messageDir")).unwrap();
+    std::os::unix::fs::symlink(root.join("src/SitePackage.lua"), d.join("libexec/SitePackage.lua")).unwrap();
+    let o = Command::new(d.join("libexec/rmod")).env_clear().env("HOME", &d).env("PATH", "/usr/bin:/bin").args(["lmod", "bash", "--config"]).output().unwrap();
+    let err = String::from_utf8_lossy(&o.stderr);
+    for want in ["Lua 5.4 (omnilua, embedded)", "LUA_PATH                                                   none (embedded Lua)", "Path to Lua                                                none (embedded Lua)"] {
+        assert!(err.contains(want), "{want}\n{err}");
+    }
+}
+
 /// Finding 7: computeHashSum makes its temp file like os.tmpname (O_EXCL), quotes
 /// its path for the shell, and removes it.
 #[test]

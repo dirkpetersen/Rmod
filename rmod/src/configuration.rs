@@ -172,7 +172,7 @@ fn gather() -> ConfigInput {
         mpath_init_is_file: is_file(&cv("LMOD_MODULEPATH_INIT")),
         shell: crate::main_control::my_shell_name(&*crate::main_control::mcp()),
         usr_cache_dir: crate::my_globals::usr_cache_dir(),
-        lua_version: "Lua 5.1".into(),
+        lua_version: format!("Lua {} (omnilua, embedded)", crate::my_globals::LUA_V),
         posix_version: "rmod".into(),
         modulepath: crate::tools::bytes::var("MODULEPATH").ok(),
         rc_files_real: rc_files.iter().map(|f| std::fs::canonicalize(crate::tools::bytes::path(f)).map_or(f.clone(), |p| p.display().to_string())).collect(),
@@ -373,6 +373,10 @@ fn build(inp: &ConfigInput) -> (Vec<Row>, Vec<CosmicEntry>) {
     }
 
     let st = |x: &str| Some(s(x));
+    // rmod has no Lua interpreter or Lua search path. The source tree keeps
+    // Lua's rows (rt gold files show them); an install says so.
+    const NO_LUA: &str = "none (embedded Lua)";
+    let installed = crate::my_globals::installed();
     let r = |key, k, v, n| Row { key, k, v, n };
     let c = |key, k, name: &'static str| Row { key, k, v: g(name), n: Some(name) };
     let mut rows = vec![
@@ -398,8 +402,8 @@ fn build(inp: &ConfigInput) -> (Vec<Row>, Vec<CosmicEntry>) {
         c("ksh_support", "KSH Support", "LMOD_KSH_SUPPORT"),
         c("lang", "Language used for err/msg/warn", "LMOD_LANG"),
         r("lang_site", "Site message file", or_empty("LMOD_SITE_MSG_FILE"), Some("LMOD_SITE_MSG_FILE")),
-        r("lua_cpath", "LUA_CPATH", st("@sys_lua_cpath@"), None),
-        r("lua_path", "LUA_PATH", st("@sys_lua_path@"), None),
+        r("lua_cpath", "LUA_CPATH", st(if installed { NO_LUA } else { "@sys_lua_cpath@" }), None),
+        r("lua_path", "LUA_PATH", st(if installed { NO_LUA } else { "@sys_lua_path@" }), None),
         r("ld_preload", "LD_PRELOAD at config time", or_empty("LMOD_LD_PRELOAD"), Some("LMOD_LD_PRELOAD")),
         r("ld_lib_path", "LD_LIBRARY_PATH at config time", or_empty("LMOD_LD_LIBRARY_PATH"), Some("LMOD_LD_LIBRARY_PATH")),
         r("lfsV", "LuaFileSystem version", g("LFS_VERSION"), None),
@@ -420,7 +424,7 @@ fn build(inp: &ConfigInput) -> (Vec<Row>, Vec<CosmicEntry>) {
         c("pager", "Pager", "LMOD_PAGER"),
         c("pager_opts", "Pager Options", "LMOD_PAGER_OPTS"),
         r("path_hash", "Path to HashSum", g("LMOD_HASHSUM_PATH"), Some("LMOD_HASHSUM_PATH")),
-        r("path_lua", "Path to Lua", g("PATH_TO_LUA"), None),
+        r("path_lua", "Path to Lua", if installed { st(NO_LUA) } else { g("PATH_TO_LUA") }, None),
         c("dsConflicts", "Downstream Module Conflicts", "LMOD_DOWNSTREAM_CONFLICTS"),
         c("pin_v", "Pin Versions in restore", "LMOD_PIN_VERSIONS"),
         r("pkg", "Pkg Class name", st(&inp.pkg_name), None),

@@ -290,12 +290,9 @@ fn l_read_cache_file(this: &Rc<RefCell<Cache>>, mpath_a: &[String], spider_t_fn_
             continue;
         };
         let mrc_mpath_t = match mrc_mpath_t {
-            None => {
-                let mut t = msg_args(&[("fn", fname.clone().into())]);
-                t.insert("msg".into(), "e_BrokenCacheFn".into());
-                main_control::mcp().error(&t);
-                continue;
-            }
+            // Lua declare("mrcMpathT") makes a missing one false, so e_BrokenCacheFn
+            // never fires and mrc:import(false) imports nothing.
+            None | Some(LVal::Bool(false)) => LTbl::new(),
             Some(LVal::Tbl(t)) => t,
             // mrc:import() indexes it and fails.
             _ => return Err(format!("mrcMpathT is not a table in {fname}")),
@@ -329,6 +326,10 @@ fn l_read_cache_file(this: &Rc<RefCell<Cache>>, mpath_a: &[String], spider_t_fn_
         let tbls = c.tbls.clone();
         let mut spider_t = tbls.spider_t.borrow_mut();
         for (my_key, v) in g_spider_t.unwrap_or_default() {
+            // Lua k:sub(1,1) raises for a number key: the cache counts as broken.
+            if !matches!(my_key, crate::lval::LKey::Str(_)) {
+                return Err(format!("{fname}: attempt to index a number value (local 'k')"));
+            }
             let k = key_str(&my_key);
             if k.starts_with('/') {
                 let k = path_regularize(&k, false);
@@ -359,7 +360,7 @@ fn l_read_cache_file(this: &Rc<RefCell<Cache>>, mpath_a: &[String], spider_t_fn_
 /// strings ("..." with `\\` escapes, or long brackets), numbers, booleans and
 /// `--` line comments. None for anything else (the caller then uses the VM).
 fn parse_serialized(src: &[u8]) -> Option<BTreeMap<String, LVal>> {
-    let mut p = TblParser { s: src, i: 0 };
+    let mut p = TblParser { s: src, i: 0, depth: 0 };
     let mut g = BTreeMap::new();
     loop {
         p.ws()?;
@@ -381,6 +382,7 @@ fn parse_serialized(src: &[u8]) -> Option<BTreeMap<String, LVal>> {
 struct TblParser<'a> {
     s: &'a [u8],
     i: usize,
+    depth: usize,
 }
 
 impl TblParser<'_> {
@@ -443,7 +445,18 @@ impl TblParser<'_> {
             }
         }
     }
+    /// Nesting is limited (C Lua: LUAI_MAXCCALLS 200); deeper input goes to the VM,
+    /// which reports it as an error instead of overflowing the Rust stack.
     fn table(&mut self) -> Option<LTbl> {
+        if self.depth >= 200 {
+            return None;
+        }
+        self.depth += 1;
+        let t = self.table_body();
+        self.depth -= 1;
+        t
+    }
+    fn table_body(&mut self) -> Option<LTbl> {
         self.eat(b'{')?;
         let mut t = LTbl::new();
         let mut n = 0;

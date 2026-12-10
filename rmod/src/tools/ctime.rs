@@ -24,6 +24,9 @@ impl Tm {
     }
 }
 
+// time_t and c_long are declared as i64 below: refuse 32-bit targets at compile time.
+const _: () = assert!(cfg!(target_pointer_width = "64"), "rmod ctime.rs assumes a 64-bit time_t");
+
 extern "C" {
     pub fn mktime(tm: *mut Tm) -> i64;
     fn localtime_r(t: *const i64, tm: *mut Tm) -> *mut Tm;

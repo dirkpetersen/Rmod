@@ -404,9 +404,16 @@ impl UserData for LuaMName {
         m.add_method("userName", |_, me, _: Args| Ok(me.0.borrow().user_name()));
         m.add_method("defaultKind", |_, me, _: Args| Ok(me.0.borrow_mut().default_kind()));
         m.add_method("isVisible", |_, me, _: Args| Ok(me.0.borrow().is_visible()));
-        m.add_method("fn", |_, me, _: Args| Ok(me.0.borrow_mut().fn_()));
+        // Lua MName.__fn starts as false: a name that is not found gives false, not nil.
+        let fn_or_false = |lua: &Lua, f: Option<String>| -> Result<Value> {
+            Ok(match f {
+                Some(f) => Value::String(lua.create_string(crate::tools::bytes::encode(&f))?),
+                None => Value::Boolean(false),
+            })
+        };
+        m.add_method("fn", move |lua, me, _: Args| fn_or_false(lua, me.0.borrow_mut().fn_()));
         m.add_method("isloaded", |_, me, _: Args| Ok(me.0.borrow_mut().isloaded()));
-        m.add_method("valid", |_, me, _: Args| Ok(me.0.borrow_mut().valid()));
+        m.add_method("valid", move |lua, me, _: Args| fn_or_false(lua, me.0.borrow_mut().valid()));
         m.add_method("stackDepth", |_, me, _: Args| Ok(me.0.borrow_mut().stack_depth()));
     }
 }

@@ -23,6 +23,11 @@ w("types", type(optionTbl), type(mcp), type(MCP), type(usrCacheDir), type(Shell)
 w("posix", type(posix.syslog), type(posix.syslog.openlog), posix.syslog.LOG_INFO, unistd.getpid() == posix.getpid("pid"),
   unistd.getuid() == posix.getuid(), unistd.getcwd() == lfs.currentdir(), posix.stat("/", "type"),
   sstat.S_ISDIR(sstat.stat("/").st_mode), type(posix.readlink))
+local lg = require("posix.libgen")
+w("posix2", select("#", posix.stat("/nonexistent")), sstat.stat("/nonexistent"), lg.basename("/a/b/"), lg.dirname("/a/b/"),
+  type(require("posix.pwd").getpwuid(unistd.getuid()).pw_name), type(require("posix.sys.time").gettimeofday().tv_sec),
+  require("posix.glob").glob("/nonexistent/*", 0), type(unistd.getlogin), type(sstat.mkdir))
+w("posix3", sstat.stat("/nonexistent"))
 w("lfs", type(lfs.symlinkattributes), type(lfs.touch), type(lfs.rmdir), type(lfs.chdir), lfs.attributes("/", "mode"))
 w("misc", parseVersion("1.2"), quiet(), expert(), getMT() == false)
 local c = deepcopy({a = {b = 1}})
@@ -43,7 +48,7 @@ hook.register("load", function(t)
    local fs = FrameStk:singleton()
    local mt = fs:mt()
    w("load", t.modFullName, t.mname:fn() == t.fn, t.mname:sn(), fs:atTop(), fs:count(), mt:have("bar", "active"),
-     mt:have("foo", "any"), mt:haveProperty("foo", "x", "y"), mcp:name(), mcp:myModuleName())
+     mt:have("foo", "any"), mt:haveProperty("foo", "x", "y"), mcp:name(), mcp:myModuleName(), require("MName"):new("load", "nosuch"):fn())
 end)
 local function l_exit()
    local mt = MT:singleton()
