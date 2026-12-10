@@ -90,12 +90,12 @@ local function l_report_loads()
       end
 
       openlog("ModuleUsageTracking")
-      for k,msg in pairs(s_msgT) do
+      for k,msg in ipairs(s_msgA) do
          syslog(logInfo, msg)
       end
       closelog()
    else
-      for k,msg in pairs(s_msgT) do
+      for k,msg in ipairs(s_msgA) do
          lmod_system_execute("logger -t ModuleUsageTracking -p local0.info " .. msg)
       end
    end
