@@ -25,7 +25,7 @@ if (settarg_funcs ~= "no" )  then
 end
 
 local myShell = myShellName()
-local exitCmd = "eval `" .. "@path_to_lua@ " .. settarg_cmd .. " -s " .. myShell .. " --destroy`"
+local exitCmd = "eval `" .. settarg_cmd .. " -s " .. myShell .. " --destroy`"
 execute{cmd=exitCmd, modeA = {"unload"}}
 
 local define_prompt_cmd = (os.getenv("LMOD_SETTARG_IN_PROMPT") or "yes"):lower()

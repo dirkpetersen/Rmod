@@ -636,14 +636,14 @@ AC_ARG_WITH(silentShellDebugging,
 
 AC_SUBST(FAST_TCL_INTERP)
 AC_ARG_WITH(fastTCLInterp,
-    AS_HELP_STRING([--with-fastTCLInterp=ans],[Use the fast TCL interpreter. [[yes]]]),
+    AS_HELP_STRING([--with-fastTCLInterp=ans],[Use the fast TCL interpreter. [[no]]]),
     FAST_TCL_INTERP="$withval"
     FAST_TCL_INTERP=`echo $FAST_TCL_INTERP | tr '@<:@:upper:@:>@' '@<:@:lower:@:>@'`
     VALID_YN $FAST_TCL_INTERP "--with-fastTCLInterp=ans: ans must be yes or no"
     AC_MSG_RESULT([FAST_TCL_INTERP=$with_fastTCLInterp])
     AC_DEFINE_UNQUOTED(FAST_TCL_INTERP, "$with_fastTCLInterp")dnl
     ,
-    withval="yes"
+    withval="no"
     AC_MSG_RESULT([FAST_TCL_INTERP=$withval])
     FAST_TCL_INTERP="$withval"
     AC_DEFINE_UNQUOTED(FAST_TCL_INTERP, "$withval"))dnl
@@ -941,217 +941,48 @@ AC_PATH_PROGS(PATH_TO_UNAME, [guname] [uname], "")
 
 ##### UTILS -- end
 
-##### LUA configuration -- start
+##### Rust (rmod) configuration -- start
 
-if ! (command -v $PATH_TO_LUA &>/dev/null) ; then
-  echo 'The program "'$PATH_TO_LUA'" must be in your path'
-  rm -f makefile
-  exit 1
-fi
-
-if test "${LUA_SUFFIX}" != no ; then
-   if test $(printf %.1s "$PATH_TO_LUA") = '/' -o $(printf %.1s "$PATH_TO_LUA") = '/'; then
-      echo "Neither --with-lua= nor --with-luac= can be used with --with-luaSuffix="
-      rm -f makefile
-      exit 1
-   fi
-   PATH_TO_LUA=lua$LUA_SUFFIX
-   PATH_TO_LUAC=luac$LUA_SUFFIX
-   echo "1) PATH_TO_LUA: $PATH_TO_LUA"
-else   
-   mismatch=
-   if test $(printf %.1s "$PATH_TO_LUA") = '/' -a $(printf %.1s "$PATH_TO_LUA") != '/'; then
-      mismatch="true"
-   fi
-   if test $(printf %.1s "$PATH_TO_LUA") != '/' -a $(printf %.1s "$PATH_TO_LUA") = '/'; then
-      mismatch="true"
-   fi
-   if test "$mismatch" = true ; then
-      echo "Both --with-lua= and --with-luac= must both be specified"
-      rm -f makefile
-      exit 1
-   fi   
-fi
-
-if ! (command -v $PATH_TO_LUA &>/dev/null) ; then
-  echo 'The program "'$PATH_TO_LUA'" must be in your path'
-  rm -f makefile
-  exit 1
-fi
-
-if test $(printf %.1s "$PATH_TO_LUA") != '/' ; then
-  AC_PATH_PROG(FIND_PATH_TO_LUA, $PATH_TO_LUA)
-  PATH_TO_LUA=$(FOLLOW_READLINK $FIND_PATH_TO_LUA)
-fi
-
-if ! (command -v $PATH_TO_LUAC &>/dev/null) ; then
-  echo 'The program "'$PATH_TO_LUAC'" must be in your path'
-  rm -f makefile
-  exit 1
-fi
-
-if test $(printf %.1s "$PATH_TO_LUA") != '/' ; then
-  AC_PATH_PROG(FIND_PATH_TO_LUAC, $PATH_TO_LUAC)
-  PATH_TO_LUAC=$(FOLLOW_READLINK $FIND_PATH_TO_LUAC)
-fi
-
-printf "checking for valid Lua version"
-
-ORIG_LUA_PATH="$LUA_PATH"
-export LUA_PATH="${SRCDIR}/src/?.lua;$LUA_PATH;;"
-LuaV=$( $PATH_TO_LUA -e 'print(_VERSION)' | sed -e 's/Lua //' )
-LmodV=$( $PATH_TO_LUA  -e "v=require('Version'); s=v.name():gsub(' .*','');print(s)")
+LmodV=`sed -n 's/.*M.tag() *return "\(.*\)" *end.*/\1/p' $ac_confdir/src/Version.lua`
 if test -n "$PATH_TO_GIT" -a -e $ac_confdir/.git ; then
-  lmodV=$($PATH_TO_GIT describe)
+  lmodV=$($PATH_TO_GIT -C $ac_confdir describe --always)
 else
-  lmodV=$($PATH_TO_LUA -e "v=require('Version'); s=v.git():gsub(' .*','');print(s)")
+  lmodV=$LmodV
 fi
 
-IntLuaV=$( $PATH_TO_LUA  -e "_,_,M,m=_VERSION:gsub('Lua%s+',''):find('(%d+)%.(%d)'); print(math.floor(tonumber(M)*1000+tonumber(m)))")
+AC_SUBST(RMOD_BIN)
+AC_ARG_WITH(rmodBin,
+    AS_HELP_STRING([--with-rmodBin=path],[Install this prebuilt rmod binary instead of building it with cargo]),
+    RMOD_BIN="$withval",
+    RMOD_BIN="")
 
-if test $IntLuaV -lt 5001 -o $IntLuaV -gt 5005; then
-  echo "Error: Lmod requires versions 5.1 to 5.5. You have: $LuaV"
-  rm -f makefile
-  exit 1
-fi
-
-echo "... $LuaV"
-
-if test -z "$ORIG_LUA_PATH" ; then
-   unset LUA_PATH
-else
-   LUA_PATH="$ORIG_LUA_PATH"
-fi
-
-AC_SUBST(SYS_LUA_PATH)
-AC_SUBST(SYS_LUA_CPATH)
-SYS_LUA_PATH=$($PATH_TO_LUA -e "print(package.path)")
-SYS_LUA_CPATH=$($PATH_TO_LUA -e "print(package.cpath)")
-SYS_LUA_PATH=$(echo $SYS_LUA_PATH   | sed -e 's|^\./?.lua;||'       \
-                                          -e 's|;\./?.lua;|;|'      \
-                                          -e 's|;\./?.lua$||'       \
-                                          -e 's|;\./?/init.lua;|;|' \
-                                          -e 's|;\./?/init.lua$||'  )
-
-SYS_LUA_CPATH=$(echo $SYS_LUA_CPATH | sed -e 's|^\./?.so;||'   \
-                                          -e 's|;\./?.so;|;|'  \
-                                          -e 's|;\./?.so$|;|')
-
-printf "checking for lua modules: posix, posix.unistd"
-
-missingModules=""
-for i in posix posix.unistd; do
-  if ! ($PATH_TO_LUA $ac_confdir/proj_mgmt/luaModuleAvailable $i 2> /dev/null) ; then
-    missingModules="$missingModules $i"
-  fi
-done
-
-if test -n "$missingModules" ; then
-  echo ""
-  echo ""
-  echo "Error: The follow lua module(s) are missing: $missingModules"
-  echo ""
-  case "$missingModules" in
-    *$posix.unistd*) echo "Your luaposix is too old, please use luaposix version 33 or newer" ;;
-    *)               echo "You can not run Lmod without: $missingModules"
-  esac
-  rm -f makefile
-  exit 1
-else
-  echo "... yes"
-fi
-
-if test "$USE_BUILT_IN_PKGS" = yes ; then
-  AC_SUBST(HAVE_LUAFILESYSTEM,no)
-  AC_SUBST(HAVE_LUA_TERM,no)
-else
-  printf "checking for lua modules: lfs"
-
-  missingModules=""
-  for i in lfs; do
-    if ! $PATH_TO_LUA $ac_confdir/proj_mgmt/luaModuleAvailable $i 2> /dev/null ; then
-      missingModules="$i"
-    fi
-  done
-
-  if test -n "$missingModules" ; then
-    echo "... no"
-  else
-    lfsV=`$PATH_TO_LUA $ac_confdir/proj_mgmt/getLFSVersion`
-    if test "$lfsV" -lt 1009000; then
-       echo "... Too old, using providing version"
-    else
-       echo "... yes"    
-       AC_SUBST(HAVE_LUAFILESYSTEM,yes)
-    fi
-  fi
-
-  printf "checking for lua modules: term"
-
-  missingModules=""
-  for i in term; do
-    if ! $PATH_TO_LUA $ac_confdir/proj_mgmt/luaModuleAvailable $i 2> /dev/null ; then
-      missingModules="$missingModules $i"
-    fi
-  done
-
-  if test -n "$missingModules" ; then
-    echo "... no"
-  else
-    AC_SUBST(HAVE_LUA_TERM,yes)
-    echo "... yes"
-  fi
-fi
-
-WD=`pwd`
-
-PATH_TO_LUA_DIR=$(dirname ${PATH_TO_LUA})
-
-cd $PATH_TO_LUA_DIR/..
-
-PATH_TO_LUA_DIR=`pwd`
-
-cd $WD
-
-if ! test -f $LUA_INCLUDE/lua.h; then
-   LUA_INCLUDE=$PATH_TO_LUA_DIR/include
-fi
-
-if ! test -f $LUA_INCLUDE/lua.h; then
-  AC_PATH_PROG(pkgConfig, pkg-config, "")
-  if  ! test x$pkgConfig = "x"; then
-    for i in lua$LuaV lua; do
-      PKG_CONFIG_ALLOW_SYSTEM_CFLAGS=1 $pkgConfig --exists $i
-      if test $? = 0; then
-        LUA_INCLUDE=`PKG_CONFIG_ALLOW_SYSTEM_CFLAGS=1 $pkgConfig --cflags-only-I $i 2> /dev/null | sed -e 's/^-I//' -e 's/ //g'`
-        break
-      fi
-    done
-  fi
-fi
-
-if ! test -f $LUA_INCLUDE/lua.h; then
-  for i in /usr/include/lua$LuaV /usr/include/lua /usr/include; do
-     if test -f $i/lua.h ; then
-        LUA_INCLUDE=$i
-        break
-     fi
-  done
-fi
-
-if ! test "$HAVE_LUA_TERM" = yes; then
-  if ! test -f $LUA_INCLUDE/lua.h; then
-    echo
-    echo Error can not find lua.h which is needed to build lua-term.
-    echo You can either install lua-term or the lua development package.
-    echo Quitting!
-    echo
+AC_SUBST(PATH_TO_CARGO)
+if test -z "$RMOD_BIN" ; then
+  AC_PATH_PROG(PATH_TO_CARGO, cargo, "")
+  if test -z "$PATH_TO_CARGO" ; then
+    echo 'The program "cargo" (Rust) must be in your path, or use --with-rmodBin=<path>'
     rm -f makefile
     exit 1
   fi
 fi
 
-##### LUA configuration -- end
+# Lua is optional: only init/lisp and update_lmod_system_cache_files use it.
+if test "${LUA_SUFFIX}" != no ; then
+   PATH_TO_LUA=lua$LUA_SUFFIX
+   PATH_TO_LUAC=luac$LUA_SUFFIX
+fi
+if test $(printf %.1s "$PATH_TO_LUA") != '/' ; then
+  AC_PATH_PROG(FIND_PATH_TO_LUA, $PATH_TO_LUA, "")
+  PATH_TO_LUA=$FIND_PATH_TO_LUA
+fi
+if test $(printf %.1s "$PATH_TO_LUAC") != '/' ; then
+  AC_PATH_PROG(FIND_PATH_TO_LUAC, $PATH_TO_LUAC, "")
+  PATH_TO_LUAC=$FIND_PATH_TO_LUAC
+fi
+AC_SUBST(SYS_LUA_PATH)
+AC_SUBST(SYS_LUA_CPATH)
+
+##### Rust (rmod) configuration -- end
 
 if test "$FOUND_ERROR" = yes; then
   echo

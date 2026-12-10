@@ -1,0 +1,34 @@
+name: rmod tests
+on: [push, pull_request]
+
+jobs:
+  rmod:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: install dependencies
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y --no-install-recommends tcl tcsh zsh fish ksh \
+            lua5.4 lua-posix lua-filesystem lua-json lua-term
+      - name: set up Hermes
+        run: |
+          git clone --depth 1 https://github.com/TACC/Hermes.git /tmp/Hermes
+          echo "/tmp/Hermes/bin" >> $GITHUB_PATH
+      - name: cargo test
+        working-directory: rmod
+        run: cargo test && cargo build --release
+      - name: run rt tests against rmod
+        # tm drops most env vars but keeps BASH_ENV (see CLAUDE.md).
+        run: |
+          echo "export RMOD_BIN=$PWD/rmod/target/release/rmod" > /tmp/rmod.env
+          BASH_ENV=/tmp/rmod.env tm
+      - name: show output of failed tests
+        if: ${{ failure() }}
+        run: |
+          for f in rt/*/t1/*/test.failed; do
+            d=`dirname $f`
+            echo ">>>> $d/err.txt"; diff -c $d/_err.left $d/_err.right
+            echo ">>>> $d/out.txt"; diff -c $d/_out.left $d/_out.right
+          done
+          true

@@ -16,7 +16,7 @@ Lmod runs from the source tree. You do not need to build it to test it. Lua 5.1 
   `PROJDIR=$PWD LMOD_FAST_TCL_INTERP=no busted --verbose -m "./src/?.lua;./tools/?.lua;./tools/?/init.lua"`
   Add `-t <tag>` to run one tag (for example `-t Var`), or use `make busted TAG=Var`.
 - Lint: `luacheck --exclude-files src/*.new.lua -- src shells tools settarg spec` (`make luachk`).
-- Install: `./configure --prefix=<dir> && make install`. Do not edit `configure` by hand. Change `configure.ac` and regenerate.
+- Install: `./configure --prefix=<dir> && make install`. Do not edit `configure` by hand. Change `configure.ac` and regenerate. The install builds rmod with cargo (or uses `--with-rmodBin=<path>` / `RMOD_BIN`) and puts `libexec/rmod` plus small `sh` wrappers (`lmod`, `spider`, `ml_cmd`, ...) in place of the Lua programs. Lua is not needed.
 - Docs (Sphinx, in `docs/`): `cd docs && pip install -r requirements.txt && make`.
 - Do not run `make gittag` or `make world_update`. They commit, tag and push releases.
 
