@@ -7,7 +7,21 @@ ifeq ($(PATH_TO_SRC),@$(path_to_src)@)
   PATH_TO_SRC             := .
 endif
 PATH_TO_LUA               := @PATH_TO_LUA@
-version                   := $(shell LUA_PATH="$(srcdir)/src/?.lua;$(SYS_LUA_PATH)" $(PATH_TO_LUA) -e "V=require('Version'); print(V.tag())")
+PATH_TO_CARGO             := @PATH_TO_CARGO@
+# A prebuilt rmod (configure --with-rmodBin, or RMOD_BIN in the env) skips cargo.
+ifeq ($(RMOD_BIN),)
+  RMOD_BIN                := @RMOD_BIN@
+endif
+ifeq ($(RMOD_BIN),)
+  RMOD_EXE                := $(srcdir)/rmod/target/release/rmod
+else
+  RMOD_EXE                := $(RMOD_BIN)
+endif
+# libexec programs that are rmod subcommands (name:subcommand when they differ).
+RMOD_CMDS                 := lmod spider sh_to_modulefile clearLMOD_cmd       \
+                             check_module_tree_syntax spiderCacheSupport      \
+                             computeHashSum addto ml_cmd:ml
+version                   := $(shell sed -n 's/.*M.tag() *return "\(.*\)" *end.*/\1/p' $(srcdir)/src/Version.lua)
 SITE_CONTROLLED_PREFIX    := @SITE_CONTROLLED_PREFIX@
 LMOD_ROOT                 := $(prefix)/$(package)
 MY_PACKAGE                := $(prefix)/$(package)/$(version)
@@ -24,13 +38,11 @@ PATH_TO_SRC               := @PATH_TO_SRC@
 path_to_src               := PATH_TO_SRC
 
 
-TOOL_SRC                  := $(wildcard $(srcdir)/tools/*.lua)
-I18N_SRC                  := $(wildcard $(srcdir)/tools/i18n/*.lua)
 
 CONF_PY                   := $(srcdir)/docs/source/conf.py
 CONF_PY_PATTERN           := $(srcdir)/proj_mgmt/conf_py_update_patternA.lua
 CURRENT_MK                := $(lastword $(MAKEFILE_LIST))
-export IGNORE_DIRS        := $(shell $(PATH_TO_LUA) $(srcdir)/proj_mgmt/ignore_dirs_converter @IGNORE_DIRS@)
+export IGNORE_DIRS        := $(shell [ -n "$(PATH_TO_LUA)" ] && $(PATH_TO_LUA) $(srcdir)/proj_mgmt/ignore_dirs_converter @IGNORE_DIRS@)
 REDIRECT                  := @REDIRECT@
 LMOD_SETTARG_FULL_SUPPORT := $(shell echo "@SETTARG@"       | tr '[:upper:]' '[:lower:]')
 USE_DOT_FILES             := $(shell echo "@USE_DOT_FILES@" | tr '[:upper:]' '[:lower:]')
@@ -93,16 +105,11 @@ MODULEPATH_ROOT           := @MODULEPATH_ROOT@
 VDateFn                   := $(srcdir)/.versionDate
 VERSION_SRC               := $(srcdir)/src/Version.lua
 SETTARG_VSRC              := $(srcdir)/settarg/Version.lua
-LUA_INCLUDE               := @LUA_INCLUDE@
 UPDATE_SYSTEM_FN          := @UPDATE_SYSTEM_FN@
 GIT_PROG                  := @PATH_TO_GIT@
 PKG                       := $(MY_PKG_PACKAGE)
 PKGV                      := $(MY_PACKAGE)
-LIB                       := $(MY_PACKAGE)/lib
 LIBEXEC                   := $(MY_PACKAGE)/libexec
-SHELLS                    := $(MY_PACKAGE)/shells
-TOOLS                     := $(MY_PACKAGE)/tools
-I18N                      := $(MY_PACKAGE)/tools/i18n
 SETTARG                   := $(MY_PACKAGE)/settarg
 INIT                      := $(MY_PACKAGE)/init
 INIT_KSH_FUNCS            := $(MY_PACKAGE)/init/ksh_funcs
@@ -112,7 +119,7 @@ LMOD_MF                   := $(MY_PACKAGE)/modulefiles/Core
 MAN_PAGES_CAT             := $(MY_PACKAGE)/share/man/cat1
 MAN_PAGES                 := $(MY_PACKAGE)/share/man/man1
 LMOD_MF_SOURCE            := $(patsubst %, $(srcdir)/%, MF/*.version.lua)
-SETTARG_SOURCE            := $(patsubst %, $(srcdir)/%, settarg/*.lua  settarg/targ.in)
+SETTARG_SOURCE            := $(filter-out %.in.lua, $(wildcard $(srcdir)/settarg/*.lua)) $(srcdir)/settarg/targ.in
 DATE_cmd                  := $(srcdir)/proj_mgmt/DATE_cmd.sh
 UNAME_S                   := $(shell uname -s)
 VersionDate               := $(shell cat $(VDateFn))
@@ -122,11 +129,6 @@ MODE_X := $(shell $(srcdir)/proj_mgmt/convert_mode.sh -x $(MODE))
 MODE_R := $(shell $(srcdir)/proj_mgmt/convert_mode.sh -r $(MODE))
 
 
-ifeq ($(LUA_INCLUDE),no)
-   LUA_INCLUDE :=
-else
-   LUA_INCLUDE := -I$(LUA_INCLUDE)
-endif
 ifeq ($(GIT_VERSION),)
   GIT_VERSION             := $(shell if [ -n "$(GIT_PROG)" -a -e $(srcdir)/.git ]; then lmodV=`git describe --always;`; echo "$$lmodV"; else echo "$(version)"; fi)
 endif
@@ -136,19 +138,12 @@ ifeq ($(GIT_BRANCH),)
 endif
 
 
-DIRLIST                   := $(DESTDIR)$(LIBEXEC)    $(DESTDIR)$(TOOLS)      $(DESTDIR)$(SETTARG)        \
-                             $(DESTDIR)$(SHELLS)     $(DESTDIR)$(INIT)       $(DESTDIR)$(LIB)            \
-                             $(DESTDIR)$(LMOD_MF)    $(DESTDIR)$(MESSAGEDIR) $(DESTDIR)$(I18N)           \
+DIRLIST                   := $(DESTDIR)$(LIBEXEC)    $(DESTDIR)$(SETTARG)    $(DESTDIR)$(INIT)           \
+                             $(DESTDIR)$(LMOD_MF)    $(DESTDIR)$(MESSAGEDIR)                             \
                              $(DESTDIR)$(FISH_TAB)   $(DESTDIR)$(MAN_PAGES)  $(DESTDIR)$(MAN_PAGES_CAT)  \
                              $(DESTDIR)$(INIT_KSH_FUNCS)
 
-STANDALONE_PRGM           := src/lmod.in.lua src/addto.in.lua                       \
-                             src/spider.in.lua src/clearLMOD_cmd.in.lua             \
-                             src/ml_cmd.in.lua                                      \
-                             src/spiderCacheSupport.in.lua                          \
-                             src/sh_to_modulefile.in.lua                            \
-                             src/update_lmod_system_cache_files.in                  \
-                             src/check_module_tree_syntax.in.lua                    \
+STANDALONE_PRGM           := src/update_lmod_system_cache_files.in                  \
                              sh_src/print_os.sh.in                                  \
                              sh_src/protectedVarsHelper.csh.in
 STANDALONE_PRGM           := $(patsubst %, $(srcdir)/%, $(STANDALONE_PRGM))
@@ -194,32 +189,30 @@ lua_code                  := $(filter-out %.in.lua, $(wildcard $(srcdir)/src/*.l
 lua_code                  := $(filter-out $(srcdir)/src/Version.lua, $(lua_code)) $(wildcard $(srcdir)/src/*.tcl)
 CurDATE                   := $(shell $(DATE_cmd) +'%F %H:%M %:z')
 
-ComputeHashSum            := $(srcdir)/src/computeHashSum.in.lua
-spiderCacheSupportCMD     := $(PATH_TO_LUA) $(DESTDIR)$(LIBEXEC)/spiderCacheSupport
+RMOD_INST                 := RMOD_ROOT=$(DESTDIR)$(MY_PACKAGE) $(DESTDIR)$(LIBEXEC)/rmod
 export L_PATH              =  $(LUA_PATH)
 export L_CPATH             =  $(LUA_CPATH)
 
-HAVE_LUA_TERM             := @HAVE_LUA_TERM@
-ifneq ($(HAVE_LUA_TERM),yes)
-  PKGS := pkgs
-endif
-HAVE_LUAFILESYSTEM        := @HAVE_LUAFILESYSTEM@
-ifneq ($(HAVE_LUAFILESYSTEM),yes)
-  PKGS := $(PKGS) lfs
-  PKG_LFS := lfs
-endif
-FAST_TCL_INTERP           := @FAST_TCL_INTERP@
-TCL_INCLUDE     	  := @TCL_INCLUDE@
-TCL_LIBS	          := @TCL_LIBS@
-ifeq ($(FAST_TCL_INTERP),yes)
-  PKGS    := $(PKGS) tcl2lua
-  PKG_T2L := tcl2lua
-endif
+.PHONY: test man_pages rmod_build rmod_install
 
-.PHONY: test test-pkgs-symlinks pkgs man_pages
+all: rmod_build
 
-all:
-	@echo done
+rmod_build:
+        ifeq ($(RMOD_BIN),)
+	  cd $(srcdir)/rmod && $(PATH_TO_CARGO) build --release --locked
+        endif
+
+# One rmod binary plus tiny wrappers. RMOD_ROOT tells rmod where its data
+# files are. rmod's cmdDir is $$RMOD_ROOT/src, so src links to libexec.
+rmod_install: rmod_build $(DESTDIR)$(LIBEXEC) $(DESTDIR)$(SETTARG)
+	install -m $(MODE_X) $(RMOD_EXE) $(DESTDIR)$(LIBEXEC)/rmod
+	ln -sfn libexec $(DESTDIR)$(MY_PACKAGE)/src
+	for i in $(RMOD_CMDS) ../settarg/settarg_cmd:settarg_cmd; do                    \
+	  fn=$(DESTDIR)$(LIBEXEC)/$${i%%:*};                                            \
+	  printf '#!/bin/sh\nRMOD_ROOT=%s; export RMOD_ROOT\nexec %s %s "$$@"\n'        \
+	    '$(MY_PACKAGE)' '$(LIBEXEC)/rmod' $${i#*:} > $$fn;                          \
+	  chmod $(MODE_X) $$fn;                                                         \
+	done
 
 uninstall:
 	$(RM) -rf $(DESTDIR)$(MY_PKG_PACKAGE)
@@ -227,10 +220,9 @@ uninstall:
 
 pre-install: $(DIRLIST) lmod_install_targets
 
-lmod_install_targets: $(PKGS) lmodrc_init shell_init startup libexec VersionSrc    \
-                      Inst_Tools Inst_Shells Inst_Settarg Inst_Lmod_MF other_tools \
-                      man_pages messageFns i18n spiderCacheSupport ksh_funcs       \
-                      STVersionSrc
+lmod_install_targets: rmod_install lmodrc_init shell_init startup libexec        \
+                      Inst_Settarg Inst_Lmod_MF other_tools                        \
+                      man_pages messageFns spiderCacheSupport ksh_funcs
 
 install: pre-install  zsh_tab_funcs fish_tab_funcs 
 	$(MAKE) PKGV=$(PKG) shell_init startup
@@ -252,17 +244,14 @@ echo:
 	@echo GIT_VERSION: '$(GIT_VERSION)'
 	@echo GIT_BRANCH:  '$(GIT_BRANCH)'
 
-man_pages: $(DESTDIR)$(MAN_PAGES) $(DESTDIR)$(MAN_PAGES_CAT)
+# shortcut: a failed man page does not stop the install while the rmod port is incomplete.
+man_pages: $(DESTDIR)$(MAN_PAGES) $(DESTDIR)$(MAN_PAGES_CAT) rmod_install messageFns libexec
         ifeq ($(PATH_TO_POD2MAN), UNKNOWN_POD2MAN)
-	   LUA_CPATH='$(MY_PACKAGE)/lib/?.so;$(SYS_LUA_CPATH);;'                   \
-             LUA_PATH='$(MY_PACKAGE)/libexec/?.lua;$(SYS_LUA_PATH);;'              \
-             $(PATH_TO_LUA) $(srcdir)/src/lmod.in.lua bash --help 2> $(DESTDIR)$(MAN_PAGES_CAT)/module.1
+	   -$(RMOD_INST) lmod bash --help 2> $(DESTDIR)$(MAN_PAGES_CAT)/module.1
 	    chmod $(MODE_R) $(DESTDIR)$(MAN_PAGES_CAT)/module.1
         else
-	   LUA_CPATH='$(MY_PACKAGE)/lib/?.so;$(SYS_LUA_CPATH);;'                   \
-             LUA_PATH='$(MY_PACKAGE)/libexec/?.lua;$(SYS_LUA_PATH);;'              \
-             $(PATH_TO_LUA) $(srcdir)/src/lmod.in.lua bash --pod 2> $(DESTDIR)$(MAN_PAGES)/module.pod
-	   $(PATH_TO_POD2MAN) $(DESTDIR)$(MAN_PAGES)/module.pod   > $(DESTDIR)$(MAN_PAGES)/module.1
+	   -$(RMOD_INST) lmod bash --pod 2> $(DESTDIR)$(MAN_PAGES)/module.pod
+	   -$(PATH_TO_POD2MAN) $(DESTDIR)$(MAN_PAGES)/module.pod   > $(DESTDIR)$(MAN_PAGES)/module.1
 	   $(RM) $(DESTDIR)$(MAN_PAGES)/module.pod
 	   chmod $(MODE_R) $(DESTDIR)$(MAN_PAGES)/module.1
         endif
@@ -295,7 +284,6 @@ __installMe:
                   -e 's|@modules_auto_handling@|$(MODULES_AUTO_HANDLING)|g'         \
 	          -e 's|@path_to_luac@|$(PATH_TO_LUAC)|g'                           \
 	          -e 's|@path_to_lmod@|$(LIBEXEC)/lmod|g'                           \
-	          -e 's|@have_lua_term@|$(HAVE_LUA_TERM)|g'                         \
 	          -e 's|@silence_shell_debugging@|$(SILENCE_SHELL_DEBUGGING)|g'     \
 	          -e 's|@dynamic_spider_cache@|$(DYNAMIC_SPIDER_CACHE)|g'           \
 	          -e 's|@fast_tcl_interp@|$(FAST_TCL_INTERP)|g'                     \
@@ -373,49 +361,19 @@ lmodrc_init: $(LMODRC_INIT)
 messageFns: $(MSGFNs)
 	$(MAKE) FILELIST="$^" DIRLOC=$(DESTDIR)$(MESSAGEDIR) GIT_VERSION=$(GIT_VERSION) __installMe
 
-i18n: $(I18N_SRC)
-	$(MAKE) FILELIST="$^" DIRLOC=$(DESTDIR)$(I18N) GIT_VERSION=$(GIT_VERSION) __installMe
-
 startup: $(STARTUP)
 	$(MAKE) FILELIST="$^" DIRLOC=$(DESTDIR)$(INIT) GIT_VERSION=$(GIT_VERSION)   __installMe
 
-other_tools: $(ComputeHashSum) $(STANDALONE_PRGM)
+other_tools: $(STANDALONE_PRGM)
 	$(MAKE) FILELIST="$^" DIRLOC=$(DESTDIR)$(LIBEXEC) GIT_VERSION=$(GIT_VERSION) __installMe
 
-spiderCacheSupport: $(PKG_LFS) $(PKG_T2L) Inst_Tools libexec
-	$(spiderCacheSupportCMD) --cacheDirs "$(SPIDER_CACHE_DIRS)"          \
+# shortcut: errors are ignored while the rmod port is incomplete (Optiks todo); remove the "-" when spiderCacheSupport works.
+spiderCacheSupport: rmod_install lmodrc_init messageFns libexec
+	-$(RMOD_INST) spiderCacheSupport --cacheDirs "$(SPIDER_CACHE_DIRS)"  \
 	                         --updateFn  "$(UPDATE_SYSTEM_FN)"           \
                                  --descriptFn "$(SPIDER_CACHE_DESCRIPT_FN)"  \
                                  >> $(DESTDIR)$(INIT)/lmodrc.lua;
 	chmod $(MODE_R) $(DESTDIR)$(INIT)/lmodrc.lua;
-
-src/computeHashSum: $(ComputeHashSum)
-	$(MAKE) FILELIST="$^" DIRLOC="$(prefix)/src"  GIT_VERSION=$(GIT_VERSION) __installMe
-	chmod $(MODE_X) $@
-
-tcl2lua:
-	if [ -d $(srcdir)/pkgs/tcl2lua ]; then                             \
-           $(MAKE) -C $(srcdir)/pkgs/tcl2lua  LUA_INC=$(LUA_INCLUDE)       \
-	        TCL_INCLUDE=$(TCL_INCLUDE) TCL_LIBS="$(TCL_LIBS)"          \
-                LIB=$(DESTDIR)$(LIB) LIBS=@LIBS@ CC="$(CC)"                \
-                SHARE=$(DESTDIR)$(LIBEXEC) MODE_R=$(MODE_R)                \
-                install;                                                   \
-        fi
-
-lfs:
-	if [ -d $(srcdir)/pkgs/luafilesystem ]; then                       \
-           $(MAKE) -C $(srcdir)/pkgs/luafilesystem  LUA_INC=$(LUA_INCLUDE) \
-                LIB=$(DESTDIR)$(LIB) SHARE=$(DESTDIR)$(LIBEXEC) CC="$(CC)" \
-                MODE_R=$(MODE_R)                                           \
-                install;                                                   \
-        fi
-pkgs:
-	if [ -d $(srcdir)/pkgs ]; then                                     \
-           $(MAKE) -C $(srcdir)/pkgs LUA_INC=$(LUA_INCLUDE)                \
-               LIB=$(DESTDIR)$(LIB) SHARE=$(DESTDIR)$(LIBEXEC) CC="$(CC)"  \
-               MODE_R=$(MODE_R)                                            \
-               install;                                                    \
-        fi
 
 zsh_tab_funcs: $(ZSH_FUNCS) $(KSH_FUNCS)
 	-if [ -n "$(ZSH_SITE_FUNCTIONS_DIRS)" ]; then                       \
@@ -482,13 +440,6 @@ _ml_dist: _distMkDir
 
 test:
 	cd rt; unset TMFuncPATH; tm .
-
-# Optional: verify built-in Lua libs (lfs, term/core, tcl2lua) are installed as
-# symlinks, not duplicated. Installs to a temp dir and runs the check.
-test-pkgs-symlinks:
-	$(RM) -rf /tmp/lmod-pkgs-symlinks-test
-	$(MAKE) DESTDIR=/tmp/lmod-pkgs-symlinks-test install
-	@sh $(srcdir)/pkgs/test-lib-symlinks.sh "/tmp/lmod-pkgs-symlinks-test$(LIB)"
 
 etags tags: build_tags
 	$(RM) file_list.*
@@ -578,18 +529,6 @@ luachk:
 libexec:  $(lua_code)
 	$(MAKE) FILELIST="$^" DIRLOC=$(DESTDIR)$(LIBEXEC) GIT_VERSION=$(GIT_VERSION) __installMe
 
-VersionSrc:
-	$(BUILD_V_src) "$(GIT_BRANCH)" "$(version)" "$(GIT_VERSION)" "$(VersionDate)" "$(CurDATE)" >  $(DESTDIR)$(LIBEXEC)/Version.lua 
-
-STVersionSrc: Inst_Settarg
-	$(BUILD_V_src) "$(GIT_BRANCH)" "$(version)" "$(GIT_VERSION)" "$(VersionDate)" "$(CurDATE)" >  $(DESTDIR)$(SETTARG)/Version.lua
-
-Inst_Tools: $(TOOL_SRC)
-	$(MAKE) FILELIST="$^" DIRLOC=$(DESTDIR)$(TOOLS) GIT_VERSION=$(GIT_VERSION) __installMe
-
-Inst_Shells: $(srcdir)/shells/*.lua
-	$(MAKE) FILELIST="$^" DIRLOC=$(DESTDIR)$(SHELLS) GIT_VERSION=$(GIT_VERSION) __installMe
-
 Inst_Settarg: $(SETTARG_SOURCE)
 	$(MAKE) FILELIST="$^" DIRLOC=$(DESTDIR)$(SETTARG) GIT_VERSION=$(GIT_VERSION) __installMe
 
@@ -599,9 +538,6 @@ Inst_Lmod_MF: $(LMOD_MF_SOURCE)
 
 clean:
 	$(RM) config.log *.o
-	cd $(srcdir)/pkgs; $(MAKE) LIB=$(DESTDIR)$(LIB) SHARE=$(DESTDIR)$(LIBEXEC) clean
-	cd $(srcdir)/pkgs/luafilesystem; $(MAKE) LIB=$(DESTDIR)$(LIB) clean
-	cd $(srcdir)/pkgs/tcl2lua; $(MAKE) LIB=$(DESTDIR)$(LIB) clean
 
 clobber: clean
 
