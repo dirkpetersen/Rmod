@@ -1,0 +1,20 @@
+types function table table string table function function function function function function table function function function function function table
+posix table function 6 true true true directory 1 function
+lfs function function function function directory
+misc 000000001.000000002.*zfinal nil nil true
+tools 1 hi 3,a,b
+tbl a    bb|ccc  d 1
+ct x y z 0
+json [1,2]
+load bar/2.0 true bar false 3 true true nil MC_Load bar
+load foo/1.0 true foo true 2 true true nil MC_Load foo
+exit  0 nil bash
+types function table table string table function function function function function function table function function function function function table
+posix table function 6 true true true directory 1 function
+lfs function function function function directory
+misc 000000001.000000002.*zfinal nil nil false
+tools 1 hi 3,a,b
+tbl a    bb|ccc  d 1
+ct x y z 0
+json [1,2]
+exit bar,foo 2 bar/2.0 bash

@@ -152,7 +152,8 @@ pub fn install(lua: &Lua) -> Result<()> {
     preload.set("lfs", module(Value::Table(lfs_module(lua)?))?)?;
     preload.set("Pkg", lua.create_function(|lua, _: Args| crate::pkg::lua_module(lua))?)?;
     preload.set("StandardPackage", lua.create_function(|lua, _: Args| crate::pkg::standard_package(lua).map(|_| true))?)?;
-    Ok(())
+    crate::lua::site_api::install(lua)
+
 }
 
 /// `serializeTbl{name=, value=, indent=, tight=, fn=, ...}`.
@@ -338,6 +339,10 @@ impl UserData for LuaFrameStk {
         m.add_method("userName", |_, me, _: Args| Ok(me.0.borrow().user_name()));
         m.add_method("version", |_, me, _: Args| Ok(me.0.borrow().version()));
         m.add_method("stackDepth", |_, me, _: Args| Ok(me.0.borrow().stack_depth()));
+        m.add_method("fn", |_, me, _: Args| Ok(me.0.borrow().fn_()));
+        m.add_method("count", |_, me, _: Args| Ok(me.0.borrow().count() as i64));
+        m.add_method("atTop", |_, me, _: Args| Ok(me.0.borrow().at_top()));
+        m.add_method("empty", |_, me, _: Args| Ok(me.0.borrow().empty()));
         m.add_method("mt", |lua, me, _: Args| {
             let mt = me.0.borrow().mt();
             lua.create_userdata(LuaMT(mt))
@@ -353,7 +358,32 @@ impl UserData for LuaMT {
         m.add_method("status", |_, me, sn: String| Ok(me.0.borrow().status(&sn)));
         m.add_method("fullName", |_, me, sn: String| Ok(me.0.borrow().full_name(&sn)));
         m.add_method("userName", |_, me, sn: String| Ok(me.0.borrow().user_name(&sn)));
-        m.add_method("exists", |_, me, sn: String| Ok(me.0.borrow().exists(&sn, None)));
+        m.add_method("exists", |_, me, (sn, full_name): (String, Option<String>)| Ok(me.0.borrow().exists(&sn, full_name.as_deref())));
+        m.add_method("have", |_, me, (sn, status): (String, String)| Ok(me.0.borrow().have(&sn, &status)));
+        m.add_method("haveProperty", |_, me, (sn, name, value): (String, String, String)| Ok(me.0.borrow().have_property(&sn, &name, &value).then_some(true)));
+        m.add_method("version", |_, me, sn: String| Ok(me.0.borrow().version(&sn)));
+        m.add_method("fn", |_, me, sn: String| Ok(me.0.borrow().fn_(&sn)));
+        m.add_method("stackDepth", |_, me, sn: String| Ok(me.0.borrow().stack_depth(&sn)));
+        m.add_method("empty", |_, me, _: Args| Ok(me.0.borrow().empty()));
+        m.add_method("getfamily", |_, me, name: String| Ok(me.0.borrow().getfamily(&name)));
+        // MT:list(kind, status): names, or entry tables for userName/fullName/fullName_Meta.
+        m.add_method("list", |lua, me, (kind, status): (String, Option<String>)| {
+            let r = me.0.borrow().list(&kind, status.as_deref().unwrap_or(""));
+            let out = lua.create_table()?;
+            match r {
+                crate::mt::ListResult::Names(a) => {
+                    for (i, n) in a.into_iter().enumerate() {
+                        out.raw_set(i as i64 + 1, n)?;
+                    }
+                }
+                crate::mt::ListResult::Entries(a) => {
+                    for (i, e) in a.into_iter().enumerate() {
+                        out.raw_set(i as i64 + 1, ltbl_to_table(lua, &e.to_ltbl())?)?;
+                    }
+                }
+            }
+            Ok(out)
+        });
     }
 }
 
@@ -374,6 +404,10 @@ impl UserData for LuaMName {
         m.add_method("userName", |_, me, _: Args| Ok(me.0.borrow().user_name()));
         m.add_method("defaultKind", |_, me, _: Args| Ok(me.0.borrow_mut().default_kind()));
         m.add_method("isVisible", |_, me, _: Args| Ok(me.0.borrow().is_visible()));
+        m.add_method("fn", |_, me, _: Args| Ok(me.0.borrow_mut().fn_()));
+        m.add_method("isloaded", |_, me, _: Args| Ok(me.0.borrow_mut().isloaded()));
+        m.add_method("valid", |_, me, _: Args| Ok(me.0.borrow_mut().valid()));
+        m.add_method("stackDepth", |_, me, _: Args| Ok(me.0.borrow_mut().stack_depth()));
     }
 }
 
