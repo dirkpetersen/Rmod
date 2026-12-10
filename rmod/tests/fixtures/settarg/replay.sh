@@ -4,7 +4,7 @@
 # write all normalized stdout/stderr to one file.
 #   usage: replay.sh <output file> <settarg command...>
 # Regenerate the fixture with the Lua original:
-#   tests/replay.sh tests/fixtures/expected.txt lua <Rmod>/settarg/settarg_cmd.in.lua
+#   rmod/tests/fixtures/settarg/replay.sh rmod/tests/fixtures/settarg/expected.txt lua <Rmod>/settarg/settarg_cmd.in.lua
 out=$(realpath -m "$1"); shift
 data=$(cd "$(dirname "$0")/data" && pwd)
 work=$(mktemp -d)

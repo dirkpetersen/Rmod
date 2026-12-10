@@ -112,6 +112,8 @@ pub struct Optiks {
 thread_local! {
     /// Lua global `ProgName` used by Optiks_Error.
     static PROG_NAME: RefCell<String> = const { RefCell::new(String::new()) };
+    /// `isDefined("ProgName")`: true after the first Optiks:new.
+    static PROG_DECLARED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 /// Optiks_Error(...): "\n<ProgName>Error: msg\n" to stderr, exit 1.
@@ -192,9 +194,13 @@ pub fn parse_env_arg(opt: &str) -> Vec<String> {
 impl Optiks {
     /// Optiks:new(t)
     pub fn new(t: OptiksArgs) -> Optiks {
+        // Lua checks the global ProgName (declared by the first Optiks:new), so
+        // only later parsers get "<prog> "; the first keeps "<prog>" as is.
+        let declared = PROG_DECLARED.with(|d| d.replace(true));
         let prog_name = match t.prog_name {
-            Some(p) if !p.is_empty() => p + " ",
-            _ => String::new(),
+            Some(p) if !p.is_empty() && declared => p + " ",
+            Some(p) => p,
+            None => String::new(),
         };
         PROG_NAME.with(|p| *p.borrow_mut() = prog_name.clone());
         let usage = t.usage.unwrap_or_else(|| {
