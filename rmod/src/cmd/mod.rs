@@ -15,9 +15,13 @@ pub mod spider_cache_support;
 /// If the binary is called through a link named like a subcommand
 /// (for example `ml`), that name is used.
 pub fn dispatch(argv: Vec<String>) -> i32 {
-    let exe = argv.first().map(|a| a.rsplit('/').next().unwrap_or(a).to_string()).unwrap_or_default();
-    let (sub, args): (String, Vec<String>) = if exe != "rmod" && SUBCMDS.contains(&exe.as_str()) {
-        (exe, argv[1..].to_vec())
+    let mut exe = argv.first().map(|a| a.rsplit('/').next().unwrap_or(a).to_string()).unwrap_or_default();
+    if exe == "ml_cmd" {
+        exe = "ml".into();
+    }
+    let (sub, args): (String, Vec<String>) = if exe != "rmod" && !exe.is_empty() {
+        // Any other link name (myModuleCmd, lmod, ...) runs lmod.
+        (if SUBCMDS.contains(&exe.as_str()) { exe } else { "lmod".into() }, argv[1..].to_vec())
     } else if argv.len() > 1 {
         (argv[1].clone(), argv[2..].to_vec())
     } else {
@@ -35,7 +39,7 @@ pub fn dispatch(argv: Vec<String>) -> i32 {
         "epoch" => epoch::main(args),
         "computeHashSum" => compute_hash_sum::main(args),
         "addto" => addto::main(args),
-        "ml" => ml::main(args),
+        "ml" | "ml_cmd" => ml::main(args),
         "--version" | "-v" => {
             println!("rmod {}", crate::version::RMOD_VERSION);
             0
