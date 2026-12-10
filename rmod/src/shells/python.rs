@@ -1,6 +1,7 @@
 //! Port of shells/Python.lua.
 
-use super::base_shell::{BaseShell, ShellBase};
+use super::base_shell::{out, BaseShell, ShellBase};
+use crate::tools::string_utils::double_quote_string as dq;
 
 /// Python.lua class.
 pub struct Python {
@@ -14,40 +15,38 @@ impl Python {
     }
 }
 
-
 impl BaseShell for Python {
     fn base(&self) -> &ShellBase {
         &self.base
     }
 
-    /// Python:echo()
-    fn echo(&self, _args: &[&str]) {
-        todo!("Python.lua:echo")
+    /// Python:echo(): to stderr.
+    fn echo(&self, args: &[&str]) {
+        self.echo_stderr(args);
     }
 
     /// Python:expandVar()
-    fn expand_var(&self, _k: &str, _v: &str, _v_type: Option<&str>) {
-        todo!("Python.lua:expandVar")
+    fn expand_var(&self, k: &str, v: &str, _v_type: Option<&str>) {
+        out(&format!("os.environ[{}] = {};\n", dq(k), dq(v)));
     }
 
     /// Python:unset()
-    fn unset(&self, _k: &str, _v_type: Option<&str>) {
-        todo!("Python.lua:unset")
-    }
-
-    /// Python:initialize()
-    fn initialize(&self) {
-        todo!("Python.lua:initialize")
+    fn unset(&self, k: &str, _v_type: Option<&str>) {
+        out(&{ let q = dq(k); format!("os.environ[{q}] = ''\ndel os.environ[{q}]\n") });
     }
 
     /// Python:report_failure()
     fn report_failure(&self) {
-        todo!("Python.lua:report_failure")
+        out("_mlstatus = False\n");
     }
 
     /// Python:report_success()
     fn report_success(&self) {
-        todo!("Python.lua:report_success")
+        out("_mlstatus = True\n");
     }
 
+    /// Python:initialize()
+    fn initialize(&self) {
+        out("import os\n");
+    }
 }

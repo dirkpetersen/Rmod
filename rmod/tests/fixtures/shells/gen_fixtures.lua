@@ -1,12 +1,12 @@
 -- Generate fixtures from the real Lua shell backends.
--- Usage (from the repo root): lua rmod_staging/shells/tests/gen_fixtures.lua <shell> <case#>
+-- Usage (from the repo root): lua rmod/tests/fixtures/shells/gen_fixtures.lua <shell> <case#>
 -- Prints the fixture records for one case; gen_fixtures.sh loops over all.
 package.path = "src/?.lua;tools/?.lua;tools/?/init.lua;shells/?.lua;" .. package.path
 _G.LuaCommandName = "lmod"
 local posix = require("posix")
 require("lfs")
 require("strict")
-local cases = dofile("rmod_staging/shells/tests/cases.lua")
+local cases = dofile("rmod/tests/fixtures/shells/cases.lua")
 local c = cases[tonumber(arg[2])]
 for k, v in pairs(c.env or {}) do posix.setenv(k, v, true) end
 require("pager")

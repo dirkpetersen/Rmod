@@ -1,6 +1,8 @@
 //! Port of shells/Bare.lua.
 
-use super::base_shell::{BaseShell, ShellBase, VarT};
+use super::base_shell::{BaseShell, ExpandT, ShellBase};
+use super::base_shell::err;
+use crate::tools::string_utils::multi_escaped;
 
 /// Bare.lua class.
 pub struct Bare {
@@ -14,25 +16,28 @@ impl Bare {
     }
 }
 
-
 impl BaseShell for Bare {
     fn base(&self) -> &ShellBase {
         &self.base
     }
 
-    /// not used: Bare overrides expand
-    fn expand_var(&self, _k: &str, _v: &str, _v_type: Option<&str>) {
-        unreachable!("Bare has no expandVar")
+    /// Bare:expand(tbl): "k: v" lines to stderr.
+    fn expand_entries(&self, entries: &[(String, ExpandT)]) {
+        let a: Vec<String> = entries
+            .iter()
+            .map(|(k, t)| {
+                let v = match &t.vstr {
+                    None => "false".to_string(),
+                    // shortcut: Lua prints the table address here ("table: 0x..."); nobody parses it.
+                    Some(v) => v.to_lua_string(),
+                };
+                format!("{k}: {}", multi_escaped(&v))
+            })
+            .collect();
+        err(&(a.join("\n") + "\n"));
     }
 
-    /// not used: Bare overrides expand
-    fn unset(&self, _k: &str, _v_type: Option<&str>) {
-        unreachable!("Bare has no unset")
-    }
+    fn expand_var(&self, _k: &str, _v: &str, _v_type: Option<&str>) {}
 
-    /// Bare:expand()
-    fn expand(&self, _var_t: &VarT) {
-        todo!("Bare.lua:expand")
-    }
-
+    fn unset(&self, _k: &str, _v_type: Option<&str>) {}
 }

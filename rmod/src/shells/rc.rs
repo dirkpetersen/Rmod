@@ -1,6 +1,7 @@
 //! Port of shells/Rc.lua.
 
-use super::base_shell::{BaseShell, ExpandT, ShellBase};
+use super::base_shell::{out, BaseShell, ExpandT, ShellBase};
+use super::base_shell::echo_quoted;
 
 /// Rc.lua class.
 pub struct Rc {
@@ -14,35 +15,38 @@ impl Rc {
     }
 }
 
-
 impl BaseShell for Rc {
     fn base(&self) -> &ShellBase {
         &self.base
     }
 
     /// Rc:set_alias()
-    fn set_alias(&self, _k: &str, _t: &ExpandT) {
-        todo!("Rc.lua:set_alias")
+    // shortcut: Lua crashes on an unset alias for rc; here it is an empty body.
+    fn set_alias(&self, k: &str, t: &ExpandT) {
+        out(&format!("fn {k} {{ {} $* }}\n", t.vstr_str().unwrap_or("")));
     }
 
     /// Rc:expandVar()
-    fn expand_var(&self, _k: &str, _v: &str, _v_type: Option<&str>) {
-        todo!("Rc.lua:expandVar")
+    fn expand_var(&self, k: &str, v: &str, _v_type: Option<&str>) {
+        if !k.contains('.') {
+            out(&format!("{k}='{}';\n", v.replace('\'', "''")));
+        }
     }
 
     /// Rc:echo()
-    fn echo(&self, _args: &[&str]) {
-        todo!("Rc.lua:echo")
+    fn echo(&self, args: &[&str]) {
+        echo_quoted(args, |l| l.replace('\'', "''"));
     }
 
     /// Rc:unset()
-    fn unset(&self, _k: &str, _v_type: Option<&str>) {
-        todo!("Rc.lua:unset")
+    fn unset(&self, k: &str, _v_type: Option<&str>) {
+        if !k.contains('.') {
+            out(&format!("{k}=()\n"));
+        }
     }
 
     /// Rc:real_shell()
     fn real_shell(&self) -> bool {
         true
     }
-
 }

@@ -1,6 +1,7 @@
 //! Port of shells/CMake.lua.
 
-use super::base_shell::{BaseShell, ShellBase};
+use super::base_shell::{out, BaseShell, ShellBase};
+use crate::tools::string_utils::double_quote_string as dq;
 
 /// CMake.lua class.
 pub struct CMake {
@@ -14,35 +15,33 @@ impl CMake {
     }
 }
 
-
 impl BaseShell for CMake {
     fn base(&self) -> &ShellBase {
         &self.base
     }
 
-    /// CMake:echo()
-    fn echo(&self, _args: &[&str]) {
-        todo!("CMake.lua:echo")
+    /// CMake:echo(): to stderr.
+    fn echo(&self, args: &[&str]) {
+        self.echo_stderr(args);
     }
 
     /// CMake:expandVar()
-    fn expand_var(&self, _k: &str, _v: &str, _v_type: Option<&str>) {
-        todo!("CMake.lua:expandVar")
+    fn expand_var(&self, k: &str, v: &str, _v_type: Option<&str>) {
+        out(&format!("set(ENV{{{k}}} {})\n", dq(v)));
     }
 
     /// CMake:unset()
-    fn unset(&self, _k: &str, _v_type: Option<&str>) {
-        todo!("CMake.lua:unset")
+    fn unset(&self, k: &str, _v_type: Option<&str>) {
+        out(&format!("unset(ENV{{{k}}})\n"));
     }
 
     /// CMake:report_failure()
     fn report_failure(&self) {
-        todo!("CMake.lua:report_failure")
+        out("set (_mlstatus FALSE)\n");
     }
 
     /// CMake:report_success()
     fn report_success(&self) {
-        todo!("CMake.lua:report_success")
+        out("set (_mlstatus TRUE)\n");
     }
-
 }
