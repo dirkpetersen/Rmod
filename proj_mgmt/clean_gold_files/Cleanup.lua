@@ -108,6 +108,7 @@ local function l_init_envTable(self)
       s_envT.PATH_to_LUA,
       s_envT.PATH_to_SHA1,
       s_envT.PATH_TO_SED,
+      s_envT.projectDir .. "/rt/rmod_shim",   -- rt/common_funcs.sh (RMOD_BIN)
       "/usr/local/bin",
       "/usr/bin",
       "/bin",
