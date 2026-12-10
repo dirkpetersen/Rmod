@@ -1,13 +1,16 @@
 //! Port of src/MC_Show.lua.
 
-#[allow(unused_imports)]
 use std::{cell::RefCell, rc::Rc};
 
-#[allow(unused_imports)]
-use crate::{lval::LTbl, main_control::{self, MainControl, McState, MRef}, modfuncs::ArgT};
+use crate::lval::{tbl_len, LKey, LTbl, LVal};
+use crate::main_control::{self, show_results_push, MainControl, McState, MRef};
+use crate::markdown_detector::is_markdown;
+use crate::modfuncs::ArgT;
+use crate::tools::dbg;
+use crate::utils::{show_cmd_a, show_cmd_str, show_cmd_tbl, show_help_str};
 
 /// MC_Show object. Methods not listed in the impl keep the MainControl
-/// (load) meaning. Bodies that only return an empty value are MainControl.quiet.
+/// (load) meaning.
 pub struct MCShow {
     state: RefCell<McState>,
 }
@@ -19,98 +22,189 @@ impl MCShow {
     }
 }
 
+/// An ArgT of plain values: `pack(...)` (n = values.len()).
+pub(crate) fn pack(values: &[Option<LVal>]) -> ArgT {
+    ArgT { pos: values.to_vec(), ..Default::default() }
+}
+fn s(v: &str) -> Option<LVal> {
+    Some(LVal::from(v))
+}
+
+/// `A[#A+1] = ShowCmdA(name, mA)`
+pub(crate) fn show_a(name: &str, m_a: &[MRef]) -> Vec<bool> {
+    let copies: Vec<_> = m_a.iter().map(|m| m.borrow().clone()).collect();
+    show_results_push(show_cmd_a(name, &copies));
+    Vec::new()
+}
+
+/// l_ShowCmd(name, argT) for a modulefile argT: ShowCmdTbl when it was
+/// called with a table, else ShowCmdStr.
+fn show_cmd_argt(name: &str, a: &ArgT) {
+    let is_tbl = a.get("kind").and_then(LVal::as_str) == Some("Table");
+    if is_tbl {
+        show_results_push(show_cmd_tbl(name, a));
+    } else {
+        show_results_push(show_cmd_str(name, a));
+    }
+}
+
+/// l_ShowCmd(name, first_elem, ...) with plain values.
+fn show_cmd_vals(name: &str, values: &[Option<LVal>]) {
+    show_results_push(show_cmd_str(name, &pack(values)));
+}
+
+/// l_ShowCmd(name, ...) for message args (table form or value list).
+fn show_cmd_msg(name: &str, msg: &LTbl) {
+    let has_str_key = msg.keys().any(|k| matches!(k, LKey::Str(_)));
+    if has_str_key {
+        let n = tbl_len(msg);
+        let pos = (1..=n).map(|i| msg.get(&LKey::Int(i as i64)).cloned()).collect();
+        let named = msg.iter().filter(|(k, _)| !matches!(k, LKey::Int(i) if *i >= 1 && (*i as usize) <= n)).map(|(k, v)| (k.clone(), v.clone())).collect::<LTbl>();
+        let mut a = ArgT { pos, named, ..Default::default() };
+        a.named.insert("kind".into(), "Table".into());
+        show_results_push(show_cmd_tbl(name, &a));
+    } else if msg.is_empty() {
+        // first_elem is an empty table -> {n = 0, kind = "Array"}
+        show_cmd_vals(name, &[]);
+    } else {
+        let pos = (1..=tbl_len(msg)).map(|i| msg.get(&LKey::Int(i as i64)).cloned()).collect::<Vec<_>>();
+        show_cmd_vals(name, &pos);
+    }
+}
+
+/// `MC_Show.execute` text.
+pub(crate) fn execute_str(a: &ArgT) -> String {
+    let cmd = a.get("cmd").map(|v| v.to_lua_string()).unwrap_or_default();
+    let modes: Vec<String> = a
+        .get("modeA")
+        .and_then(LVal::as_tbl)
+        .map(|t| (1..=tbl_len(t)).map(|i| t[&LKey::Int(i as i64)].to_lua_string()).collect())
+        .unwrap_or_default();
+    format!("execute{{cmd=\"{cmd}\", modeA={{\"{}\"}}}}\n", modes.join("\", \""))
+}
+
+/// `MC_Show.set_shell_function` text.
+pub(crate) fn set_shell_function_str(name: &str, bash: &str, csh: &str) -> String {
+    use crate::tools::string_utils::double_quote_string;
+    format!("set_shell_function(\"{name}\",{},{})\n", double_quote_string(bash), double_quote_string(csh))
+}
+
+/// `setenv_posix(name, value, true)` with value == false -> nil.
+fn setenv_from_arg(a: &ArgT) {
+    let name = a.str(1).unwrap_or_default();
+    let value = match a.pos.get(1).cloned().flatten() {
+        None | Some(LVal::Bool(false)) => None,
+        Some(v) => Some(v.to_lua_string()),
+    };
+    crate::var::setenv_posix(&name, value.as_deref());
+}
+
 #[allow(unused_variables)]
 impl MainControl for MCShow {
     fn state(&self) -> &RefCell<McState> { &self.state }
     fn name(&self) -> &'static str { "MC_Show" }
     fn mname_type(&self) -> &'static str { "load" }
     fn tcl_mode(&self) -> &'static str { "display" }
-    /// setenv = own MC_Show.setenv
-    fn setenv(&self, a: &ArgT) { todo!("MC_Show.lua:setenv") }
-    /// unsetenv = own MC_Show.unsetenv
-    fn unsetenv(&self, a: &ArgT) { todo!("MC_Show.lua:unsetenv") }
-    /// pushenv = own MC_Show.pushenv
-    fn pushenv(&self, a: &ArgT) { todo!("MC_Show.lua:pushenv") }
-    /// prepend_path = own MC_Show.prepend_path
-    fn prepend_path(&self, a: &ArgT) { todo!("MC_Show.lua:prepend_path") }
-    /// append_path = own MC_Show.append_path
-    fn append_path(&self, a: &ArgT) { todo!("MC_Show.lua:append_path") }
-    /// remove_path = own MC_Show.remove_path
-    fn remove_path(&self, a: &ArgT) { todo!("MC_Show.lua:remove_path") }
-    /// set_alias = own MC_Show.set_alias
-    fn set_alias(&self, name: &str, value: &str) { todo!("MC_Show.lua:set_alias") }
-    /// unset_alias = own MC_Show.unset_alias
-    fn unset_alias(&self, name: &str, value: &str) { todo!("MC_Show.lua:unset_alias") }
-    /// set_shell_function = own MC_Show.set_shell_function
+    fn setenv(&self, a: &ArgT) {
+        setenv_from_arg(a);
+        show_cmd_argt("setenv", a);
+    }
+    fn unsetenv(&self, a: &ArgT) {
+        crate::var::setenv_posix(&a.str(1).unwrap_or_default(), None);
+        show_cmd_argt("unsetenv", a);
+    }
+    fn pushenv(&self, a: &ArgT) {
+        setenv_from_arg(a);
+        show_cmd_argt("pushenv", a);
+    }
+    fn prepend_path(&self, a: &ArgT) { show_cmd_argt("prepend_path", a) }
+    fn append_path(&self, a: &ArgT) { show_cmd_argt("append_path", a) }
+    fn remove_path(&self, a: &ArgT) { show_cmd_argt("remove_path", a) }
+    fn set_alias(&self, name: &str, value: &str) { show_cmd_vals("set_alias", &[s(name), s(value)]) }
+    fn unset_alias(&self, name: &str, value: &str) { show_cmd_vals("unset_alias", &[s(name)]) }
     fn set_shell_function(&self, name: &str, bash_func: &str, csh_func: &str) {
-        todo!("MC_Show.lua:set_shell_function")
+        show_results_push(set_shell_function_str(name, bash_func, csh_func));
     }
-    /// unset_shell_function = own MC_Show.unset_shell_function
     fn unset_shell_function(&self, name: &str, bash_func: &str, csh_func: &str) {
-        todo!("MC_Show.lua:unset_shell_function")
+        show_cmd_vals("set_shell_function", &[s(name), s(bash_func), s(csh_func)]);
     }
-    /// add_property = own MC_Show.add_property
-    fn add_property(&self, name: &str, value: &str) { todo!("MC_Show.lua:add_property") }
-    /// remove_property = own MC_Show.remove_property
-    fn remove_property(&self, name: &str, value: &str) { todo!("MC_Show.lua:remove_property") }
-    /// load = own MC_Show.load
-    fn load(&self, m_a: &[MRef]) -> Vec<bool> { todo!("MC_Show.lua:load") }
-    /// load_usr = M.load
+    fn add_property(&self, name: &str, value: &str) { show_cmd_vals("add_property", &[s(name), s(value)]) }
+    fn remove_property(&self, name: &str, value: &str) { show_cmd_vals("remove_property", &[s(name), s(value)]) }
+    fn load(&self, m_a: &[MRef]) -> Vec<bool> { show_a("load", m_a) }
     fn load_usr(&self, m_a: &[MRef]) -> Vec<bool> { self.load(m_a) }
-    /// load_any = own MC_Show.load_any
-    fn load_any(&self, m_a: &[MRef]) -> Vec<bool> { todo!("MC_Show.lua:load_any") }
-    /// try_load = own MC_Show.try_load
-    fn try_load(&self, m_a: &[MRef]) -> Vec<bool> { todo!("MC_Show.lua:try_load") }
-    /// unload = own MC_Show.unload
-    fn unload(&self, m_a: &[MRef]) -> Vec<bool> { todo!("MC_Show.lua:unload") }
-    /// always_load = own MC_Show.always_load
-    fn always_load(&self, m_a: &[MRef]) -> Vec<bool> { todo!("MC_Show.lua:always_load") }
-    /// always_unload = own MC_Show.always_unload
-    fn always_unload(&self, m_a: &[MRef]) -> Vec<bool> { todo!("MC_Show.lua:always_unload") }
-    /// depends_on = own MC_Show.depends_on
-    fn depends_on(&self, m_a: &[MRef]) -> Vec<bool> { todo!("MC_Show.lua:depends_on") }
-    /// depends_on_any = own MC_Show.depends_on_any
-    fn depends_on_any(&self, m_a: &[MRef]) -> Vec<bool> { todo!("MC_Show.lua:depends_on_any") }
-    /// prereq = own MC_Show.prereq
-    fn prereq(&self, m_a: &[MRef]) -> Vec<bool> { todo!("MC_Show.lua:prereq") }
-    /// prereq_any = own MC_Show.prereq_any
-    fn prereq_any(&self, m_a: &[MRef]) -> Vec<bool> { todo!("MC_Show.lua:prereq_any") }
-    /// conflict = own MC_Show.conflict
-    fn conflict(&self, m_a: &[MRef]) -> Vec<bool> { todo!("MC_Show.lua:conflict") }
-    /// mgrload = own MC_Show.mgrload
-    fn mgrload(&self, required: bool, active: &LTbl) -> Vec<bool> { todo!("MC_Show.lua:mgrload") }
-    /// family = own MC_Show.family
-    fn family(&self, name: &str) { todo!("MC_Show.lua:family") }
-    /// inherit = own MC_Show.inherit
-    fn inherit(&self) { todo!("MC_Show.lua:inherit") }
-    /// whatis = own MC_Show.whatis
-    fn whatis(&self, msg: &str) { todo!("MC_Show.lua:whatis") }
-    /// help = own MC_Show.help
-    fn help(&self, args: &[String]) { todo!("MC_Show.lua:help") }
-    /// extensions = own MC_Show.extensions
-    fn extensions(&self, args: &[String]) { todo!("MC_Show.lua:extensions") }
-    /// source_sh = own MC_Show.source_sh
-    fn source_sh(&self, shell_name: &str, script: &str) { todo!("MC_Show.lua:source_sh") }
-    /// complete = own MC_Show.complete
-    fn complete(&self, shell_name: &str, name: &str, args: &str) { todo!("MC_Show.lua:complete") }
-    /// uncomplete = own MC_Show.uncomplete
-    fn uncomplete(&self, shell_name: &str, name: &str, args: &str) {
-        todo!("MC_Show.lua:uncomplete")
+    fn load_any(&self, m_a: &[MRef]) -> Vec<bool> { show_a("load_any", m_a) }
+    fn try_load(&self, m_a: &[MRef]) -> Vec<bool> { show_a("try_load", m_a) }
+    fn unload(&self, m_a: &[MRef]) -> Vec<bool> { show_a("unload", m_a) }
+    fn always_load(&self, m_a: &[MRef]) -> Vec<bool> { show_a("always_load", m_a) }
+    fn always_unload(&self, m_a: &[MRef]) -> Vec<bool> { show_a("always_unload", m_a) }
+    fn depends_on(&self, m_a: &[MRef]) -> Vec<bool> { show_a("depends_on", m_a) }
+    fn depends_on_any(&self, m_a: &[MRef]) -> Vec<bool> { show_a("depends_on_any", m_a) }
+    fn prereq(&self, m_a: &[MRef]) -> Vec<bool> { show_a("prereq", m_a) }
+    fn prereq_any(&self, m_a: &[MRef]) -> Vec<bool> { show_a("prereq_any", m_a) }
+    fn conflict(&self, m_a: &[MRef]) -> Vec<bool> { show_a("conflict", m_a) }
+    fn mgrload(&self, required: bool, active: &LTbl) -> Vec<bool> {
+        show_cmd_vals("mgrload", &[Some(required.into()), Some(LVal::Tbl(active.clone()))]);
+        Vec::new()
     }
-    /// purge = own MC_Show.purge
-    fn purge(&self, force: bool) { todo!("MC_Show.lua:purge") }
-    /// message = own MC_Show.message
-    fn message(&self, msg: &LTbl) { todo!("MC_Show.lua:message") }
-    /// msg_raw = own MC_Show.msg_raw
-    fn msg_raw(&self, msg: &LTbl) { todo!("MC_Show.lua:msg_raw") }
-    /// execute = own MC_Show.execute
-    fn execute(&self, t: &ArgT) { todo!("MC_Show.lua:execute") }
-    /// LmodBreak = own MC_Show.LmodBreak
-    fn lmod_break(&self, msg: Option<&str>) { todo!("MC_Show.lua:LmodBreak") }
-    /// haveDynamicMPATH = own MC_Show.haveDynamicMPATH
-    fn have_dynamic_mpath(&self) { todo!("MC_Show.lua:haveDynamicMPATH") }
-    /// export_shell_function = own MC_Show.export_shell_function
-    fn export_shell_function(&self, func_name: &str) { todo!("MC_Show.lua:export_shell_function") }
+    fn family(&self, name: &str) { show_cmd_vals("family", &[s(name)]) }
+    fn inherit(&self) {
+        dbg::start(&["MC_Show:inherit()"]);
+        show_cmd_vals("inherit", &[None]);
+        crate::utils::s_indent(1);
+        crate::hub::Hub::singleton().borrow().inherit_module();
+        crate::utils::s_indent(-1);
+        dbg::fini("MC_Show:inherit()");
+    }
+    fn whatis(&self, msg: &str) {
+        if is_markdown(msg) {
+            show_results_push("-- This whatis content will be processed as markdown in terminal display\n".into());
+        }
+        show_cmd_vals("whatis", &[s(msg)]);
+    }
+    fn help(&self, args: &[String]) {
+        for content in args {
+            if is_markdown(content) {
+                show_results_push("-- This help content will be processed as markdown in terminal display\n".into());
+            }
+        }
+        let a: Vec<&str> = args.iter().map(String::as_str).collect();
+        show_results_push(show_help_str(&a));
+    }
+    fn extensions(&self, args: &[String]) {
+        let v: Vec<Option<LVal>> = args.iter().map(|x| s(x)).collect();
+        show_cmd_vals("extensions", if v.is_empty() { &[None] } else { &v });
+    }
+    fn source_sh(&self, shell_name: &str, script: &str) {
+        show_cmd_vals("--source_sh", &[s(shell_name), s(script)]);
+        main_control::source_sh(self, shell_name, script);
+    }
+    fn complete(&self, shell_name: &str, name: &str, args: &str) {
+        show_cmd_vals("complete", &[s(shell_name), s(name), s(args)]);
+    }
+    fn uncomplete(&self, shell_name: &str, name: &str, args: &str) {
+        show_cmd_vals("uncomplete", &[s(shell_name), s(name), s(args)]);
+    }
+    fn purge(&self, force: bool) {
+        // shortcut: purge() and purge{force=false} both show "purge()".
+        if force {
+            let mut a = ArgT::default();
+            a.named.insert("force".into(), true.into());
+            a.named.insert("kind".into(), "Table".into());
+            show_results_push(show_cmd_tbl("purge", &a));
+        } else {
+            show_cmd_vals("purge", &[None]);
+        }
+    }
+    fn message(&self, msg: &LTbl) { show_cmd_msg("LmodMessage", msg) }
+    fn msg_raw(&self, msg: &LTbl) { show_cmd_msg("LmodMsgRaw", msg) }
+    fn report(&self, msg: &LTbl) { main_control::warning(self, msg) }
+    fn execute(&self, t: &ArgT) { show_results_push(execute_str(t)) }
+    fn lmod_break(&self, msg: Option<&str>) { show_cmd_vals("LmodBreak", &[msg.map(LVal::from)]) }
+    fn have_dynamic_mpath(&self) {
+        // Lua: A[#A+1] = ShowCmdA("haveDynamicMPATH", mA) with mA = nil (errors in Lua).
+        show_a("haveDynamicMPATH", &[]);
+    }
+    fn export_shell_function(&self, func_name: &str) { show_cmd_vals("export_shell_function", &[s(func_name)]) }
     /// build_unload = MainControl.do_not_build_unload
     fn build_unload(&self) -> Option<Rc<dyn MainControl>> {
         main_control::do_not_build_unload(self)
@@ -118,6 +212,25 @@ impl MainControl for MCShow {
 }
 
 /// show_exit(value): global in MC_Show.lua, prints `os.exit(value)`.
-pub fn show_exit(_value: &str) {
-    todo!("MC_Show.lua:show_exit")
+pub fn show_exit(value: &str) {
+    show_cmd_vals("os.exit", &[s(value)]);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::lval::array;
+
+    #[test]
+    fn execute_and_shell_function_text() {
+        // Expected strings come from MC_Show.lua run under Lua 5.1.
+        let mut a = ArgT::default();
+        a.named.insert("cmd".into(), "echo hi".into());
+        a.named.insert("modeA".into(), LVal::Tbl(array(["load".into(), "unload".into()])));
+        assert_eq!(execute_str(&a), "execute{cmd=\"echo hi\", modeA={\"load\", \"unload\"}}\n");
+        assert_eq!(
+            set_shell_function_str("foo", "echo \"$1\"", "echo $*"),
+            "set_shell_function(\"foo\",\"echo \\\"$1\\\"\",\"echo $*\")\n"
+        );
+    }
 }

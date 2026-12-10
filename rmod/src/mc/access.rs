@@ -78,9 +78,37 @@ impl MainControl for MCAccess {
     /// family = MainControl.quiet
     fn family(&self, name: &str) {}
     /// whatis = own MC_Access.whatis
-    fn whatis(&self, msg: &str) { todo!("MC_Access.lua:whatis") }
+    fn whatis(&self, msg: &str) {
+        if !access_t().whatis {
+            return;
+        }
+        let processed = if crate::markdown_detector::is_markdown(msg) {
+            crate::markdown_processor::to_terminal(msg)
+        } else {
+            msg.to_string()
+        };
+        let nm = main_control::full_name_global().unwrap_or_default();
+        let l = nm.len();
+        let nblnks = if l < 20 { 20 - l } else { l + 2 };
+        main_control::show_results_push(format!("{nm}{}: ", " ".repeat(nblnks)));
+        main_control::show_results_push(processed);
+        main_control::show_results_push("\n".into());
+    }
     /// help = own MC_Access.help
-    fn help(&self, args: &[String]) { todo!("MC_Access.lua:help") }
+    fn help(&self, args: &[String]) {
+        if !access_t().help {
+            return;
+        }
+        for content in args {
+            let c = if crate::markdown_detector::is_markdown(content) {
+                crate::markdown_processor::to_terminal(content)
+            } else {
+                content.clone()
+            };
+            main_control::show_results_push(c);
+        }
+        main_control::show_results_push("\n".into());
+    }
     /// source_sh = MainControl.quiet
     fn source_sh(&self, shell_name: &str, script: &str) {}
     /// complete = MainControl.quiet
