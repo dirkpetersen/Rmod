@@ -319,6 +319,7 @@ pub fn list(args: &[String]) {
     let inactive_a = entries(mt.borrow().list(kind, "inactive"));
     let total = active_a.len() + inactive_a.len();
     let cw = cwidth();
+    MRC::singleton(); // sets s_Show_HiddenT
     MRC::set_display_mode("list");
 
     let active_a = list_hook(active_a);
