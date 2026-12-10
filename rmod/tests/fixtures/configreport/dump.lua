@@ -23,24 +23,28 @@ end
 
 local function val(v)
    local t = type(v)
-   if t == "nil"     then return "Val::Nil" end
-   if t == "boolean" then return "Val::Bool(" .. tostring(v) .. ")" end
-   if t == "number"  then return "Val::Num(" .. num(v) .. ")" end
+   if t == "nil"     then return "None" end
+   if t == "boolean" then return "LVal::Bool(" .. tostring(v) .. ")" end
+   if t == "number"  then return "LVal::Num(" .. num(v) .. ")" end
    if t == "string"  then return "s(" .. rs(v) .. ")" end
    assert(t == "table", "cannot dump " .. t)
-   if next(v) == nil then return "Val::Map(vec![])" end
+   if next(v) == nil then return "map(vec![])" end
    if v[1] ~= nil then
       local a = {}
       for i = 1, #v do a[#a+1] = val(v[i]) end
       for k in pairs(v) do assert(type(k) == "number", "mixed table") end
-      return "Val::List(vec![" .. table.concat(a, ", ") .. "])"
+      return "list(vec![" .. table.concat(a, ", ") .. "])"
    end
    local keys = {}
    for k in pairs(v) do assert(type(k) == "string", "numeric key in map"); keys[#keys+1] = k end
    table.sort(keys)
    local a = {}
    for _, k in ipairs(keys) do a[#a+1] = "(" .. rs(k) .. ".into(), " .. val(v[k]) .. ")" end
-   return "Val::Map(vec![" .. table.concat(a, ", ") .. "])"
+   return "map(vec![" .. table.concat(a, ", ") .. "])"
+end
+
+local function opt(v)
+   return v == nil and "None" or "Some(" .. val(v) .. ")"
 end
 
 local function write(fn, s)
@@ -83,7 +87,7 @@ require = function(name)
       local ce = {}
       for _, e in ipairs(snap) do
          ce[#ce+1] = "      CosmicEntry { name: " .. rs(e[1]) .. ".into(), kind: " .. rs(e[2] or "") ..
-            ".into(), value: " .. val(e[3]) .. ", default: " .. val(e[4]) .. ", is_num: " .. tostring(e[5] and true or false) .. " },"
+            ".into(), value: " .. opt(e[3]) .. ", default: " .. opt(e[4]) .. ", is_num: " .. tostring(e[5] and true or false) .. " },"
       end
       local function sl(a) local b = {} for i = 1, #a do b[i] = rs(a[i]) .. ".into()" end return "vec![" .. table.concat(b, ", ") .. "]" end
       local mp = os.getenv("MODULEPATH")
