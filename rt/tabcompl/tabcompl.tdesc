@@ -36,7 +36,7 @@ testdescript = {
      cat > fn << EOF
 $(outputDir)/cacheDir: $(outputDir)/last_update
 EOF
-     $LUA_EXEC $(projectDir)/src/spiderCacheSupport.in.lua --descriptFn fn >> .lmodrc.lua
+     rmodRun $LUA_EXEC $(projectDir)/src/spiderCacheSupport.in.lua --descriptFn fn >> .lmodrc.lua
      touch last_update
 
      runLmod --version          # 1

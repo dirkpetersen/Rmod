@@ -23,16 +23,22 @@ testdescript = {
 
      _histchars="@%"
 
-     CMD=lmod.in.lua
+     # tcsh cannot call rmodRun, so pick the commands here
+     CMD="lua $(projectDir)/src/lmod.in.lua"
+     CLR="lua $(projectDir)/src/clearLMOD_cmd.in.lua"
+     if [ -n "${RMOD_BIN:-}" ]; then
+       CMD="$RMOD_BIN lmod"
+       CLR="$RMOD_BIN clearLMOD_cmd"
+     fi
 
 
 cat > $(testName).csh << EOF
 #!/bin/tcsh -f
 
-     lua $(projectDir)/src/$CMD csh purge > _stdclr.00
+     $CMD csh purge > _stdclr.00
      eval \`cat _stdclr.00\`
 
-     lua $(projectDir)/src/clearLMOD_cmd.in.lua --shell csh --simple > _stdclr.01
+     $CLR --shell csh --simple > _stdclr.01
      eval \`cat _stdclr.01\`
 
      setenv ORIG_HOME `(cd $HOME; /bin/pwd)`
@@ -53,7 +59,7 @@ cat > $(testName).csh << EOF
      echo "step 0"                      >> _stdout.00
      echo "===========================" >> _stdout.00
 
-     lua $(projectDir)/src/$CMD csh --version > _stdout.01
+     $CMD csh --version > _stdout.01
      eval \`cat _stdout.01\`
 
      echo "==========================="
@@ -64,7 +70,7 @@ cat > $(testName).csh << EOF
      echo "step 1"                      >> _stdout.02
      echo "===========================" >> _stdout.02
 
-     lua $(projectDir)/src/$CMD csh load admin dollar PrgEnv openmpi parmetis > _stdout.03
+     $CMD csh load admin dollar PrgEnv openmpi parmetis > _stdout.03
      eval \`cat _stdout.03\`
 
      echo "===========================" >  _stdout.04
@@ -75,7 +81,7 @@ cat > $(testName).csh << EOF
      echo "step 2"
      echo "==========================="
 
-     lua $(projectDir)/src/$CMD csh unload intel > _stdout.05
+     $CMD csh unload intel > _stdout.05
      eval \`cat _stdout.05\`
 
      echo "===========================" >  _stdout.06
@@ -86,7 +92,7 @@ cat > $(testName).csh << EOF
      echo "step 3"
      echo "==========================="
 
-     lua $(projectDir)/src/$CMD csh load gcc  > _stdout.07
+     $CMD csh load gcc  > _stdout.07
      eval \`cat _stdout.07\`
 
      echo "===========================" >  _stdout.08
@@ -98,7 +104,7 @@ cat > $(testName).csh << EOF
      echo "==========================="
 
 
-     lua $(projectDir)/src/$CMD csh load ml minfo > _stdout.09
+     $CMD csh load ml minfo > _stdout.09
      eval \`cat _stdout.09\`
 
      echo "===========================" >  _stdout.10
@@ -109,7 +115,7 @@ cat > $(testName).csh << EOF
      echo "step 5"
      echo "==========================="
 
-     lua $(projectDir)/src/$CMD csh unload minfo > _stdout.11
+     $CMD csh unload minfo > _stdout.11
      eval \`cat _stdout.11\`
 
      echo "===========================" >  _stdout.12
@@ -120,7 +126,7 @@ cat > $(testName).csh << EOF
      echo "step 6"
      echo "==========================="
 
-     lua $(projectDir)/src/$CMD csh load minfo/1.0 > _stdout.13
+     $CMD csh load minfo/1.0 > _stdout.13
      eval \`cat _stdout.13\`
 
      echo "===========================" >  _stdout.14
@@ -131,7 +137,7 @@ cat > $(testName).csh << EOF
      echo "step 7"
      echo "==========================="
 
-     lua $(projectDir)/src/$CMD csh load complete > _stdout.15
+     $CMD csh load complete > _stdout.15
      eval \`cat _stdout.15\`
 
      echo "===========================" >  _stdout.16
@@ -142,7 +148,7 @@ cat > $(testName).csh << EOF
      echo "step 8"
      echo "==========================="
 
-     lua $(projectDir)/src/$CMD csh unload complete > _stdout.17
+     $CMD csh unload complete > _stdout.17
      eval \`cat _stdout.17\`
 
      echo "===========================" >  _stdout.18
@@ -153,7 +159,7 @@ cat > $(testName).csh << EOF
      echo "step 9"
      echo "==========================="
 
-     lua $(projectDir)/src/$CMD csh swap gcc  intel > _stdout.19
+     $CMD csh swap gcc  intel > _stdout.19
      eval \`cat _stdout.19\`
 
      echo "===========================" >  _stdout.20
@@ -165,7 +171,7 @@ cat > $(testName).csh << EOF
      echo "==========================="
 
      setenv __LMOD_PROTECTED_LD_LIBRARY_PATH /def/abc:/qrtst/def; setenv LD_LIBRARY_PATH "";
-     lua $(projectDir)/src/$CMD csh --protected_vars load prependLibPath > _stdout.21
+     $CMD csh --protected_vars load prependLibPath > _stdout.21
      eval \`cat _stdout.21\`
 
 

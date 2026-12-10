@@ -33,7 +33,7 @@ testdescript = {
      runLmod --miniConfig                                           # 6
      runLmod --pod                                                  # 7   
 
-     LD_PRELOAD= $LUA_EXEC $projectDir/src/lmod.in.lua bash --config_json 2> config.json
+     LD_PRELOAD= rmodRun $LUA_EXEC $projectDir/src/lmod.in.lua bash --config_json 2> config.json
      runBase $LUA_EXEC $projectDir/proj_mgmt/chkJson < config.json  # 8
 
 

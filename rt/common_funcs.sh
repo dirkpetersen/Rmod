@@ -157,20 +157,29 @@ runCoreBase ()
    NUM=`printf "%03d" $numStep`
 }
 
-# When RMOD_BIN is set, "$LUA_EXEC <dir>/<name>.in.lua args" runs as
-# "$RMOD_BIN <name> args" instead. The step headers still show the Lua
-# command, so the gold files stay the same. Unset: run "$@" unchanged.
+# When RMOD_BIN is set, "$LUA_EXEC <dir>/<name>.in.lua args" (or "lua ...")
+# runs as "$RMOD_BIN <name> args" instead. A link to $RMOD_BIN (load test)
+# runs as lmod through that link. Other Lua scripts (proj_mgmt/chkJson)
+# still run under Lua. The step headers still show the Lua command, so the
+# gold files stay the same. Unset: run "$@" unchanged.
 rmodRun ()
 {
-   if [ -n "${RMOD_BIN:-}" ] && [ "$1" = "$LUA_EXEC" ]; then
+   if [ -n "${RMOD_BIN:-}" ] && { [ "$1" = "$LUA_EXEC" ] || [ "$1" = lua ]; }; then
       local sub=${2##*/}
-      sub=${sub%.in.lua}
-      [ "$sub" = ml_cmd ] && sub=ml
-      shift 2
-      "$RMOD_BIN" $sub "$@"
-   else
-      "$@"
+      if [ "${sub%.in.lua}" != "$sub" ]; then
+         sub=${sub%.in.lua}
+         [ "$sub" = ml_cmd ] && sub=ml
+         shift 2
+         "$RMOD_BIN" $sub "$@"
+         return
+      elif [ "$2" -ef "$RMOD_BIN" ]; then
+         local link=$2
+         shift 2
+         (exec -a lmod "$link" "$@")
+         return
+      fi
    fi
+   "$@"
 }
 
 runBase ()
