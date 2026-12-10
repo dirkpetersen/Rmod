@@ -31,7 +31,17 @@ pub fn load_file(path: &str) -> Result<(), String> {
     let lua = crate::lua::host::new_lua();
     let src = crate::utils::read_lua_file(path).map_err(|e| format!("{path}: {e}"))?;
     let v: omnilua::Value = lua.load(src).set_name(format!("@{path}")).eval().map_err(|e| e.to_string())?;
-    let Some(LVal::Tbl(t)) = crate::lua::bridge::to_lval(&v) else { return Err(format!("{path}: no table")) };
+    let Some(LVal::Tbl(t)) = crate::lua::bridge::to_lval(&v) else {
+        let got = match v {
+            omnilua::Value::Nil => "nil",
+            omnilua::Value::Boolean(_) => "boolean",
+            omnilua::Value::Integer(_) | omnilua::Value::Number(_) => "number",
+            omnilua::Value::String(_) => "string",
+            omnilua::Value::Function(_) => "function",
+            _ => "userdata",
+        };
+        return Err(format!("{path}: bad argument #1 to 'pairs' (table expected, got {got})"));
+    };
     STORE.with(|s| {
         let mut s = s.borrow_mut();
         for (loc, msgs) in t {
@@ -64,16 +74,25 @@ pub fn build_i18n_messages() {
         eprintln!("{e}");
         crate::utils::os_exit(1);
     }
+    // Lua i18n.loadFile asserts: a bad message file stops Lmod.
+    let load_or_exit = |f: &str| {
+        if let Err(e) = load_file(f) {
+            eprintln!("{e}");
+            crate::utils::os_exit(1);
+        }
+    };
     let mut lang = cosmic::value("LMOD_LANG").unwrap_or_else(|| "en".into());
     if lang != "en" {
         let f = format!("{dir}/{lang}.lua");
-        if !(std::path::Path::new(&f).is_file() && load_file(&f).is_ok()) {
+        if std::path::Path::new(&f).is_file() {
+            load_or_exit(&f);
+        } else {
             lang = "en".into();
         }
     }
     if let Some(site) = cosmic::value("LMOD_SITE_MSG_FILE").filter(|f| std::path::Path::new(f).is_file()) {
         lang = "site".into();
-        let _ = load_file(&site);
+        load_or_exit(&site);
     }
     set_locale(&lang);
     STORE.with(|s| s.borrow_mut().loaded = true);

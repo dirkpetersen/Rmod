@@ -54,6 +54,11 @@ fn l_build_rc() -> ReadLmodRC {
                 continue;
             }
             crate::utils::run_lua_file(lua, &f);
+            // Lua l_buildRC: pairs(propT or {}) and #(scDescriptT or {}) raise for wrong types.
+            if let Err(e) = lua.load("for _ in pairs(propT or {}) do end local _ = #(scDescriptT or {})").set_name("=ReadLmodRC").exec() {
+                eprintln!("{f}: {e}");
+                crate::utils::os_exit(1);
+            }
             o.rc_file_a.push(f);
             let get = |n: &str| match g.raw_get::<_, omnilua::Value>(n) {
                 Ok(omnilua::Value::Table(t)) => crate::lua::bridge::table_to_ltbl(&t),

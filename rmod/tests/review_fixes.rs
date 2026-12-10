@@ -68,6 +68,30 @@ fn spider_stops_at_setenv_bool() {
     assert!(err.contains("  a: a/1 (E)\n"), "{err}");
 }
 
+/// Finding 9: a SitePackage.lua syntax error names file:line; a bad LMOD_RC or
+/// LMOD_SITE_MSG_FILE stops Lmod (exit 1, no shell output) as in Lua.
+#[test]
+fn bad_site_rc_and_msg_files_stop() {
+    let d = tree("site", &[
+        ("mf/a/1.lua", ""),
+        ("site/SitePackage.lua", "local a = b:c\n"),
+        ("rc.lua", "scDescriptT = 5; propT = \"x\"\n"),
+        ("msg.lua", "x = 1\n"),
+    ]);
+    let mp = d.join("mf");
+    let mp = mp.to_str().unwrap();
+    let p = |f: &str| d.join(f).to_str().unwrap().to_string();
+    let (out, err, rc) = lmod(&d, &[("MODULEPATH", mp), ("LMOD_PACKAGE_PATH", &p("site"))], &["list"]);
+    assert!(rc == 1 && out.is_empty(), "{rc} {out}");
+    assert!(err.contains("SitePackage.lua:2: function arguments expected near <eof>"), "{err}");
+    let (out, err, rc) = lmod(&d, &[("MODULEPATH", mp), ("LMOD_RC", &p("rc.lua"))], &["avail"]);
+    assert!(rc == 1 && out.is_empty(), "{rc} {out}");
+    assert!(err.contains("rc.lua: ") && err.contains("table expected, got string"), "{err}");
+    let (out, err, rc) = lmod(&d, &[("MODULEPATH", mp), ("LMOD_SITE_MSG_FILE", &p("msg.lua"))], &["avail"]);
+    assert!(rc == 1 && out.is_empty(), "{rc} {out}");
+    assert!(err.contains("msg.lua: bad argument #1 to 'pairs' (table expected, got nil)"), "{err}");
+}
+
 /// Finding 7: computeHashSum makes its temp file like os.tmpname (O_EXCL), quotes
 /// its path for the shell, and removes it.
 #[test]

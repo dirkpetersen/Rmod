@@ -16,6 +16,9 @@ omnilua = "=0.7.6"
 debug = false
 
 # lua-lex 0.7.6 with one fix: a '#' at a line start is not a comment (as in
-# reference Lua). shortcut: drop this patch when upstream omnilua fixes it.
+# reference Lua). lua-parse 0.7.6 with one fix: three syntax errors carry
+# chunk:line like C Lua (search "rmod patch"). shortcut: drop these patches
+# when upstream omnilua fixes them.
 [patch.crates-io]
 lua-lex = { path = "vendor/lua-lex" }
+lua-parse = { path = "vendor/lua-parse" }
