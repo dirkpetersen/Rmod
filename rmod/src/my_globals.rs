@@ -99,6 +99,8 @@ fn find_in_path(exe: &str) -> Option<String> {
 /// Run all `cosmic:init{...}` of myGlobals.lua, in the same order.
 /// Safe to call more than once (later calls re-read the env).
 pub fn init_cosmic() {
+    // myGlobals.lua: setenv_posix("LC_ALL","C",true); also makes tclsh pass non-UTF-8 bytes through.
+    std::env::set_var("LC_ALL", "C");
     let mpath_init = getenv("LMOD_MODULEPATH_INIT").or_else(|| {
         let g = "/etc/lmod/.modulespath";
         Some(if std::path::Path::new(g).exists() { g.into() } else { "@PKG@/init/.modulespath".into() })

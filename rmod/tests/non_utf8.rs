@@ -97,3 +97,12 @@ fn non_utf8_arg_does_not_panic() {
     assert_eq!(o.status.code(), Some(1));
     assert!(has(&o.stderr, b"\"a\xff\""), "{}", String::from_utf8_lossy(&o.stderr));
 }
+
+#[test]
+fn tcl_latin1_value_is_byte_identical() {
+    if Command::new("tclsh").arg("/dev/null").output().is_err() {
+        return;
+    }
+    let o = lmod(&[], &[b"load", b"tcl8"]);
+    assert!(has(&o.stdout, b"TCL8=v\xe9;"), "{}", String::from_utf8_lossy(&o.stdout));
+}
