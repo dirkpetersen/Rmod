@@ -1,5 +1,10 @@
-//! Compare against outputs of the real Lua code, stored by tests/gen_fixtures.lua.
-use rmod_textfmt::*;
+//! Compare against outputs of the real Lua code, stored by fixtures/textfmt/gen_fixtures.lua.
+use rmod::colorize::{colorize_args as colorize, use_color};
+use rmod::pager::{build_pager, find_in_path};
+use rmod::tools::banner::{banner_str, border};
+use rmod::tools::beautiful_tbl::beautiful_tbl;
+use rmod::tools::column_table::{column_table, column_table_2d, length, lua_len, LenFn};
+use rmod::tools::term_width::{ask_system, term_width_from as term_width};
 
 struct Fields<'a>(&'a [u8]);
 
@@ -32,7 +37,7 @@ fn opt(s: &str) -> Option<&str> {
 
 #[test]
 fn matches_lua() {
-    let data = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/cases.txt")).unwrap();
+    let data = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/textfmt/cases.txt")).unwrap();
     let mut f = Fields(&data);
     let (mut count, mut bad) = (0, 0);
     while let Some(kind) = f.next() {

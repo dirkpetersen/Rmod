@@ -1,7 +1,7 @@
--- Generate tests/fixtures/cases.txt from the real Lmod Lua code.
+-- Generate rmod/tests/fixtures/textfmt/cases.txt from the real Lmod Lua code.
 -- Run from the Lmod repo root:
---   LUA_PATH="src/?.lua;tools/?.lua;;" lua rmod_staging/textfmt/tests/gen_fixtures.lua \
---       > rmod_staging/textfmt/tests/fixtures/cases.txt
+--   LUA_PATH="src/?.lua;tools/?.lua;;" lua rmod/tests/fixtures/textfmt/gen_fixtures.lua \
+--       > rmod/tests/fixtures/textfmt/cases.txt
 -- Format: a sequence of fields, each "<byte count>\n<bytes>\n". A record starts with its kind.
 require("posix")
 require("strict")
