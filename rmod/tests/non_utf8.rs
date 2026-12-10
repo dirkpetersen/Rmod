@@ -11,7 +11,14 @@ fn os(b: &[u8]) -> &OsStr {
 }
 
 /// A module tree: mf/{a,caf,lat,tcl8,src} and mf\xe9/{b,pk} (a non-UTF-8 directory name).
+/// Written once: tests run in parallel threads, and a rewrite while another
+/// test's rmod reads a file gives it an empty modulefile.
 fn tree() -> PathBuf {
+    static TREE: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+    TREE.get_or_init(make_tree).clone()
+}
+
+fn make_tree() -> PathBuf {
     let d = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("non_utf8");
     let src = format!("source_sh('bash','{}/src.sh')\n", d.display());
     let files: [(&[u8], &[u8]); 9] = [
