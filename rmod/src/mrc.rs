@@ -917,6 +917,10 @@ impl MRC {
     }
     /// MRC:set_display_mode(kind)
     pub fn set_display_mode(kind: &str) {
+        // Lua calls this as a method on MRC:singleton(), which also sets s_Show_HiddenT.
+        if S_SHOW_HIDDEN_T.with(|s| s.borrow().is_none()) {
+            MRC::singleton();
+        }
         S_DISPLAY_MODE.with(|m| *m.borrow_mut() = Some(kind.to_string()));
     }
     /// MRC:sane_show_hidden(): set of show-hidden modes.
