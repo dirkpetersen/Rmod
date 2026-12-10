@@ -87,7 +87,12 @@ jobs:
          echo "$PWD/Hermes/bin" >> $GITHUB_PATH
          cd -
       - name: Run tests
-        run: tm 
+        # end2end runs configure, which builds rmod with cargo. tm drops PATH
+        # and end2end changes HOME, so rustup's cargo is found and works only
+        # through BASH_ENV (tm keeps it) with the real paths.
+        run: |
+          echo "export PATH=$HOME/.cargo/bin:\$PATH CARGO_HOME=$HOME/.cargo RUSTUP_HOME=$HOME/.rustup" > /tmp/cargo.env
+          BASH_ENV=/tmp/cargo.env tm
       - name: show output of failed Lmod tests
         if: ${{ failure() }}
         run: |
