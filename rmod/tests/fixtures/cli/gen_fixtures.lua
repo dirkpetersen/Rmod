@@ -1,8 +1,8 @@
 -- Regenerate the expected fixtures from the real Lua code.
--- Run from the repo root:  lua rmod_staging/cli/tests/gen_fixtures.lua
+-- Run from the repo root:  lua rmod/tests/fixtures/cli/gen_fixtures.lua
 package.path = "src/?.lua;tools/?.lua;tools/?/init.lua;" .. package.path
 local posix = require("posix")
-local dir   = "rmod_staging/cli/tests/fixtures/"
+local dir   = "rmod/tests/fixtures/cli/"
 
 local function esc(s)
    return (tostring(s):gsub("\\", "\\\\"):gsub("\n", "\\n"):gsub("\t", "\\t"))
