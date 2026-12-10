@@ -649,16 +649,18 @@ impl ModuleA {
     /// ModuleA:update{spider_cache=...}: rebuild moduleA for a new MODULEPATH,
     /// reusing the entries of mpaths seen before.
     pub fn update(&mut self, spider_cache: bool) {
-        dbg::start(&["ModuleA:update(spider_cache = ", &spider_cache.to_string(), ")"]);
-        let (mt, var_t) = {
-            let fs = FrameStk::singleton();
-            let fs = fs.borrow();
-            (fs.mt(), fs.var_t())
-        };
+        let var_t = FrameStk::singleton().borrow().var_t();
         let current_mpath = var_t
             .borrow()
             .get(crate::my_globals::MODULE_PATH)
             .and_then(|v| v.expand().0.as_str().map(str::to_string));
+        self.update_mpath(spider_cache, current_mpath);
+    }
+    /// `update` with `varT[ModulePath]:expand()` given by the caller: a Var
+    /// method that changes MODULEPATH holds the varT borrow.
+    pub fn update_mpath(&mut self, spider_cache: bool, current_mpath: Option<String>) {
+        dbg::start(&["ModuleA:update(spider_cache = ", &spider_cache.to_string(), ")"]);
+        let mt = FrameStk::singleton().borrow().mt();
         let mpath_a = path2path_a(current_mpath.as_deref(), ":", true);
         let maxdepth_t = mt.borrow().max_depth_t().clone();
 

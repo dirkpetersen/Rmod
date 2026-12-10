@@ -80,6 +80,27 @@ pub struct ListEntry {
 }
 
 /// Result of `MT:list(kind, status)`: plain names for "short"/"sn"/"both",
+impl ListEntry {
+    /// The Lua table MT:list() builds for one entry.
+    /// shortcut: moduleKindT and forbiddenT are left out (no rt/ user reads them), add if a site needs them.
+    pub fn to_ltbl(&self) -> LTbl {
+        let mut t = LTbl::new();
+        let mut put = |k: &str, v: LVal| { t.insert(k.into(), v); };
+        put("sn", self.sn.clone().into());
+        put("fullName", self.full_name.clone().into());
+        put("userName", self.user_name.clone().into());
+        put("name", self.name.clone().into());
+        put("fn", self.fn_.clone().into());
+        put("loadOrder", LVal::Int(self.load_order));
+        put("stackDepth", LVal::Int(self.stack_depth));
+        put("displayName", self.display_name.clone().into());
+        put("origUserName", self.orig_user_name.clone().map_or(LVal::Bool(false), LVal::from));
+        if let Some(r) = self.ref_count { put("ref_count", LVal::Int(r)); }
+        if let Some(a) = &self.depends_on_any_a { put("depends_on_anyA", LVal::Tbl(array(a.iter().cloned().map(LVal::from)))); }
+        t
+    }
+}
+
 /// objects for "userName"/"fullName"/"fullName_Meta".
 #[derive(Debug, Clone)]
 pub enum ListResult {
@@ -1175,7 +1196,8 @@ impl MT {
             let mcp_g = main_control::MCP();
             mcp_g.setenv(&argt("setenv", &n, Some(m_name)));
             let version = main_control::mcp().my_module_version();
-            mcp_g.setenv(&argt("setenv", &format!("{n}_VERSION"), version.as_deref()));
+            // FrameStk:version() is false when there is no version: Lua sets "false".
+            mcp_g.setenv(&argt("setenv", &format!("{n}_VERSION"), Some(version.as_deref().unwrap_or("false"))));
         }
         results
     }
