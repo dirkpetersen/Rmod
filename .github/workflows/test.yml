@@ -88,10 +88,12 @@ jobs:
          cd -
       - name: Run tests
         # end2end runs configure, which builds rmod with cargo. tm drops PATH
-        # and end2end changes HOME, so rustup's cargo is found and works only
-        # through BASH_ENV (tm keeps it) with the real paths.
+        # and end2end changes HOME, so pass rustup's cargo through BASH_ENV
+        # (tm keeps it). PATH itself must not change: sh_to_mf prints it.
         run: |
-          echo "export PATH=$HOME/.cargo/bin:\$PATH CARGO_HOME=$HOME/.cargo RUSTUP_HOME=$HOME/.rustup" > /tmp/cargo.env
+          c=$(command -v cargo); c=${c/#\~/$HOME}
+          echo "export PATH_TO_CARGO=$c CARGO_HOME=${CARGO_HOME:-$HOME/.cargo} RUSTUP_HOME=${RUSTUP_HOME:-$HOME/.rustup}" > /tmp/cargo.env
+          cat /tmp/cargo.env
           BASH_ENV=/tmp/cargo.env tm
       - name: show output of failed Lmod tests
         if: ${{ failure() }}
