@@ -1124,7 +1124,11 @@ pub fn forgo_any(_mc: &dyn MainControl, m_a: &[MRef]) -> Vec<bool> {
 pub fn set_original_user_request(_mc: &dyn MainControl, m_a: &[MRef]) {
     let entries: Vec<RequestedEntry> = m_a
         .iter()
-        .map(|m| RequestedEntry { user_name: m.borrow().user_name(), show_name: m.borrow_mut().show(), mname: m.clone() })
+        .map(|m| {
+            let user_name = m.borrow().user_name();
+            let show_name = m.borrow_mut().show();
+            RequestedEntry { user_name, show_name, mname: m.clone() }
+        })
         .collect();
     g(|g| g.all_requested = entries);
 }
