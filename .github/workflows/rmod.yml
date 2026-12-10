@@ -41,5 +41,6 @@ jobs:
             d=`dirname $f`
             echo ">>>> $d/err.txt"; diff -c $d/_err.left $d/_err.right
             echo ">>>> $d/out.txt"; diff -c $d/_out.left $d/_out.right
+            echo ">>>> $d/t1.log (tail)"; tail -60 $d/t1.log
           done
           true
