@@ -24,10 +24,37 @@ pub fn with_lua<R>(f: impl FnOnce(&Lua) -> R) -> R {
 fn new_vm() -> Lua {
     let lua = crate::lua::host::new_lua();
     crate::lua::shims::install(&lua).expect("install Lua shims");
+    // C Lua os.exit ends the process at once; omnilua's panics with a payload nobody catches.
+    let exit = lua
+        .create_function(|_, code: Value| -> Result<()> {
+            crate::utils::os_exit(match code {
+                Value::Nil | Value::Boolean(true) => 0,
+                Value::Boolean(false) => 1,
+                v => crate::lua::bridge::to_string_opt(&v).and_then(|s| s.parse::<f64>().ok()).map_or(1, |n| n as i32),
+            })
+        })
+        .expect("os.exit");
+    let os: Table = lua.globals().get("os").expect("os");
+    os.set("exit", exit).expect("os.exit");
     let env = build_sandbox_env(&lua).expect("build sandbox_env");
     lua.set_named_registry_value(ENV_KEY, env).expect("store sandbox_env");
     let reg = lua.create_function(|lua, t: Value| sandbox_registration(lua, t)).expect("sandbox_registration");
     lua.globals().set("sandbox_registration", reg).expect("sandbox_registration");
+    // Global sandbox_run for site Lua (sandbox.lua l_run5_2): pcall-style results.
+    let run: Value = lua
+        .load(
+            "local env = ...
+             return function(code)
+                if code:byte(1) == 27 then return nil, 'binary bytecode prohibited' end
+                local f, msg = load(code, nil, 't', env)
+                if not f then return nil, msg end
+                return pcall(f)
+             end",
+        )
+        .into_function()
+        .and_then(|f| f.call(sandbox_env(&lua)))
+        .expect("sandbox_run");
+    lua.globals().set("sandbox_run", run).expect("sandbox_run");
     lua
 }
 
