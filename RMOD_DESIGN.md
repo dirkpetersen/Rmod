@@ -178,13 +178,24 @@ What a SitePackage.lua / hook file / lmodrc can use beyond the list above
   `isloaded`, `valid`, `stackDepth`.
 - `require`: `MT`, `json` (`encode` only), `BeautifulTbl`, `ColumnTable`
   (`:new{...}:build_tbl()`), `Banner` (`singleton():width/border/bannerStr`),
-  `PkgBase`, `posix.unistd`, `posix.sys.stat`, `posix.syslog`. Every other
+  `PkgBase`, `posix.unistd`, `posix.sys.stat`, `posix.syslog`, `posix.pwd`,
+  `posix.sys.time`, `posix.libgen`, `posix.glob`. Every other
   Lmod module name (src/, tools/, shells/) loads as `true` (global-only
   files) or as a table that errors on use (`Cache`, `ModuleA`, `MRC`,
   `Spider`, `Var`, ...), never as Lmod's Lua source from `src/`.
 - `posix`: also `getpid`, `getuid`, `geteuid`, `getgid`, `getppid`,
   `getcwd`, `readlink`, `stat` (luaposix 36 legacy form), `openlog`,
-  `closelog`, `syslog` (table: `openlog/syslog/closelog/LOG_*`, libc).
+  `closelog`, `syslog` (table: `openlog/syslog/closelog/LOG_*`, libc),
+  `getlogin`, `getpwuid` (`pw_name`, `pw_dir`, `pw_shell`, `pw_gecos`,
+  `pw_uid`, `pw_gid`), `gettimeofday`, `basename`, `dirname`, `glob`,
+  `mkdir`. `posix.sys.stat.stat/lstat/mkdir` return `nil, msg, errno` on
+  failure like luaposix. Absent luaposix names (raise "attempt to call a nil
+  value"): `fork`, `exec*`, `wait`, `pipe`, `dup*`, `kill`, `signal`,
+  `sleep`, `time`/`clock_gettime`, `chmod`, `chown`, `umask`, `link`,
+  `symlink`, `unlink`, `rename`, `rmdir`, `opendir`/`dir`/`files`, `fnmatch`,
+  `getgrgid`/`getgrnam`, `getpwnam`, `getgroups`, `setuid`/`setgid`,
+  `isatty`, `ttyname`, `errno`, `posix.fcntl`, `posix.sys.socket`,
+  `posix.termio`, `posix.poll`, `posix.signal`, `posix.sys.wait`.
   `lfs`: also `symlinkattributes`, `touch`, `rmdir`, `chdir`.
 - Differs from Lua Lmod: `posix` is a global (luaposix < 34 set it; the
   contrib files need it). Modulefiles see only sandbox.lua's `posix`/`lfs`

@@ -68,6 +68,61 @@ extern "C" {
     fn openlog(ident: *const std::ffi::c_char, option: i32, facility: i32);
     fn syslog(priority: i32, format: *const std::ffi::c_char, ...);
     fn closelog();
+    fn getlogin() -> *const std::ffi::c_char;
+    fn getpwuid(uid: u32) -> *const Passwd;
+    fn glob(pattern: *const std::ffi::c_char, flags: i32, errfunc: *const std::ffi::c_void, pglob: *mut GlobT) -> i32;
+    fn globfree(pglob: *mut GlobT);
+}
+
+/// struct passwd (glibc and musl share this layout).
+#[repr(C)]
+struct Passwd {
+    pw_name: *const std::ffi::c_char,
+    pw_passwd: *const std::ffi::c_char,
+    pw_uid: u32,
+    pw_gid: u32,
+    pw_gecos: *const std::ffi::c_char,
+    pw_dir: *const std::ffi::c_char,
+    pw_shell: *const std::ffi::c_char,
+}
+
+/// glob_t: gl_pathc and gl_pathv come first in glibc and musl; the rest is
+/// padding big enough for either.
+#[repr(C)]
+struct GlobT {
+    gl_pathc: usize,
+    gl_pathv: *const *const std::ffi::c_char,
+    _rest: [usize; 14],
+}
+
+fn c_str(p: *const std::ffi::c_char) -> Option<String> {
+    // SAFETY: p is null or a NUL-terminated string owned by libc.
+    (!p.is_null()).then(|| unsafe { std::ffi::CStr::from_ptr(p) }.to_string_lossy().into_owned())
+}
+
+/// luaposix failure: nil, "<path>: <strerror>", errno.
+fn fail(lua: &Lua, path: &str, e: std::io::Error) -> Result<Args> {
+    let msg = e.to_string();
+    let msg = msg.split(" (os error").next().unwrap_or(&msg);
+    Ok(Variadic::from_iter([Value::Nil, s(lua, &format!("{path}: {msg}"))?, Value::Integer(e.raw_os_error().unwrap_or(0) as i64)]))
+}
+
+/// POSIX basename(3) / dirname(3) (libgen).
+fn base_dir(p: &str) -> (String, String) {
+    let t = p.trim_end_matches('/');
+    if t.is_empty() {
+        let r = if p.is_empty() { "." } else { "/" };
+        return (r.into(), r.into());
+    }
+    match t.rfind('/') {
+        None => (t.into(), ".".into()),
+        Some(i) => {
+            let d = t[..i].trim_end_matches('/');
+            // glibc keeps a leading "//" (POSIX leaves it implementation-defined).
+            let root = if t.starts_with("//") && !t.starts_with("///") { "//" } else { "/" };
+            (t[i + 1..].into(), if d.is_empty() { root.into() } else { d.into() })
+        }
+    }
 }
 
 /// Lmod module names (src/*.lua, tools/*.lua, shells/*.lua) a site may
@@ -482,18 +537,90 @@ fn posix_extra(lua: &Lua) -> Result<Table> {
     unistd.set("getpid", func(lua, |_, _| int(std::process::id() as i64))?)?;
 
     let stat = lua.create_table()?;
+    // legacy posix.stat gives no value for a missing file (luaposix 36); sys.stat gives nil, msg, errno.
     posix.set("stat", func(lua, |lua, a| match arg_str(&a, 0).and_then(|p| std::fs::metadata(p).ok()) {
         Some(md) => posix_stat(lua, &md, arg_str(&a, 1)),
         None => none(),
     })?)?;
-    stat.set("stat", func(lua, |lua, a| match arg_str(&a, 0).and_then(|p| std::fs::metadata(p).ok()) {
-        Some(md) => sys_stat(lua, &md),
-        None => none(),
+    stat.set("stat", func(lua, |lua, a| {
+        let p = arg_str(&a, 0).unwrap_or_default();
+        match std::fs::metadata(&p) {
+            Ok(md) => sys_stat(lua, &md),
+            Err(e) => fail(lua, &p, e),
+        }
     })?)?;
-    stat.set("lstat", func(lua, |lua, a| match arg_str(&a, 0).and_then(|p| std::fs::symlink_metadata(p).ok()) {
-        Some(md) => sys_stat(lua, &md),
-        None => none(),
+    stat.set("lstat", func(lua, |lua, a| {
+        let p = arg_str(&a, 0).unwrap_or_default();
+        match std::fs::symlink_metadata(&p) {
+            Ok(md) => sys_stat(lua, &md),
+            Err(e) => fail(lua, &p, e),
+        }
     })?)?;
+    let mkdir = func(lua, |lua, a| {
+        use std::os::unix::fs::DirBuilderExt;
+        let p = arg_str(&a, 0).unwrap_or_default();
+        let mode = a.get(1).and_then(num).unwrap_or(0o777 as f64) as u32;
+        match std::fs::DirBuilder::new().mode(mode).create(&p) {
+            Ok(()) => int(0),
+            Err(e) => fail(lua, &p, e),
+        }
+    })?;
+    stat.set("mkdir", mkdir.clone())?;
+    posix.set("mkdir", mkdir)?;
+
+    // SAFETY: getlogin returns null or a static string.
+    unistd.set("getlogin", func(lua, |lua, _| opt_s(lua, c_str(unsafe { getlogin() })))?)?;
+    let pwd = lua.create_table()?;
+    pwd.set("getpwuid", func(lua, |lua, a| {
+        let uid = a.first().and_then(num).map_or_else(|| unsafe { getuid() }, |n| n as u32);
+        // SAFETY: getpwuid returns null or a pointer to a static struct passwd.
+        let Some(pw) = (unsafe { getpwuid(uid).as_ref() }) else { return none() };
+        let t = lua.create_table()?;
+        t.set("pw_name", c_str(pw.pw_name))?;
+        t.set("pw_dir", c_str(pw.pw_dir))?;
+        t.set("pw_shell", c_str(pw.pw_shell))?;
+        t.set("pw_gecos", c_str(pw.pw_gecos))?;
+        t.set("pw_uid", pw.pw_uid as i64)?;
+        t.set("pw_gid", pw.pw_gid as i64)?;
+        one(Value::Table(t))
+    })?)?;
+    let time_t = lua.create_table()?;
+    let gettimeofday = func(lua, |lua, _| {
+        let d = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default();
+        let t = lua.create_table()?;
+        // tv_* is posix.sys.time; sec/usec is the legacy posix.gettimeofday table.
+        for (k, v) in [("tv_sec", d.as_secs() as i64), ("tv_usec", d.subsec_micros() as i64), ("sec", d.as_secs() as i64), ("usec", d.subsec_micros() as i64)] {
+            t.set(k, v)?;
+        }
+        one(Value::Table(t))
+    })?;
+    time_t.set("gettimeofday", gettimeofday.clone())?;
+    posix.set("gettimeofday", gettimeofday)?;
+    let libgen = lua.create_table()?;
+    libgen.set("basename", func(lua, |lua, a| one(s(lua, &base_dir(&arg_str(&a, 0).unwrap_or_default()).0)?))?)?;
+    libgen.set("dirname", func(lua, |lua, a| one(s(lua, &base_dir(&arg_str(&a, 0).unwrap_or_default()).1)?))?)?;
+    let glob_t = lua.create_table()?;
+    glob_t.set("glob", func(lua, |lua, a| {
+        let pat = std::ffi::CString::new(arg_str(&a, 0).unwrap_or_else(|| "*".into())).unwrap_or_default();
+        let mut g = GlobT { gl_pathc: 0, gl_pathv: std::ptr::null(), _rest: [0; 14] };
+        // SAFETY: pat is NUL-terminated; g is zeroed and large enough; globfree releases it.
+        let rc = unsafe { glob(pat.as_ptr(), 0, std::ptr::null(), &mut g) };
+        let v: Vec<String> = (0..if rc == 0 { g.gl_pathc } else { 0 }).filter_map(|i| c_str(unsafe { *g.gl_pathv.add(i) })).collect();
+        unsafe { globfree(&mut g) };
+        if rc != 0 {
+            return Ok(Variadic::from_iter([Value::Nil, Value::Integer(rc as i64)])); // GLOB_NOMATCH = 3
+        }
+        let t = lua.create_table()?;
+        for (i, p) in v.into_iter().enumerate() {
+            t.set(i as i64 + 1, p)?;
+        }
+        one(Value::Table(t))
+    })?)?;
+    for (k, t) in [("basename", &libgen), ("dirname", &libgen), ("glob", &glob_t), ("getlogin", &unistd)] {
+        let v: Value = t.get(k)?;
+        posix.set(k, v)?;
+    }
+    posix.set("getpwuid", pwd.get::<_, Value>("getpwuid")?)?;
     for (name, bits) in [("S_ISDIR", 0o040000u32), ("S_ISREG", 0o100000), ("S_ISLNK", 0o120000)] {
         stat.set(name, func(lua, move |_, a| int((a.first().and_then(num).unwrap_or(0.0) as u32 & 0o170000 == bits) as i64))?)?;
     }
@@ -536,11 +663,16 @@ fn posix_extra(lua: &Lua) -> Result<Table> {
     posix.set("syslog", syslog_t.clone())?;
     let sys = lua.create_table()?;
     sys.set("stat", stat.clone())?;
+    sys.set("time", time_t.clone())?;
     posix.set("unistd", unistd.clone())?;
     posix.set("sys", sys)?;
+    posix.set("pwd", pwd.clone())?;
+    posix.set("libgen", libgen.clone())?;
 
     let preload: Table = lua.globals().get::<_, Table>("package")?.get("preload")?;
-    for (name, t) in [("posix.unistd", unistd), ("posix.sys.stat", stat), ("posix.syslog", syslog_t)] {
+    for (name, t) in [("posix.unistd", unistd), ("posix.sys.stat", stat), ("posix.syslog", syslog_t), ("posix.pwd", pwd),
+        ("posix.sys.time", time_t), ("posix.libgen", libgen), ("posix.glob", glob_t)]
+    {
         preload.set(name, lua.create_function(move |_, _: Args| Ok(t.clone()))?)?;
     }
     Ok(posix)
