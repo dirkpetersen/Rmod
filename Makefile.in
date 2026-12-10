@@ -203,13 +203,14 @@ rmod_build:
         endif
 
 # One rmod binary plus tiny wrappers. RMOD_ROOT tells rmod where its data
-# files are. rmod's cmdDir is $$RMOD_ROOT/src, so src links to libexec.
+# files are. RMOD_CMD_DIR is the wrapper's dir, as cmdDir() is in Lmod.
+# Without it rmod's cmdDir is $$RMOD_ROOT/src, so src links to libexec.
 rmod_install: rmod_build $(DESTDIR)$(LIBEXEC) $(DESTDIR)$(SETTARG)
 	install -m $(MODE_X) $(RMOD_EXE) $(DESTDIR)$(LIBEXEC)/rmod
 	ln -sfn libexec $(DESTDIR)$(MY_PACKAGE)/src
 	for i in $(RMOD_CMDS) ../settarg/settarg_cmd:settarg_cmd; do                    \
 	  fn=$(DESTDIR)$(LIBEXEC)/$${i%%:*};                                            \
-	  printf '#!/bin/sh\nRMOD_ROOT=%s; export RMOD_ROOT\nexec %s %s "$$@"\n'        \
+	  printf '#!/bin/sh\nRMOD_ROOT=%s; export RMOD_ROOT\nRMOD_CMD_DIR=$$(dirname "$$0"); export RMOD_CMD_DIR\nexec %s %s "$$@"\n' \
 	    '$(MY_PACKAGE)' '$(LIBEXEC)/rmod' $${i#*:} > $$fn;                          \
 	  chmod $(MODE_X) $$fn;                                                         \
 	done

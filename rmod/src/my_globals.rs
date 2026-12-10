@@ -21,7 +21,11 @@ pub fn project_dir() -> PathBuf {
 }
 
 /// `cmdDir()`: the directory of the Lmod programs (`<root>/src`).
+/// The install wrappers set `RMOD_CMD_DIR` to their own dir (Lua: dirname of arg[0]).
 pub fn cmd_dir() -> String {
+    if let Ok(d) = std::env::var("RMOD_CMD_DIR") {
+        return d;
+    }
     path_regularize(&path_join(&[&project_dir().to_string_lossy(), "src"]), true)
 }
 
