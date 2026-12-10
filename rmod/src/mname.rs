@@ -95,6 +95,8 @@ pub struct MName {
     pub(crate) user_name: String,       // __userName
     pub(crate) orig_user_name: Option<String>, // __origUserName
     pub(crate) sn: Option<String>,      // __sn
+    /// __sn is false (sn found, no version matched), not nil (no such sn).
+    pub(crate) sn_false: bool,
     pub(crate) version: Option<String>, // __version
     pub(crate) fn_: Option<String>,     // __fn
     pub(crate) version_str: Option<String>, // __versionStr
@@ -213,6 +215,7 @@ impl MName {
             user_name: String::new(),
             orig_user_name: None,
             sn: None,
+            sn_false: false,
             version: None,
             fn_: None,
             version_str: None,
@@ -360,6 +363,7 @@ impl MName {
     fn lazy_eval(&mut self) {
         dbg::start(&["l_lazyEval(", &self.user_name, ")"]);
         self.evaluated = true;
+        self.sn_false = false;
         if self.s_type == "mt" {
             let mt = frame_mt();
             let mt = mt.borrow();
@@ -451,6 +455,7 @@ impl MName {
         } else {
             dbg::print(&["clearing __sn etc\n"]);
             self.sn = None;
+            self.sn_false = true;
             self.version = None;
             self.fn_ = None;
             self.wv = None;
@@ -810,6 +815,7 @@ impl MName {
     /// MName:reset(): force a new l_lazyEval.
     pub fn reset(&mut self) {
         self.sn = None;
+        self.sn_false = false;
         self.fn_ = None;
         self.version = None;
         self.stack_depth = None;

@@ -703,7 +703,9 @@ impl Hub {
             let sn = mref.borrow_mut().sn();
             dbg::print(&["Hub:load i: ", &(i + 1).to_string(), ", userName: ", &user_name, "\n"]);
 
-            if sn.is_none() && (i > 0 || fstk.borrow().stack_depth() > 0) {
+            // Lua tests `sn == nil`: a false sn (no version matched) is not queued.
+            let sn_nil = sn.is_none() && !mref.borrow().sn_false;
+            if sn_nil && (i > 0 || fstk.borrow().stack_depth() > 0) {
                 dbg::print(&["Pushing ", &user_name, " on moduleQ\n"]);
                 mref.borrow_mut().reset();
                 mcp().push_module(mref.clone());
