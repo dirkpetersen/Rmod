@@ -44,6 +44,19 @@ fn bad_regex_pattern_is_lmod_error() {
     }
 }
 
+/// Finding 11: Lua's MC_Spider:setenv raises for setenv("X", true) before the mcp
+/// stack pop, so mcp stays MC_Spider after the cache build and the exact-match
+/// load failure is a warning (exit 0), not an error.
+#[test]
+fn spider_setenv_bool_leaves_mcp_spider() {
+    let d = tree("exact", &[("mf/a/1.0.lua", "setenv(\"X\", true)\n"), ("mf/b/1.0.lua", "setenv(\"B\",\"1\")\n")]);
+    let mp = d.join("mf");
+    let (out, err, rc) = lmod(&d, &[("MODULEPATH", mp.to_str().unwrap()), ("LMOD_EXACT_MATCH", "yes")], &["load", "b"]);
+    assert_eq!(rc, 0, "{err}");
+    assert!(err.starts_with("Lmod Warning: These module(s) or extension(s) exist but cannot be loaded as requested: \"b\""), "{err}");
+    assert!(!out.contains("false"), "{out}");
+}
+
 /// Finding 7: computeHashSum makes its temp file like os.tmpname (O_EXCL), quotes
 /// its path for the shell, and removes it.
 #[test]
