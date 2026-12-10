@@ -193,15 +193,6 @@ fn lmod_error(kv: &[(&str, LVal)]) {
     crate::main_control::mcp().error(&crate::tools::i18n::msg_args(kv));
 }
 
-/// `findLuaProg()`: LmodError when no lua found.
-pub fn find_lua_prog() -> String {
-    let (luaprog, found) = find_in_path(Some("lua"), None);
-    if !found {
-        lmod_error(&[("msg", "e_Failed_2_Find".into()), ("name", "lua".into())]);
-    }
-    luaprog
-}
-
 /// `colorizePropA(style, mt, modT, mrc, propT, legendT, forbiddenT)`.
 /// modT has fullName, sn, fn (and mpath); `orig_user_name` is modT.origUserName.
 /// legendT gets prop key -> description.

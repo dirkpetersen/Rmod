@@ -962,28 +962,6 @@ pub fn dependency_ck(_mc: &dyn MainControl, m_a: &[MRef]) -> Vec<bool> {
     dbg::fini("MainControl:dependencyCk");
     Vec::new()
 }
-/// MainControl.dependencyCk_any.
-pub fn dependency_ck_any(_mc: &dyn MainControl, m_a: &[MRef]) -> Vec<bool> {
-    dbg_ma("MainControl:dependencyCk_any", m_a);
-    let (mt, full_name, sn) = {
-        let fs = frame_stk();
-        let fs = fs.borrow();
-        (fs.mt(), fs.full_name().unwrap_or_default(), fs.sn().unwrap_or_default())
-    };
-    let child_sn = mt.borrow_mut().pop_depends_on_any_ck(&sn);
-    let Some(child_sn) = child_sn else { return Vec::new() };
-    for m in m_a {
-        let sn = m.borrow_mut().sn();
-        if sn.as_deref() != Some(child_sn.as_str()) {
-            continue;
-        }
-        if !m.borrow_mut().isloaded() {
-            add_miss_dep(m.borrow().user_name(), full_name.clone());
-        }
-    }
-    dbg::fini("MainControl:dependencyCk_any");
-    Vec::new()
-}
 /// MainControl.addMissingDepModule.
 pub fn add_missing_dep_module(_mc: &dyn MainControl, user_name: &str, name: &str) {
     add_miss_dep(user_name.to_string(), name.to_string());
@@ -1660,15 +1638,6 @@ pub fn family_stack_push(old_name: &str, sn: &str) {
         g.module_stk.push(FamilyEntry { sn: sn.into(), full_name: new_full, user_name: new_user });
     });
     dbg::fini("familyStackPush");
-}
-/// MainControl.familyStackTop() -> (old, new).
-pub fn family_stack_top() -> (Option<FamilyEntry>, Option<FamilyEntry>) {
-    g(|g| {
-        let n = g.module_stk.len();
-        let new = g.module_stk.last().cloned();
-        let old = if n >= 2 { g.module_stk.get(n - 2).cloned() } else { None };
-        (old, new)
-    })
 }
 /// MainControl.familyStackPop() -> (old, new).
 pub fn family_stack_pop() -> (Option<FamilyEntry>, Option<FamilyEntry>) {

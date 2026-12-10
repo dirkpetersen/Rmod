@@ -10,7 +10,10 @@ jobs:
         run: |
           sudo apt-get update -y
           sudo apt-get install -y --no-install-recommends tcl tcsh zsh fish ksh \
-            lua5.4 lua-posix lua-filesystem lua-json lua-term
+            lua5.1 lua5.4 lua-posix lua-filesystem lua-json lua-term
+          # rmod/tests/lua_compat.rs checks against Lua 5.1, the gold files' Lua
+          sudo update-alternatives --set lua-interpreter /usr/bin/lua5.1
+          lua -v
       - name: set up Hermes
         run: |
           git clone --depth 1 https://github.com/TACC/Hermes.git /tmp/Hermes
