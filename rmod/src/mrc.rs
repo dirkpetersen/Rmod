@@ -203,25 +203,6 @@ fn strptime(t_str: &str) -> Option<[i32; 5]> {
     Some([y, m, d, h, mi])
 }
 
-#[repr(C)]
-struct Tm {
-    tm_sec: i32,
-    tm_min: i32,
-    tm_hour: i32,
-    tm_mday: i32,
-    tm_mon: i32,
-    tm_year: i32,
-    tm_wday: i32,
-    tm_yday: i32,
-    tm_isdst: i32,
-    tm_gmtoff: std::ffi::c_long,
-    tm_zone: *const std::ffi::c_char,
-}
-
-extern "C" {
-    fn mktime(tm: *mut Tm) -> i64;
-}
-
 /// l_convertTimeStr_to_epoch(tStr): local time, DST decided by mktime.
 fn convert_time_str_to_epoch(t_str: &str) -> i64 {
     dbg::print(&["tStr: ", t_str, "\n"]);
@@ -230,7 +211,7 @@ fn convert_time_str_to_epoch(t_str: &str) -> i64 {
         lmod_error(&[("msg", "e_Malformed_time".into()), ("tStr", t_str.into())]);
         return 0;
     };
-    let mut tm = Tm {
+    let mut tm = crate::tools::ctime::Tm {
         tm_sec: 0,
         tm_min: mi,
         tm_hour: h,
@@ -244,7 +225,7 @@ fn convert_time_str_to_epoch(t_str: &str) -> i64 {
         tm_zone: std::ptr::null(),
     };
     // SAFETY: tm is a valid, initialized struct tm (Linux layout).
-    unsafe { mktime(&mut tm) }
+    unsafe { crate::tools::ctime::mktime(&mut tm) }
 }
 
 /// l_check_time_range(resultT, nearlyDays)

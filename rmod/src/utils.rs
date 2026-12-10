@@ -631,8 +631,7 @@ pub fn decorate_module(name: &str, kind: Option<&str>, forbidden_state: Option<&
 /// `UUIDString(epoch)`: "YYYY_MM_DD_hh_mm_ss-<uuid>".
 pub fn uuid_string(epoch: f64) -> String {
     use crate::tools::capture::capture;
-    // shortcut: local time via date(1) instead of os.date("*t"); no time crate.
-    let uuid_date = capture(&format!("date -d @{} +%Y_%m_%d_%H_%M_%S", epoch.floor() as i64), None).0.trim_end().to_string();
+    let uuid_date = crate::tools::ctime::local_strftime("%Y_%m_%d_%H_%M_%S", epoch.floor() as i64);
     let uuid_str = if find_in_path(Some("uuidgen"), None).1 {
         let s = capture("uuidgen", None).0;
         s[..s.len().saturating_sub(1)].to_string()

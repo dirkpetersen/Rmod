@@ -83,14 +83,8 @@ pub fn path_regularize(value: &str, full: bool) -> String {
 }
 
 /// Lua `os.date()` (C locale `%c`).
-// shortcut: shells out to date(1); fine for cache-file headers.
 pub fn os_date() -> String {
-    std::process::Command::new("date")
-        .arg("+%a %b %e %H:%M:%S %Y")
-        .env("LC_ALL", "C")
-        .output()
-        .map(|o| String::from_utf8_lossy(&o.stdout).trim_end().to_string())
-        .unwrap_or_default()
+    crate::tools::ctime::local_strftime("%c", crate::tools::ctime::now())
 }
 
 #[cfg(test)]
