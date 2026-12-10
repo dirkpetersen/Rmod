@@ -842,7 +842,11 @@ pub fn my_module_full_name_and_alias(lua: &Lua, _args: Args) -> Result<Args> {
 }
 
 pub fn my_module_version(lua: &Lua, _args: Args) -> Result<Args> {
-    one(opt_str(lua, mcp().my_module_version())?)
+    // FrameStk:version() returns false (not nil) when there is no version.
+    match mcp().my_module_version() {
+        Some(v) => one(lstr(lua, &v)?),
+        None => one(Value::Boolean(false)),
+    }
 }
 
 pub fn is_pending(_lua: &Lua, args: Args) -> Result<Args> {

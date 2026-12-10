@@ -989,7 +989,8 @@ pub(crate) fn test_setup(show_hidden: &str, mode: &str) {
     S_EPOCH.with(|e| *e.borrow_mut() = Some(1_700_000_000));
     let t = BTreeMap::from([(show_hidden.to_string(), true)]);
     S_SHOW_HIDDEN_T.with(|s| *s.borrow_mut() = Some(t));
-    MRC::set_display_mode(mode);
+    // not set_display_mode(): that builds the singleton, which needs the full cosmic setup.
+    S_DISPLAY_MODE.with(|m| *m.borrow_mut() = Some(mode.to_string()));
 }
 
 #[cfg(test)]

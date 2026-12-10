@@ -1175,7 +1175,8 @@ impl MT {
             let mcp_g = main_control::MCP();
             mcp_g.setenv(&argt("setenv", &n, Some(m_name)));
             let version = main_control::mcp().my_module_version();
-            mcp_g.setenv(&argt("setenv", &format!("{n}_VERSION"), version.as_deref()));
+            // FrameStk:version() is false when there is no version: Lua sets "false".
+            mcp_g.setenv(&argt("setenv", &format!("{n}_VERSION"), Some(version.as_deref().unwrap_or("false"))));
         }
         results
     }
