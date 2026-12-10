@@ -14,6 +14,8 @@ pub struct Entry {
     pub kind: String,
     pub is_num: bool,
     pub default: Option<LVal>,
+    /// The Lua default is nil (entry made by `cosmic:assign`), not false.
+    pub default_nil: bool,
 }
 
 #[derive(Debug, Default)]
@@ -101,20 +103,21 @@ impl Cosmic {
             }
             let value = yes_no(&value).map(str::to_string).unwrap_or(value);
             let value = if value != "no" { "yes" } else { "no" };
-            self.t.insert(name.into(), Entry { value: Some(value.into()), kind, is_num, default: Some(default_v.into()) });
+            self.t.insert(name.into(), Entry { value: Some(value.into()), kind, is_num, default: Some(default_v.into()), default_nil: false });
             return;
         }
 
+        let default_nil = t.default.is_none();
         if let Some(Some(assign_v)) = t.assign_v {
             let default_v = t.default.flatten();
             let value = env_v.map(LVal::Str).unwrap_or(assign_v);
-            self.t.insert(name.into(), Entry { value: Some(value), kind, is_num, default: default_v });
+            self.t.insert(name.into(), Entry { value: Some(value), kind, is_num, default: default_v, default_nil });
             return;
         }
         if let Some(None) = t.assign_v {
             // assignV = false: value is envV or false.
             let default_v = t.default.flatten();
-            self.t.insert(name.into(), Entry { value: env_v.map(LVal::Str), kind, is_num, default: default_v });
+            self.t.insert(name.into(), Entry { value: env_v.map(LVal::Str), kind, is_num, default: default_v, default_nil });
             return;
         }
 
@@ -125,7 +128,7 @@ impl Cosmic {
             }
             let value = yes_no(&value).map(str::to_string).unwrap_or(value);
             let value = if value.starts_with('@') || value == "<empty>" { default_v.clone() } else { Some(LVal::Str(value)) };
-            self.t.insert(name.into(), Entry { value, kind, is_num, default: default_v });
+            self.t.insert(name.into(), Entry { value, kind, is_num, default: default_v, default_nil: false });
         }
     }
 
@@ -162,7 +165,7 @@ impl Cosmic {
 
     pub fn assign(&mut self, name: &str, value: Option<LVal>) {
         let kind = self.kind.clone();
-        let e = self.t.entry(name.into()).or_default();
+        let e = self.t.entry(name.into()).or_insert_with(|| Entry { default_nil: true, ..Default::default() });
         e.value = value;
         e.kind = kind;
     }
