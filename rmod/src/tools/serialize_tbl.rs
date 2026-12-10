@@ -228,7 +228,7 @@ mod tests {
 
     #[test]
     fn long_array_wraps_like_lua() {
-        std::env::set_var("LMOD_TERM_WIDTH", "80");
+        crate::tools::bytes::set_var("LMOD_TERM_WIDTH", "80");
         let a = array((1..=7).map(|i| LVal::Str(format!("/some/long/path/{i}"))));
         let mut t = LTbl::new();
         t.insert("a".into(), LVal::Tbl(a));

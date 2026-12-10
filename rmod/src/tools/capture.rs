@@ -19,15 +19,15 @@ pub fn capture(cmd: &str, env_t: Option<&BTreeMap<String, Option<String>>>) -> (
     }
     // io.popen runs execl("/bin/sh", "sh", "-c", cmd): argv[0] shows in shell errors.
     let mut c = Command::new("/bin/sh");
-    c.arg0("sh").arg("-c").arg(cmd).stdin(Stdio::inherit()).stderr(Stdio::inherit());
+    c.arg0("sh").arg("-c").arg(crate::tools::bytes::os(cmd)).stdin(Stdio::inherit()).stderr(Stdio::inherit());
     for (k, v) in &env {
         match v {
-            Some(v) => c.env(k, v),
+            Some(v) => c.env(k, crate::tools::bytes::os(v)),
             None => c.env_remove(k),
         };
     }
     let (out, ok) = match c.output() {
-        Ok(o) => (String::from_utf8_lossy(&o.stdout).into_owned(), o.status.success()),
+        Ok(o) => (crate::tools::bytes::decode(&o.stdout), o.status.success()),
         Err(_) => (String::new(), false),
     };
     dbg::fini("capture");

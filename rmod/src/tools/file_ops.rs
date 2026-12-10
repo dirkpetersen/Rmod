@@ -49,7 +49,7 @@ pub fn path_regularize(value: &str, full: bool) -> String {
     value = gsub(&value, "/%./", "/");
     value = gsub(&value, "/$", "");
     if value.starts_with('~') {
-        value = std::env::var("HOME").unwrap_or_else(|_| "~".into()) + &value[1..];
+        value = crate::tools::bytes::var("HOME").unwrap_or_else(|_| "~".into()) + &value[1..];
     }
     let aa = split(&value, "/");
     let num = aa.len();
@@ -116,14 +116,14 @@ use std::os::unix::fs::PermissionsExt;
 /// posix.access(path, "x"). shortcut: checks any x bit, not the caller's
 /// uid/gid (no libc dependency); upgrade if a site needs exact access(2).
 fn access_x(path: &str) -> bool {
-    std::fs::metadata(path).is_ok_and(|m| m.permissions().mode() & 0o111 != 0)
+    std::fs::metadata(crate::tools::bytes::path(path)).is_ok_and(|m| m.permissions().mode() & 0o111 != 0)
 }
 
 /// posix.access(path, "r"): try to open it.
 pub(crate) fn access_r(path: &str) -> bool {
-    match std::fs::metadata(path) {
-        Ok(m) if m.is_dir() => std::fs::read_dir(path).is_ok(),
-        Ok(_) => std::fs::File::open(path).is_ok(),
+    match std::fs::metadata(crate::tools::bytes::path(path)) {
+        Ok(m) if m.is_dir() => std::fs::read_dir(crate::tools::bytes::path(path)).is_ok(),
+        Ok(_) => std::fs::File::open(crate::tools::bytes::path(path)).is_ok(),
         Err(_) => false,
     }
 }
@@ -151,7 +151,7 @@ pub fn find_in_path(exec: Option<&str>, path: Option<&str>) -> (String, bool) {
     if cmd.contains('/') {
         return if access_x(&cmd) && !is_dir(&cmd) { (exec, true) } else { (result, false) };
     }
-    let path = path.map(String::from).or_else(|| std::env::var("PATH").ok()).unwrap_or_default();
+    let path = path.map(String::from).or_else(|| crate::tools::bytes::var("PATH").ok()).unwrap_or_default();
     for dir in split(&path, ":") {
         let fullcmd = path_join(&[&dir, &cmd]);
         // Lua tests isDir(cmd) here, not isDir(fullcmd); kept.
@@ -173,20 +173,20 @@ pub fn find_exec_path(exec: Option<&str>, path: Option<&str>) -> Option<String> 
     if cmd.contains('/') {
         return (access_x(&cmd) && !is_dir(&cmd)).then_some(exec);
     }
-    let path = path.map(String::from).or_else(|| std::env::var("PATH").ok()).unwrap_or_default();
+    let path = path.map(String::from).or_else(|| crate::tools::bytes::var("PATH").ok()).unwrap_or_default();
     split(&path, ":").into_iter().map(|dir| path_join(&[&dir, &cmd])).find(|f| access_x(f) && !is_dir(f)).map(|f| f + &tail)
 }
 
 /// `isDir(path)`: follows a symlink to a directory.
 pub fn is_dir(path: &str) -> bool {
-    std::fs::metadata(path).is_ok_and(|m| m.is_dir())
+    std::fs::metadata(crate::tools::bytes::path(path)).is_ok_and(|m| m.is_dir())
 }
 
 /// `isFile(fn)`: regular file, or a link that resolves (even to a directory, like Lua).
 pub fn is_file(fname: &str) -> bool {
-    match std::fs::symlink_metadata(fname) {
+    match std::fs::symlink_metadata(crate::tools::bytes::path(fname)) {
         Ok(m) if m.is_dir() => false,
-        Ok(m) if m.file_type().is_symlink() => std::fs::canonicalize(fname).is_ok(),
+        Ok(m) if m.file_type().is_symlink() => std::fs::canonicalize(crate::tools::bytes::path(fname)).is_ok(),
         Ok(_) => true,
         Err(_) => false,
     }
@@ -194,8 +194,8 @@ pub fn is_file(fname: &str) -> bool {
 
 /// `exists(fn)`
 pub fn exists(fname: &str) -> bool {
-    match std::fs::symlink_metadata(fname) {
-        Ok(m) if m.file_type().is_symlink() => std::fs::canonicalize(fname).is_ok(),
+    match std::fs::symlink_metadata(crate::tools::bytes::path(fname)) {
+        Ok(m) if m.file_type().is_symlink() => std::fs::canonicalize(crate::tools::bytes::path(fname)).is_ok(),
         Ok(_) => true,
         Err(_) => false,
     }
@@ -268,8 +268,8 @@ pub fn mkdir_recursive(path: &str) {
 fn walk_dir(path: &str) -> (Vec<String>, Vec<String>) {
     let (mut dir_a, mut file_a) = (Vec::new(), Vec::new());
     if is_dir(path) && access_x(path) {
-        for e in std::fs::read_dir(path).into_iter().flatten().flatten() {
-            let file = e.file_name().to_string_lossy().into_owned();
+        for e in std::fs::read_dir(crate::tools::bytes::path(path)).into_iter().flatten().flatten() {
+            let file = crate::tools::bytes::decode_os(&e.file_name());
             if is_dir(&path_join(&[path, &file])) {
                 dir_a.push(file);
             } else {

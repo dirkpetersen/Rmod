@@ -11,7 +11,7 @@ pub fn to_lval(v: &Value) -> Option<LVal> {
         Value::Boolean(b) => LVal::Bool(*b),
         Value::Integer(i) => LVal::Int(*i),
         Value::Number(n) => LVal::Num(*n),
-        Value::String(s) => LVal::Str(String::from_utf8_lossy(&s.as_bytes().ok()?).into_owned()),
+        Value::String(s) => LVal::Str(crate::tools::bytes::decode(&s.as_bytes().ok()?)),
         Value::Table(t) => LVal::Tbl(table_to_ltbl(t)),
         _ => return None,
     })
@@ -24,7 +24,7 @@ pub fn table_to_ltbl(t: &Table) -> LTbl {
             Value::Boolean(b) => LKey::Bool(b),
             Value::Integer(i) => LKey::Int(i),
             Value::Number(n) if n == n.trunc() => LKey::Int(n as i64),
-            Value::String(s) => LKey::Str(String::from_utf8_lossy(&s.as_bytes().unwrap_or_default()).into_owned()),
+            Value::String(s) => LKey::Str(crate::tools::bytes::decode(&s.as_bytes().unwrap_or_default())),
             _ => continue,
         };
         if let Some(v) = to_lval(&v) {
@@ -43,7 +43,7 @@ pub fn from_lval(lua: &Lua, v: &LVal) -> Result<Value> {
         // where tostring(5.0) is "5"; Lua 5.4 would print "5.0".
         LVal::Num(n) if *n == n.trunc() && n.abs() < 1e15 => Value::Integer(*n as i64),
         LVal::Num(n) => Value::Number(*n),
-        LVal::Str(s) => Value::String(lua.create_string(s)?),
+        LVal::Str(s) => Value::String(lua.create_string(crate::tools::bytes::encode(s))?),
         LVal::Tbl(t) => Value::Table(ltbl_to_table(lua, t)?),
     })
 }
@@ -55,7 +55,7 @@ pub fn ltbl_to_table(lua: &Lua, t: &LTbl) -> Result<Table> {
         match k {
             LKey::Bool(b) => out.raw_set(*b, v)?,
             LKey::Int(i) => out.raw_set(*i, v)?,
-            LKey::Str(s) => out.raw_set(s.as_str(), v)?,
+            LKey::Str(s) => out.raw_set(lua.create_string(crate::tools::bytes::encode(s))?, v)?,
         }
     }
     Ok(out)
@@ -68,7 +68,7 @@ pub fn to_string_opt(v: &Value) -> Option<String> {
         Value::Boolean(b) => Some(b.to_string()),
         Value::Integer(i) => Some(i.to_string()),
         Value::Number(n) => Some(crate::lval::fmt_num(*n)),
-        Value::String(s) => Some(String::from_utf8_lossy(&s.as_bytes().ok()?).into_owned()),
+        Value::String(s) => Some(crate::tools::bytes::decode(&s.as_bytes().ok()?)),
         _ => None,
     }
 }

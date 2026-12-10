@@ -17,3 +17,4 @@ pub mod serialize_tbl;
 pub mod string_utils;
 pub mod term_width;
 pub mod lua_pattern;
+pub mod bytes;

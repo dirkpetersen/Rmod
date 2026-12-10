@@ -204,7 +204,7 @@ impl Optiks {
         };
         PROG_NAME.with(|p| *p.borrow_mut() = prog_name.clone());
         let usage = t.usage.unwrap_or_else(|| {
-            let cmd = std::env::args().next().unwrap_or_default();
+            let cmd = crate::tools::bytes::args().into_iter().next().unwrap_or_default();
             format!("Usage: {} [options]", cmd.rsplit('/').next().unwrap_or(""))
         });
         Optiks {

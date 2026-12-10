@@ -105,7 +105,7 @@ fn l_clean_env() {
         let k = k.to_string_lossy().into_owned();
         match k.as_str() {
             "HOME" | "USER" | "LD_LIBRARY_PATH" | "LUA_CPATH" | "LUA_PATH" => {}
-            "PATH" => std::env::set_var("PATH", clean_path(&v.to_string_lossy())),
+            "PATH" => crate::tools::bytes::set_var("PATH", clean_path(&crate::tools::bytes::decode_os(&v))),
             _ => std::env::remove_var(&k),
         }
     }
@@ -350,7 +350,7 @@ fn l_convert_sh2mf(shell_name: &str, style: &str, make_clean_env: bool, script: 
     if make_clean_env {
         l_clean_env();
     }
-    let path = std::env::var("PATH").unwrap_or_default();
+    let path = crate::tools::bytes::var("PATH").unwrap_or_default();
     let shell_path = find_in_path(shell, &path).0;
     let script_q = script.replace('"', "\\\\\"");
     let p = PRINT_ENV;

@@ -314,7 +314,7 @@ fn set_sandbox_os_exit(v: Value) {
 
 /// `Use_Preload` mList: LOADEDMODULES plus each module's sn.
 fn preload_m_list() -> String {
-    let m_list = std::env::var("LOADEDMODULES").unwrap_or_default();
+    let m_list = crate::tools::bytes::var("LOADEDMODULES").unwrap_or_default();
     let mut a = Vec::new();
     for m in split(&m_list, ":") {
         if let Some((i, _, _)) = find(&m, "/[^/]*$", 1, false) {

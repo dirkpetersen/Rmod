@@ -24,7 +24,7 @@ pub fn main(args: Vec<String>) -> i32 {
     let script = pargs.join(" ");
     // shortcut: -D (Dbg tracing) is accepted but not activated.
     // myGlobals.lua sets this for every Lmod program; the sourced shell inherits it.
-    std::env::set_var("LC_ALL", "C");
+    crate::tools::bytes::set_var("LC_ALL", "C");
     // shortcut: a missing --from value crashes the Lua program; here it means bash.
     let shell = s("inStyle").unwrap_or_else(|| "bash".into()).to_lowercase();
     let clean = get("cleanEnv").is_some_and(LVal::truthy);

@@ -84,7 +84,7 @@ fn yes_no(v: &str) -> Option<&'static str> {
 impl Cosmic {
     pub fn init(&mut self, t: Init) {
         let name = t.name;
-        let env_v = t.env_v.clone().or_else(|| std::env::var(name).ok());
+        let env_v = t.env_v.clone().or_else(|| crate::tools::bytes::var(name).ok());
         let mut kind = t.kind.unwrap_or("D").to_string();
         let sed_v = t.sed_v.unwrap_or("@");
         if !sed_v.starts_with('@') {

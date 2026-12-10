@@ -88,7 +88,7 @@ pub fn load_module_file(t: &LoadArgs) -> bool {
 
     let mut whole: Option<String> = None;
     if my_type == ".lua" {
-        if let Ok(w) = std::fs::read_to_string(&t.file) {
+        if let Ok(w) = std::fs::read(crate::tools::bytes::path(&t.file)).map(|b| crate::tools::bytes::decode(&b)) {
             dbg::start(&["ModuleFile"]);
             dbg::print(&[&w]);
             dbg::fini("ModuleFile");
@@ -110,10 +110,10 @@ pub fn load_module_file(t: &LoadArgs) -> bool {
             "-s".into(),
             t.shell.clone(),
         ];
-        if let Ok(ldlib) = std::env::var("LD_LIBRARY_PATH") {
+        if let Ok(ldlib) = crate::tools::bytes::var("LD_LIBRARY_PATH") {
             a.extend(["-L".into(), format!("\"{ldlib}\"")]);
         }
-        if let Ok(ld_preload) = std::env::var("LD_PRELOAD") {
+        if let Ok(ld_preload) = crate::tools::bytes::var("LD_PRELOAD") {
             a.extend(["-P".into(), format!("\"{ld_preload}\"")]);
         }
         if t.help {
@@ -139,7 +139,7 @@ pub fn load_module_file(t: &LoadArgs) -> bool {
                 w = decorate(&w);
             }
             S_LMOD_BREAK.with(|c| c.set(false));
-            match crate::lua::sandbox::with_lua(|lua| crate::lua::sandbox::sandbox_run(lua, w.as_bytes())) {
+            match crate::lua::sandbox::with_lua(|lua| crate::lua::sandbox::sandbox_run(lua, &crate::tools::bytes::encode(&w))) {
                 Ok(_) => (true, None),
                 Err(e) => {
                     let is_tbl = matches!(e.as_lua_error(), omnilua::LuaError::Runtime(v) if v.type_name() == "table");

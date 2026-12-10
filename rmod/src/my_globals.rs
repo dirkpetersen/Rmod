@@ -31,7 +31,7 @@ pub fn project_dir() -> PathBuf {
 /// binary's own dir in an install). The install wrappers set `RMOD_CMD_DIR`
 /// to their own dir (Lua: dirname of arg[0]).
 pub fn cmd_dir() -> String {
-    if let Ok(d) = std::env::var("RMOD_CMD_DIR") {
+    if let Ok(d) = crate::tools::bytes::var("RMOD_CMD_DIR") {
         return d;
     }
     let d = match (std::env::var_os("RMOD_ROOT"), install_exe_dir()) {
@@ -67,7 +67,7 @@ fn with_sed(mut t: Init<'_>) -> Init<'_> {
 }
 
 fn getenv(n: &str) -> Option<String> {
-    std::env::var(n).ok()
+    crate::tools::bytes::var(n).ok()
 }
 
 fn s(v: &str) -> Option<Option<LVal>> {
@@ -99,6 +99,8 @@ fn find_in_path(exe: &str) -> Option<String> {
 /// Run all `cosmic:init{...}` of myGlobals.lua, in the same order.
 /// Safe to call more than once (later calls re-read the env).
 pub fn init_cosmic() {
+    // myGlobals.lua: setenv_posix("LC_ALL","C",true); also makes tclsh pass non-UTF-8 bytes through.
+    std::env::set_var("LC_ALL", "C");
     let mpath_init = getenv("LMOD_MODULEPATH_INIT").or_else(|| {
         let g = "/etc/lmod/.modulespath";
         Some(if std::path::Path::new(g).exists() { g.into() } else { "@PKG@/init/.modulespath".into() })

@@ -371,7 +371,7 @@ pub fn read_admin() -> Vec<(String, String)> {
         return a;
     }
     let mut admin_a = vec![("%%_foo_%%".to_string(), "bar".to_string())];
-    if let Ok(whole) = std::fs::read_to_string(find_admin_fn().0) {
+    if let Ok(whole) = std::fs::read(find_admin_fn().0).map(|b| crate::tools::bytes::decode(&b)) {
         let whole = whole + "\n";
         let mut state_value = false;
         let mut key_a: Vec<String> = Vec::new();
@@ -408,10 +408,10 @@ pub fn read_admin() -> Vec<(String, String)> {
 
 /// `getMT()`: decoded `_ModuleTable*_` env vars, None when absent.
 pub fn get_mt() -> Option<String> {
-    let mt_sz: usize = std::env::var("_ModuleTable_Sz_").ok().and_then(|s| s.trim().parse().ok()).unwrap_or(usize::MAX);
+    let mt_sz: usize = crate::tools::bytes::var("_ModuleTable_Sz_").ok().and_then(|s| s.trim().parse().ok()).unwrap_or(usize::MAX);
     let mut a = Vec::new();
     for i in 1..=mt_sz {
-        match std::env::var(format!("_ModuleTable{i:03}_")) {
+        match crate::tools::bytes::var(format!("_ModuleTable{i:03}_")) {
             Ok(v) => a.push(v),
             Err(_) => break,
         }
@@ -423,7 +423,7 @@ pub fn get_mt() -> Option<String> {
 pub fn get_module_rc_t(remove_mrc_home: bool) -> Vec<(String, String)> {
     dbg::start(&["getModuleRCT(remove_MRC_home: ", &remove_mrc_home.to_string(), ")"]);
     const IGNORE: [&str; 4] = ["^.*~", "^#.*", "^%.#.*", "^%..*%.swp"];
-    let home = std::env::var("HOME").unwrap_or_default();
+    let home = crate::tools::bytes::var("HOME").unwrap_or_default();
     let mut out = Vec::new();
     if let Some(mrc_system) = cosmic::value("LMOD_MODULERC") {
         let mut a = Vec::new();
@@ -431,7 +431,7 @@ pub fn get_module_rc_t(remove_mrc_home: bool) -> Vec<(String, String)> {
             if is_dir(&n) && access_rx(&n) {
                 let names = [".".to_string(), "..".to_string()]
                     .into_iter()
-                    .chain(std::fs::read_dir(&n).into_iter().flatten().flatten().map(|e| e.file_name().to_string_lossy().into_owned()));
+                    .chain(std::fs::read_dir(crate::tools::bytes::path(&n)).into_iter().flatten().flatten().map(|e| crate::tools::bytes::decode_os(&e.file_name())));
                 for f in names {
                     if IGNORE.iter().any(|p| find(&f, p, 1, false).is_some()) {
                         continue;
@@ -708,13 +708,13 @@ pub fn check_syntax_mode() -> bool {
 
 /// Global `QuarantineT`: env var names from LMOD_QUARANTINE_VARS.
 pub fn is_quarantined(name: &str) -> bool {
-    let v = std::env::var("LMOD_QUARANTINE_VARS").ok();
+    let v = crate::tools::bytes::var("LMOD_QUARANTINE_VARS").ok();
     v.is_some() && path2path_a(v.as_deref(), ":", false).iter().any(|q| q == name)
 }
 
 /// `save_set_env(name, value)`: setenv, remember the old value for reset_env.
 pub fn save_set_env(name: &str, value: &str) {
-    let old_v = std::env::var(name).ok();
+    let old_v = crate::tools::bytes::var(name).ok();
     let known = S_ENV_T.with(|e| e.borrow().get(name).is_some_and(|v| v.is_some()));
     if old_v.is_none() && !known {
         S_CLR_ENV_T.with(|c| c.borrow_mut().push(name.to_string()));
@@ -743,7 +743,7 @@ pub fn merge_env_vars(arg_a: &[&str]) -> String {
 /// The text of a Lua file as `loadfile` sees it: a first line starting with '#' is skipped
 /// (its newline is kept so line numbers stay right).
 pub fn read_lua_file(fname: &str) -> std::io::Result<Vec<u8>> {
-    let mut code = std::fs::read(fname)?;
+    let mut code = std::fs::read(crate::tools::bytes::path(fname))?;
     if code.first() == Some(&b'#') {
         let end = code.iter().position(|c| *c == b'\n').unwrap_or(code.len());
         code.drain(..end);
@@ -834,7 +834,7 @@ pub fn dynamic_shell(shell_nm: &str) -> (String, bool) {
         let ppid = std::os::unix::process::parent_id();
         let fname = format!("/proc/{ppid}/exe");
         if is_file(&fname) {
-            let n = match std::fs::read_link(&fname) {
+            let n = match std::fs::read_link(crate::tools::bytes::path(&fname)) {
                 Ok(p) => p.to_string_lossy().into_owned(),
                 Err(_) => gsub(&capture(&format!("readlink {fname}"), None).0, "%s+$", ""),
             };
@@ -861,7 +861,7 @@ pub fn locate_pkg(pkg: &str) -> Option<String> {
         .into_iter()
         .map(|p| p.replace('?', pkg))
         .find(|s| is_file(s))
-        .and_then(|s| std::fs::canonicalize(s).ok())
+        .and_then(|s| std::fs::canonicalize(crate::tools::bytes::path(s)).ok())
         .map(|p| p.to_string_lossy().into_owned())
 }
 

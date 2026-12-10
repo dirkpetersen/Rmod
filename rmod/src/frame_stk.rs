@@ -56,7 +56,7 @@ impl FrameStk {
         }
         let fs = Rc::new(RefCell::new(FrameStk::new(var_t, testing)));
         S_FRAME_STK.with(|f| *f.borrow_mut() = Some(fs.clone()));
-        if let Ok(mpath) = std::env::var(MODULE_PATH) {
+        if let Ok(mpath) = crate::tools::bytes::var(MODULE_PATH) {
             let var_t = fs.borrow().var_t();
             let v = Var::new(MODULE_PATH, Some(&mpath), true, Some(":"));
             var_t.borrow_mut().insert(MODULE_PATH.to_string(), v);
@@ -172,7 +172,7 @@ mod tests {
     #[test]
     fn push_pop_moves_mt_and_var_t_down() {
         // Built by hand like l_new: MT:singleton needs getMT() (another package).
-        std::env::set_var("MODULEPATH", "/a:/b");
+        crate::tools::bytes::set_var("MODULEPATH", "/a:/b");
         crate::my_globals::init_cosmic();
         crate::tools::cosmic::assign("LMOD_MAXDEPTH", None); // like spec/MT; paired2pathT is another package
         let orig_mt = Rc::new(RefCell::new(MT::new(None, None)));

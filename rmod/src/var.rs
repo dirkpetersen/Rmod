@@ -67,13 +67,13 @@ thread_local! {
 }
 
 fn getenv(name: &str) -> Option<String> {
-    std::env::var(name).ok()
+    crate::tools::bytes::var(name).ok()
 }
 
 /// posix.setenv(name, value, true): `None` unsets.
 pub fn setenv_posix(name: &str, value: Option<&str>) {
     match value {
-        Some(v) => std::env::set_var(name, v),
+        Some(v) => crate::tools::bytes::set_var(name, v),
         None => std::env::remove_var(name),
     }
 }

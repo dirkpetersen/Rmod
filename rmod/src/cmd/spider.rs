@@ -74,7 +74,7 @@ pub fn main(args: Vec<String>) -> i32 {
             mpath_a.push(my_path);
         }
     }
-    std::env::set_var("MODULEPATH", mpath_a.join(":"));
+    crate::tools::bytes::set_var("MODULEPATH", mpath_a.join(":"));
 
     if debug > 0 || dbglvl.is_some() {
         let lvl = dbglvl.and_then(|s| s.trim().parse::<i64>().ok()).unwrap_or(1);

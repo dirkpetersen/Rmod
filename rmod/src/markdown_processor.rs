@@ -115,7 +115,7 @@ impl Proc {
 
 /// `MarkdownProcessor.toTerminal(markdownText)` with USE_COLOR from LMOD_COLORIZE and TERM.
 pub fn to_terminal(markdown_text: &str) -> String {
-    let env = |k| std::env::var(k).ok();
+    let env = |k| crate::tools::bytes::var(k).ok();
     to_terminal_color(markdown_text, supports_color(env("LMOD_COLORIZE").as_deref(), env("TERM").as_deref()))
 }
 

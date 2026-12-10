@@ -364,7 +364,7 @@ pub fn parse(
 /// `Options:singleton(progName, usage, description)`: parse the command
 /// line (and LMOD_OPTIONS) into `master_tbl()` and apply side effects.
 pub fn singleton(prog_name: &str, usage: &str, description: &str, args: &[String]) {
-    let env_arg = std::env::var("LMOD_OPTIONS").ok();
+    let env_arg = crate::tools::bytes::var("LMOD_OPTIONS").ok();
     let style = cosmic::value("LMOD_AVAIL_STYLE").unwrap_or_else(|| "system".into());
     let usage_fn = USAGE_FN.with(|u| u.get());
     let (opt_tbl, warn) = parse(prog_name, usage, description, args, env_arg.as_deref(), &style, term_width(), &|| {
