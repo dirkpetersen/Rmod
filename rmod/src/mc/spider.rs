@@ -1,10 +1,16 @@
 //! Port of src/MC_Spider.lua.
+//!
+//! Spider mode records what a modulefile does into the moduleT of the top
+//! `optionTbl().moduleStack` entry.
 
-#[allow(unused_imports)]
 use std::{cell::RefCell, rc::Rc};
 
-#[allow(unused_imports)]
-use crate::{lval::LTbl, main_control::{self, MainControl, McState, MRef}, modfuncs::ArgT};
+use crate::lval::{array, tbl_len, LKey, LTbl, LVal};
+use crate::main_control::{self, MainControl, McState, MRef};
+use crate::mname::VersionDescription;
+use crate::modfuncs::ArgT;
+use crate::options::master_tbl;
+use crate::tools::dbg;
 
 /// MC_Spider object. Methods not listed in the impl keep the MainControl
 /// (load) meaning. Bodies that only return an empty value are MainControl.quiet.
@@ -19,126 +25,279 @@ impl MCSpider {
     }
 }
 
+/// KeyT of Spider.lua: whatis keys copied into moduleT.
+const KEY_T: &[&str] = &["Category", "Description", "Keyword", "Name", "URL", "Version"];
+
+thread_local! {
+    /// (s_patLib, s_patDir)
+    static PATS: RefCell<Option<(String, String)>> = const { RefCell::new(None) };
+}
+
+/// Field of the top moduleStack entry.
+fn top<R>(f: impl FnOnce(&crate::options::ModuleStackEntry) -> R) -> R {
+    let mt = master_tbl();
+    let mt = mt.borrow();
+    f(mt.module_stack.last().expect("moduleStack is empty"))
+}
+/// Edit the moduleT of the top moduleStack entry.
+fn with_module_t<R>(f: impl FnOnce(&mut LTbl) -> R) -> R {
+    let mt = master_tbl();
+    let mut mt = mt.borrow_mut();
+    f(&mut mt.module_stack.last_mut().expect("moduleStack is empty").module_t)
+}
+fn sub_tbl<'a>(t: &'a mut LTbl, k: &str) -> &'a mut LTbl {
+    let v = t.entry(k.into()).or_insert_with(|| LVal::Tbl(LTbl::new()));
+    if v.as_tbl().is_none() {
+        *v = LVal::Tbl(LTbl::new());
+    }
+    v.as_tbl_mut().unwrap()
+}
+fn push(t: &mut LTbl, v: LVal) {
+    let n = tbl_len(t);
+    t.insert(LKey::Int(n as i64 + 1), v);
+}
+
+/// `{kind = "fixed", value = version}` etc.
+fn desc_tbl(kind: &str, value: LVal) -> LTbl {
+    main_control::msg_tbl(&[("kind", kind.into()), ("value", value)])
+}
+
+/// l_dep_entry_from_mname: {sn = sn, version = versionDesc}.
+fn dep_entry_from_mname(m: &MRef) -> Option<LTbl> {
+    let mut m = m.borrow_mut();
+    let user_name = m.user_name();
+    let found_sn = m.sn();
+    let sn = found_sn.clone().or_else(|| user_name.split('/').next().filter(|s| !s.is_empty()).map(String::from))?;
+    let fixed_or_bool = |user_name: &str, sn: &str| match crate::utils::extract_version(user_name, sn) {
+        Some(v) => desc_tbl("fixed", v.into()),
+        None => desc_tbl("bool", true.into()),
+    };
+    // Lua pcall()s get_version_description; it fails only when sn is nil
+    // and the version must be extracted from the userName.
+    let version = if found_sn.is_none() && !m.have_range && m.action != "latest" {
+        fixed_or_bool(&user_name, &sn)
+    } else {
+        match m.get_version_description() {
+            VersionDescription::Between(lo, hi) => {
+                let mut v = LTbl::new();
+                if let Some(lo) = lo {
+                    v.insert(LKey::Int(1), lo.into());
+                }
+                if let Some(hi) = hi {
+                    v.insert(LKey::Int(2), hi.into());
+                }
+                desc_tbl("between", LVal::Tbl(v))
+            }
+            VersionDescription::Fixed(v) => desc_tbl("fixed", v.into()),
+            // Spider may leave sn nil; bool + versioned userName is really fixed.
+            VersionDescription::Bool => fixed_or_bool(&user_name, &sn),
+        }
+    };
+    Some(main_control::msg_tbl(&[("sn", sn.into()), ("version", LVal::Tbl(version))]))
+}
+
+/// The site patterns `^<SiteName>_.*_LIB` / `_DIR` (hook "packagebasename" may change them).
+fn site_patterns() -> (String, String) {
+    if let Some(p) = PATS.with(|p| p.borrow().clone()) {
+        return p;
+    }
+    use crate::lua::bridge::to_string_opt;
+    let site = crate::hook::apply("SiteName", &[]).first().and_then(to_string_opt).unwrap_or_default();
+    let mut pat_lib = format!("^{site}_.*_LIB");
+    let mut pat_dir = format!("^{site}_.*_DIR");
+    let _ = crate::lua::sandbox::with_lua(|lua| -> omnilua::Result<()> {
+        let t = lua.create_table()?;
+        t.set("patDir", pat_dir.as_str())?;
+        t.set("patLib", pat_lib.as_str())?;
+        crate::hook::apply("packagebasename", &[omnilua::Value::Table(t.clone())]);
+        pat_dir = t.get("patDir")?;
+        pat_lib = t.get("patLib")?;
+        Ok(())
+    });
+    dbg::print(&["Using s_patDir: ", &pat_dir, " s_patLib: ", &pat_lib, "\n"]);
+    let p = (pat_lib, pat_dir);
+    PATS.with(|c| *c.borrow_mut() = Some(p.clone()));
+    p
+}
+
 #[allow(unused_variables)]
 impl MainControl for MCSpider {
     fn state(&self) -> &RefCell<McState> { &self.state }
     fn name(&self) -> &'static str { "MC_Spider" }
     fn mname_type(&self) -> &'static str { "load" }
     fn tcl_mode(&self) -> &'static str { "spider" }
-    /// setenv = own MC_Spider.setenv
-    fn setenv(&self, a: &ArgT) { todo!("MC_Spider.lua:setenv") }
-    /// unsetenv = MainControl.quiet
+    /// Track "<site>_.*_LIB" and "<site>_.*_DIR" variables.
+    fn setenv(&self, a: &ArgT) {
+        dbg::start(&["MC_Spider:setenv(argT)"]);
+        let name = a.str(1).unwrap_or_default();
+        let value = a.str(2).unwrap_or_default();
+        crate::utils::save_set_env(&name, &value);
+        let (pat_lib, pat_dir) = site_patterns();
+        if crate::tools::lua_pattern::find(&name, &pat_lib, 1, false).is_some() {
+            crate::spider::process_lpath(&value);
+        }
+        if crate::tools::lua_pattern::find(&name, &pat_dir, 1, false).is_some() {
+            crate::spider::process_dir(&value);
+        }
+        dbg::fini("MC_Spider:setenv");
+    }
     fn unsetenv(&self, a: &ArgT) {}
-    /// pushenv = own MC_Spider.pushenv
-    fn pushenv(&self, a: &ArgT) { todo!("MC_Spider.lua:pushenv") }
-    /// prepend_path = own MC_Spider.prepend_path
-    fn prepend_path(&self, a: &ArgT) { todo!("MC_Spider.lua:prepend_path") }
-    /// append_path = own MC_Spider.append_path
-    fn append_path(&self, a: &ArgT) { todo!("MC_Spider.lua:append_path") }
-    /// remove_path = MainControl.quiet
+    fn pushenv(&self, a: &ArgT) {
+        dbg::start(&["MC_Spider:pushenv(argT)"]);
+        crate::utils::save_set_env(&a.str(1).unwrap_or_default(), &a.str(2).unwrap_or_default());
+        dbg::fini("MC_Spider:pushenv");
+    }
+    fn prepend_path(&self, a: &ArgT) {
+        dbg::start(&["MC_Spider:prepend_path(argT)"]);
+        crate::spider::spider_append_path("prepend", a);
+        dbg::fini("MC_Spider:prepend_path");
+    }
+    fn append_path(&self, a: &ArgT) {
+        dbg::start(&["MC_Spider:append_path(argT)"]);
+        crate::spider::spider_append_path("append", a);
+        dbg::fini("MC_Spider:append_path");
+    }
     fn remove_path(&self, a: &ArgT) {}
-    /// set_alias = MainControl.quiet
     fn set_alias(&self, name: &str, value: &str) {}
-    /// unset_alias = MainControl.quiet
     fn unset_alias(&self, name: &str, value: &str) {}
-    /// set_shell_function = MainControl.quiet
     fn set_shell_function(&self, name: &str, bash_func: &str, csh_func: &str) {}
-    /// unset_shell_function = MainControl.quiet
     fn unset_shell_function(&self, name: &str, bash_func: &str, csh_func: &str) {}
-    /// add_property = own MC_Spider.add_property
-    fn add_property(&self, name: &str, value: &str) { todo!("MC_Spider.lua:add_property") }
-    /// remove_property = own MC_Spider.remove_property
-    fn remove_property(&self, name: &str, value: &str) { todo!("MC_Spider.lua:remove_property") }
-    /// load = MainControl.quiet
+    fn add_property(&self, name: &str, value: &str) {
+        dbg::start(&["MC_Spider:add_property(name=\"", name, "\", value=\"", value, "\")"]);
+        with_module_t(|mt| {
+            sub_tbl(sub_tbl(mt, "propT"), name).insert(value.into(), LVal::Int(1));
+        });
+        dbg::fini("MC_Spider:add_property");
+    }
+    fn remove_property(&self, name: &str, value: &str) {
+        dbg::start(&["MC_Spider:remove_property(name=\"", name, "\", value=\"", value, "\")"]);
+        with_module_t(|mt| {
+            sub_tbl(sub_tbl(mt, "propT"), name).remove(&value.into());
+        });
+        dbg::fini("MC_Spider:remove_property");
+    }
     fn load(&self, m_a: &[MRef]) -> Vec<bool> { Vec::new() }
-    /// load_usr = MainControl.quiet
     fn load_usr(&self, m_a: &[MRef]) -> Vec<bool> { Vec::new() }
-    /// load_any = MainControl.quiet
     fn load_any(&self, m_a: &[MRef]) -> Vec<bool> { Vec::new() }
-    /// try_load = MainControl.quiet
     fn try_load(&self, m_a: &[MRef]) -> Vec<bool> { Vec::new() }
-    /// unload = MainControl.quiet
     fn unload(&self, m_a: &[MRef]) -> Vec<bool> { Vec::new() }
-    /// unload_usr = MainControl.quiet
     fn unload_usr(&self, m_a: &[MRef], force: bool) -> Vec<bool> { Vec::new() }
-    /// always_load = MainControl.quiet
     fn always_load(&self, m_a: &[MRef]) -> Vec<bool> { Vec::new() }
-    /// always_unload = MainControl.quiet
     fn always_unload(&self, m_a: &[MRef]) -> Vec<bool> { Vec::new() }
-    /// depends_on = own MC_Spider.depends_on
-    fn depends_on(&self, m_a: &[MRef]) -> Vec<bool> { todo!("MC_Spider.lua:depends_on") }
-    /// depends_on_any = own MC_Spider.depends_on_any
-    fn depends_on_any(&self, m_a: &[MRef]) -> Vec<bool> { todo!("MC_Spider.lua:depends_on_any") }
-    /// prereq = MainControl.quiet
+    /// Record depends_on metadata on the spider moduleT (kept in the cache).
+    fn depends_on(&self, m_a: &[MRef]) -> Vec<bool> {
+        dbg::start(&["MC_Spider:depends_on(mA)"]);
+        let entries: Vec<LTbl> = m_a.iter().filter_map(dep_entry_from_mname).collect();
+        with_module_t(|mt| {
+            let dep_a = sub_tbl(sub_tbl(mt, "depT"), "depA");
+            for e in entries {
+                push(dep_a, LVal::Tbl(e));
+            }
+        });
+        dbg::fini("MC_Spider:depends_on");
+        Vec::new()
+    }
+    fn depends_on_any(&self, m_a: &[MRef]) -> Vec<bool> {
+        dbg::start(&["MC_Spider:depends_on_any(mA)"]);
+        let my_doa_a = array(m_a.iter().filter_map(dep_entry_from_mname).map(LVal::Tbl));
+        with_module_t(|mt| push(sub_tbl(sub_tbl(mt, "depT"), "doaA"), LVal::Tbl(my_doa_a)));
+        dbg::fini("MC_Spider:depends_on_any");
+        Vec::new()
+    }
     fn prereq(&self, m_a: &[MRef]) -> Vec<bool> { Vec::new() }
-    /// prereq_any = MainControl.quiet
     fn prereq_any(&self, m_a: &[MRef]) -> Vec<bool> { Vec::new() }
-    /// conflict = MainControl.quiet
     fn conflict(&self, m_a: &[MRef]) -> Vec<bool> { Vec::new() }
-    /// mgrload = MainControl.quiet
     fn mgrload(&self, required: bool, active: &LTbl) -> Vec<bool> { Vec::new() }
-    /// family = own MC_Spider.family
-    fn family(&self, name: &str) { todo!("MC_Spider.lua:family") }
-    /// inherit = MainControl.quiet
+    fn family(&self, name: &str) {
+        dbg::start(&["MC_Spider:family(\"value=\"", name, "\")"]);
+        with_module_t(|mt| mt.insert("family".into(), name.into()));
+        dbg::fini("MC_Spider:family");
+    }
     fn inherit(&self) {}
-    /// whatis = own MC_Spider.whatis
-    fn whatis(&self, msg: &str) { todo!("MC_Spider.lua:whatis") }
-    /// help = own MC_Spider.help
-    fn help(&self, args: &[String]) { todo!("MC_Spider.lua:help") }
-    /// extensions = own MC_Spider.extensions
-    fn extensions(&self, args: &[String]) { todo!("MC_Spider.lua:extensions") }
-    /// source_sh = MainControl.quiet
+    fn whatis(&self, msg: &str) {
+        dbg::start(&["MC_Spider:whatis(...)"]);
+        let kv = crate::tools::lua_pattern::find(msg, "^%s*([^: ]+)%s*:%s*(.*)", 1, false)
+            .map(|(_, _, caps)| (caps[0].as_str(), caps[1].as_str()));
+        with_module_t(|mt| {
+            if let Some((key, value)) = kv {
+                if KEY_T.contains(&key.as_str()) {
+                    mt.insert(key.into(), value.into());
+                }
+            }
+            push(sub_tbl(mt, "whatis"), msg.into());
+        });
+        dbg::fini("MC_Spider:whatis");
+    }
+    fn help(&self, args: &[String]) {
+        dbg::start(&["MC_Spider:help(...)"]);
+        with_module_t(|mt| mt.insert("help".into(), args.concat().into()));
+        dbg::fini("MC_Spider:help");
+    }
+    /// Copy the list of provides to moduleT.
+    fn extensions(&self, args: &[String]) {
+        dbg::start(&["MC_Spider:extensions(...)"]);
+        let a = array(args.iter().flat_map(|b| crate::tools::string_utils::split(b, " *, *")).map(LVal::from));
+        with_module_t(|mt| mt.insert("provides".into(), LVal::Tbl(a)));
+        dbg::fini("MC_Spider:extensions");
+    }
     fn source_sh(&self, shell_name: &str, script: &str) {}
-    /// complete = MainControl.quiet
     fn complete(&self, shell_name: &str, name: &str, args: &str) {}
-    /// uncomplete = MainControl.quiet
     fn uncomplete(&self, shell_name: &str, name: &str, args: &str) {}
-    /// purge = MainControl.quiet
     fn purge(&self, force: bool) {}
-    /// message = MainControl.quiet
     fn message(&self, msg: &LTbl) {}
-    /// msg_raw = MainControl.quiet
     fn msg_raw(&self, msg: &LTbl) {}
-    /// color_banner = MainControl.quiet
     fn color_banner(&self, color: Option<&str>) {}
-    /// LmodBreak = MainControl.quiet
     fn lmod_break(&self, msg: Option<&str>) {}
-    /// haveDynamicMPATH = own MC_Spider.haveDynamicMPATH
-    fn have_dynamic_mpath(&self) { todo!("MC_Spider.lua:haveDynamicMPATH") }
-    /// export_shell_function = MainControl.quiet
+    fn have_dynamic_mpath(&self) {
+        dbg::start(&["MC_Spider:haveDynamicMPATH()"]);
+        crate::spider::spider_dynamic_mpath();
+        dbg::fini("MC_Spider:haveDynamicMPATH");
+    }
     fn export_shell_function(&self, func_name: &str) {}
     /// build_unload = MainControl.do_not_build_unload
     fn build_unload(&self) -> Option<Rc<dyn MainControl>> {
         main_control::do_not_build_unload(self)
     }
-    /// myFileName = own MC_Spider.myFileName
-    fn my_file_name(&self) -> Option<String> { todo!("MC_Spider.lua:myFileName") }
-    /// myModuleFullName = own MC_Spider.myModuleFullName
-    fn my_module_full_name(&self) -> Option<String> { todo!("MC_Spider.lua:myModuleFullName") }
+    fn my_file_name(&self) -> Option<String> { Some(top(|e| e.fn_.clone())) }
+    fn my_module_full_name(&self) -> Option<String> { Some(top(|e| e.full_name.clone())) }
     /// myModuleUsrName = M.myModuleFullName
     fn my_module_usr_name(&self) -> Option<String> { self.my_module_full_name() }
-    /// myModuleUsrAndAliasName = own MC_Spider.myModuleUsrAndAliasName
     fn my_module_usr_and_alias_name(&self) -> (Option<String>, Option<String>) {
-        todo!("MC_Spider.lua:myModuleUsrAndAliasName")
+        let f = self.my_module_full_name();
+        (f.clone(), f)
     }
-    /// myModuleFullNameAndAlias = own MC_Spider.myModuleFullNameAndAlias
     fn my_module_full_name_and_alias(&self) -> (Option<String>, Option<String>) {
-        todo!("MC_Spider.lua:myModuleFullNameAndAlias")
+        let true_full_name = self.my_module_full_name();
+        let alias = true_full_name.as_deref().map(crate::utils::strip_hide_prefix_from_full_name);
+        (alias, true_full_name)
     }
-    /// myModuleName = own MC_Spider.myModuleName
-    fn my_module_name(&self) -> Option<String> { todo!("MC_Spider.lua:myModuleName") }
-    /// myModuleVersion = own MC_Spider.myModuleVersion
-    fn my_module_version(&self) -> Option<String> { todo!("MC_Spider.lua:myModuleVersion") }
-    /// is_spider = own MC_Spider.is_spider
-    fn is_spider(&self) -> bool { todo!("MC_Spider.lua:is_spider") }
-    /// error, with the check_module_tree_syntax instance override (state.error_fn).
+    fn my_module_name(&self) -> Option<String> { Some(top(|e| e.sn.clone())) }
+    fn my_module_version(&self) -> Option<String> {
+        dbg::start(&["MC_Spider:myModuleVersion(}"]);
+        let (full_name, sn) = top(|e| (e.full_name.clone(), e.sn.clone()));
+        let version = crate::utils::extract_version(&full_name, &sn).unwrap_or_default();
+        dbg::print(&["fullName: ", &full_name, ", sn: ", &sn, ", version: ", &version, "\n"]);
+        dbg::fini("MC_Spider:myModuleVersion");
+        Some(version)
+    }
+    fn is_spider(&self) -> bool {
+        dbg::start(&["MC_Spider:is_spider()"]);
+        dbg::fini("MC_Spider:is_spider");
+        true
+    }
+    /// error = MainControl.quiet, unless check_module_tree_syntax set error_fn.
     fn error(&self, msg: &LTbl) {
         let f = self.state.borrow().error_fn;
-        match f { Some(f) => f(self, msg), None => {} }
+        if let Some(f) = f {
+            f(self, msg)
+        }
     }
-    /// report, with the same override as error.
+    /// report = MainControl.warning, unless error_fn is set.
     fn report(&self, msg: &LTbl) {
         let f = self.state.borrow().error_fn;
-        match f { Some(f) => f(self, msg), None => main_control::warning(self, msg) }
+        match f {
+            Some(f) => f(self, msg),
+            None => main_control::warning(self, msg),
+        }
     }
 }

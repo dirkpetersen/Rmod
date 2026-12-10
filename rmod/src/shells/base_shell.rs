@@ -111,13 +111,6 @@ impl Write for ErrSink {
     }
 }
 
-/// Global `QuarantineT`: names from LMOD_QUARANTINE_VARS.
-// shortcut: reads the env here because utils::is_quarantined (WP7) is a stub; call it when ported.
-fn quarantined(k: &str) -> bool {
-    let q = std::env::var("LMOD_QUARANTINE_VARS").ok();
-    q.is_some() && crate::utils::path2path_a(q.as_deref(), ":", false).iter().any(|x| x == k)
-}
-
 /// BaseShell class. Methods take `&self`: the object lives in an `Rc<dyn BaseShell>`.
 pub trait BaseShell {
     /// Access to the shared instance state.
@@ -171,7 +164,7 @@ pub trait BaseShell {
             None => self.unset(k, None),
             Some(v) if k == "_ModuleTable_" => self.expand_mt(&v.to_lua_string()),
             Some(v) => {
-                if !quarantined(k) {
+                if !crate::utils::is_quarantined(k) {
                     self.expand_var(k, &v.to_lua_string(), Some(&t.v_type));
                 }
             }
@@ -385,6 +378,11 @@ thread_local! {
 /// Global `Shell`. Panics if set_shell was not called.
 pub fn shell() -> Rc<dyn BaseShell> {
     SHELL.with(|s| s.borrow().clone().expect("Shell not built"))
+}
+
+/// Global `Shell`, or None before it is built (Lua `_G.Shell` is nil).
+pub fn shell_opt() -> Option<Rc<dyn BaseShell>> {
+    SHELL.with(|s| s.borrow().clone())
 }
 
 /// `Shell = BaseShell:build(..)`

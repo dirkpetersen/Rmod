@@ -26,7 +26,12 @@ impl MainControl for MCCheckSyntax {
     fn mname_type(&self) -> &'static str { "load" }
     fn tcl_mode(&self) -> &'static str { "load" }
     /// add_property = own MC_CheckSyntax.add_property
-    fn add_property(&self, name: &str, value: &str) { todo!("MC_CheckSyntax.lua:add_property") }
+    fn add_property(&self, name: &str, value: &str) {
+        crate::tools::dbg::start(&["MC_CheckSyntax:add_property(\"", name, "\", \"", value, "\")"]);
+        let mut t = LTbl::new();
+        crate::read_lmodrc::ReadLmodRC::singleton().borrow().valid_prop_value(name, value, &mut t);
+        crate::tools::dbg::fini("MC_CheckSyntax:add_property");
+    }
     /// remove_property = MainControl.quiet
     fn remove_property(&self, name: &str, value: &str) {}
     /// try_load = MainControl.quiet
@@ -74,7 +79,7 @@ impl MainControl for MCCheckSyntax {
         main_control::do_not_build_unload(self)
     }
     /// userInGroups = own MC_CheckSyntax.userInGroups
-    fn user_in_groups(&self, groups: &[String]) -> bool { todo!("MC_CheckSyntax.lua:userInGroups") }
+    fn user_in_groups(&self, groups: &[String]) -> bool { true }
     /// error, with the check_module_tree_syntax instance override (state.error_fn).
     fn error(&self, msg: &LTbl) {
         let f = self.state.borrow().error_fn;

@@ -1,6 +1,5 @@
 //! Port of src/pager.lua.
 
-use crate::tools::column_table::is_space;
 use crate::tools::cosmic;
 use crate::tools::term_width::connected2_term;
 use std::cell::RefCell;
@@ -45,27 +44,8 @@ pub fn use_pager(_f: &mut dyn Write, s: &str) {
 }
 
 /// fileOps.lua `findInPath(exec, path)`: (command line with full path, found).
-// shortcut: own copy until tools/file_ops::find_in_path (WP7) is ported; then call that.
 pub fn find_in_path(exec: &str, path: &str) -> (String, bool) {
-    use std::os::unix::fs::PermissionsExt;
-    let not_found = (format!("unknown_path_for_{exec}"), false);
-    let exec = exec.trim_matches(is_space);
-    let (cmd, tail) = exec.split_at(exec.find(' ').unwrap_or(exec.len()));
-    let is_exec = |p: &str| {
-        std::fs::metadata(p).is_ok_and(|m| m.permissions().mode() & 0o111 != 0)
-    };
-    // Lua checks isDir(cmd), not isDir(fullcmd), on the PATH search; kept as is.
-    let cmd_is_dir = std::path::Path::new(cmd).is_dir();
-    if cmd.contains('/') {
-        return if is_exec(cmd) && !cmd_is_dir { (exec.to_string(), true) } else { not_found };
-    }
-    for dir in path.split(':') {
-        let full = if dir.is_empty() { cmd.to_string() } else { format!("{}/{cmd}", dir.trim_end_matches('/')) };
-        if is_exec(&full) && !cmd_is_dir {
-            return (full + tail, true);
-        }
-    }
-    not_found
+    crate::tools::file_ops::find_in_path(Some(exec), Some(path))
 }
 
 /// pager.lua buildPager: the pager command line to use, or None to write directly.
