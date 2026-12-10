@@ -195,11 +195,6 @@ pub fn exists(fname: &str) -> bool {
     }
 }
 
-/// `isExec(fn)`: access(fn, "rx").
-pub fn is_exec(fname: &str) -> bool {
-    access_rx(fname)
-}
-
 /// Byte index just after the last '/' (end of Lua `path:find(".*/")`).
 fn after_last_slash(path: &str) -> Option<usize> {
     path.rfind('/').map(|i| i + 1)

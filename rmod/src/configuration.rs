@@ -5,6 +5,7 @@
 //! [`ConfigInput`]. `Configuration::singleton()` gathers them.
 
 use crate::lval::{array, tbl_len, LKey, LTbl, LVal};
+pub use crate::read_lmodrc::ScDescript;
 use crate::tools::beautiful_tbl::beautiful_tbl;
 use crate::tools::column_table::lua_len;
 use crate::tools::serialize_tbl::{serialize_tbl, Opts};
@@ -23,13 +24,6 @@ pub struct CosmicEntry {
     pub default: Option<LVal>,
     /// `isNum`: `cosmic:value()` returns `tonumber(value)`.
     pub is_num: bool,
-}
-
-/// One entry of `ReadLmodRC:scDescriptT()`.
-#[derive(Clone, Debug)]
-pub struct ScDescript {
-    pub dir: String,
-    pub timestamp: String,
 }
 
 /// Every value `Configuration.lua` reads. The source in Lua is given per field.
@@ -183,11 +177,7 @@ fn gather() -> ConfigInput {
         modulepath: crate::tools::bytes::var("MODULEPATH").ok(),
         rc_files_real: rc_files.iter().map(|f| std::fs::canonicalize(crate::tools::bytes::path(f)).map_or(f.clone(), |p| p.display().to_string())).collect(),
         rc_files,
-        sc_descript: rlrc
-            .sc_descript_t()
-            .iter()
-            .map(|e| ScDescript { dir: e.dir.clone(), timestamp: e.timestamp.clone().unwrap_or_default() })
-            .collect(),
+        sc_descript: rlrc.sc_descript_t().to_vec(),
         prop_t: LVal::Tbl(rlrc.prop_t().clone()),
         term_width: crate::tools::term_width::term_width(),
     };
@@ -259,7 +249,7 @@ pub fn build_report(inp: &ConfigInput, mini: bool) -> String {
         if !inp.sc_descript.is_empty() {
             let mut a = vec![sv(&["Cache Directory", "Time Stamp File"]), sv(&["---------------", "---------------"])];
             for e in &inp.sc_descript {
-                a.push(vec![e.dir.clone(), e.timestamp.clone()]);
+                a.push(vec![e.dir.clone(), e.timestamp.clone().unwrap_or_default()]);
             }
             b.push(btbl(&a));
             b.push("\n".into());
@@ -284,7 +274,7 @@ pub fn build_report_json(inp: &ConfigInput) -> String {
     let mut res = LTbl::new();
     let config: LTbl = rows.into_iter().filter_map(|r| Some((LKey::from(r.key), r.v?))).collect();
     if !inp.sc_descript.is_empty() {
-        let c = inp.sc_descript.iter().map(|e| LVal::Tbl(array([s(&e.dir), s(&e.timestamp)])));
+        let c = inp.sc_descript.iter().map(|e| LVal::Tbl(array([s(&e.dir), s(e.timestamp.as_deref().unwrap_or_default())])));
         res.insert("cache".into(), LVal::Tbl(array(c)));
     }
     res.insert("configT".into(), LVal::Tbl(config));

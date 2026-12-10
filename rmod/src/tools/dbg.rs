@@ -190,45 +190,6 @@ pub fn print_level(level: Option<f64>, parts: &[&str]) {
     }
 }
 
-/// l_rPrint: dump a table as "[k] [k] type value" lines.
-pub fn print_tbl(v: &LVal) {
-    if !active() {
-        return;
-    }
-    let ind = S.with(|s| indent_string(&s.borrow()));
-    rprint(v, 100, &ind);
-}
-
-fn rprint(v: &LVal, l: i64, i: &str) -> i64 {
-    if l < 1 {
-        err("ERROR: Item limit reached.\n");
-        return l - 1;
-    }
-    let LVal::Tbl(t) = v else {
-        let ts = match v {
-            LVal::Bool(_) => "boolean",
-            LVal::Str(_) => "string",
-            _ => "number",
-        };
-        err(&format!("{i} {ts} {}\n", v.to_lua_string()));
-        return l - 1;
-    };
-    err(&format!("{i} table\n"));
-    let mut l = l;
-    for (k, v) in t {
-        let ks = match k {
-            crate::lval::LKey::Bool(b) => b.to_string(),
-            crate::lval::LKey::Int(n) => n.to_string(),
-            crate::lval::LKey::Str(s) => s.clone(),
-        };
-        l = rprint(v, l, &format!("{i}\t[{ks}]"));
-        if l < 0 {
-            break;
-        }
-    }
-    l
-}
-
 /// `dbg.textA{name=, a=}`.
 pub fn text_a(name: &str, a: &[String]) {
     if !active() {
@@ -243,37 +204,6 @@ pub fn text_a(name: &str, a: &[String]) {
     let ind2 = format!("{ind}  ");
     for x in a {
         err(&format!("{ind2}{x}"));
-    }
-}
-
-/// `dbg.printA{name=, a=}` for a flat array.
-pub fn print_a(name: &str, a: &[String]) {
-    if !active() {
-        return;
-    }
-    let ind = S.with(|s| indent_string(&s.borrow()));
-    let mut o = format!("{ind}{name}");
-    for x in a {
-        o.push_str(&format!(" \"{x}\""));
-    }
-    o.push('\n');
-    err(&o);
-}
-
-/// `dbg.print2D{name=, a=}`.
-pub fn print_2d(name: &str, aa: &[Vec<String>]) {
-    if !active() {
-        return;
-    }
-    let ind = S.with(|s| indent_string(&s.borrow()));
-    for (j, a) in aa.iter().enumerate() {
-        let mut o = format!("{ind}{name}[{}]:", j + 1);
-        for x in a {
-            o.push(' ');
-            o.push_str(x);
-        }
-        o.push('\n');
-        err(&o);
     }
 }
 

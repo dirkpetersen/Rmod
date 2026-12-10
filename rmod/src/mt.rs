@@ -796,10 +796,6 @@ impl MT {
         serialize_tbl(&opts, &LVal::Tbl(t))
     }
 
-    /// MT:encodeMT(): env var name -> value (build_MT_envT).
-    pub fn encode_mt(&self) -> BTreeMap<String, String> {
-        crate::utils::build_mt_env_t(&self.serialize_tbl(false))
-    }
     /// MT:remove(sn)
     pub fn remove(&mut self, sn: &str) {
         self.m_t.remove(sn);
@@ -1113,10 +1109,6 @@ impl MT {
     /// MT:getShortTime()
     pub fn get_short_time(&self) -> Option<f64> {
         self.c_short_time
-    }
-    /// MT:getRebuildTime()
-    pub fn get_rebuild_time(&self) -> Option<f64> {
-        self.c_rebuild_time
     }
     /// MT:addStickyA(sn)
     pub fn add_sticky_a(&mut self, sn: &str) {

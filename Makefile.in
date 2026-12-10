@@ -42,7 +42,6 @@ path_to_src               := PATH_TO_SRC
 CONF_PY                   := $(srcdir)/docs/source/conf.py
 CONF_PY_PATTERN           := $(srcdir)/proj_mgmt/conf_py_update_patternA.lua
 CURRENT_MK                := $(lastword $(MAKEFILE_LIST))
-export IGNORE_DIRS        := $(shell [ -n "$(PATH_TO_LUA)" ] && $(PATH_TO_LUA) $(srcdir)/proj_mgmt/ignore_dirs_converter @IGNORE_DIRS@)
 REDIRECT                  := @REDIRECT@
 LMOD_SETTARG_FULL_SUPPORT := $(shell echo "@SETTARG@"       | tr '[:upper:]' '[:lower:]')
 USE_DOT_FILES             := $(shell echo "@USE_DOT_FILES@" | tr '[:upper:]' '[:lower:]')
@@ -281,7 +280,6 @@ __installMe:
 	          -e 's|@lang@|$(LMOD_OVERRIDE_LANG)|g'                             \
 	          -e 's|@site_msg_file@|$(SITE_MSG_FILE)|g'                         \
 	          -e 's|@git@|$(GIT_VERSION)|g'                                     \
-	          -e 's|--@ignore_dirs@--|$(IGNORE_DIRS)|g'                         \
 	          -e 's|@sys_lua_path@|$(SYS_LUA_PATH)|g'                           \
 	          -e 's|@hidden_italic@|$(LMOD_HIDDEN_ITALIC)|g'                    \
 	          -e 's|@modulepath_init@|$(MODULEPATH_INIT)|g'                     \

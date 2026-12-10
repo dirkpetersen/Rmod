@@ -429,14 +429,6 @@ pub fn list(args: &[String]) {
     dbg::fini("List");
 }
 
-fn k_str(k: &LKey) -> String {
-    match k {
-        LKey::Str(s) => s.clone(),
-        LKey::Int(i) => i.to_string(),
-        LKey::Bool(b) => b.to_string(),
-    }
-}
-
 /// l_usrLoad(argA, check_must_load)
 fn l_usr_load(args: &[String], check_must_load: bool) -> Vec<bool> {
     dbg::start(&["l_usrLoad(argA, check_must_load: ", &check_must_load.to_string(), ")"]);

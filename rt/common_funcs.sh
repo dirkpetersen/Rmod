@@ -183,9 +183,8 @@ rmodRun ()
          "$RMOD_BIN" testFileOps "$@"
          return
       elif [ "$2" -ef "$RMOD_BIN" ]; then
-         local link=$2
-         shift 2
-         (exec -a lmod "$link" "$@")
+         shift
+         "$@"
          return
       fi
    fi

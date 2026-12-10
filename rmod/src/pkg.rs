@@ -211,11 +211,6 @@ impl Pkg {
         &self.pkg_name
     }
 
-    /// PkgBase:pkgDisplayName()
-    pub fn pkg_display_name(&self) -> &str {
-        &self.display_name
-    }
-
     /// PkgBase:pkgVersion()
     pub fn pkg_version(&self) -> &str {
         &self.pkg_version
