@@ -1544,10 +1544,12 @@ impl MT {
     }
 
     /// MT:record_depends_on(sn, mA)
-    pub fn record_depends_on(&mut self, sn: &str, m_a: &mut [MName]) {
+    /// Takes the MT cell: evaluating an MName reads MT, so no borrow while it runs.
+    pub fn record_depends_on(mt: &RefCell<MT>, sn: &str, m_a: &mut [MName]) {
         dbg::start(&["MT:record_depends_on(mA)"]);
         let recs: Vec<LVal> = m_a.iter_mut().filter_map(dep_entry).collect();
-        let entry = self.m_t.get_mut(sn).expect("MT:record_depends_on: entry");
+        let mut mt = mt.borrow_mut();
+        let entry = mt.m_t.get_mut(sn).expect("MT:record_depends_on: entry");
         let dep_t = entry.dep_t.get_or_insert_with(LTbl::new);
         let dep_a = dep_t.entry("depA".into()).or_insert_with(|| LVal::Tbl(LTbl::new()));
         if let LVal::Tbl(dep_a) = dep_a {
@@ -1559,10 +1561,12 @@ impl MT {
     }
 
     /// MT:record_depends_on_any(sn, mA)
-    pub fn record_depends_on_any(&mut self, sn: &str, m_a: &mut [MName]) {
+    /// Takes the MT cell: evaluating an MName reads MT, so no borrow while it runs.
+    pub fn record_depends_on_any(mt: &RefCell<MT>, sn: &str, m_a: &mut [MName]) {
         dbg::start(&["MT:record_depends_on_any(sn: \"", sn, "\", mA)"]);
         let my_doa_a = array(m_a.iter_mut().filter_map(dep_entry));
-        let entry = self.m_t.get_mut(sn).expect("MT:record_depends_on_any: entry");
+        let mut mt = mt.borrow_mut();
+        let entry = mt.m_t.get_mut(sn).expect("MT:record_depends_on_any: entry");
         let dep_t = entry.dep_t.get_or_insert_with(LTbl::new);
         let doa_a = dep_t.entry("doaA".into()).or_insert_with(|| LVal::Tbl(LTbl::new()));
         if let LVal::Tbl(doa_a) = doa_a {

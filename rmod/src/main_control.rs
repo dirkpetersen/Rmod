@@ -1030,7 +1030,7 @@ pub fn depends_on(mc: &dyn MainControl, m_a: &[MRef]) -> Vec<bool> {
     // Get a new mt after all loads then record dependencies in myModuleName()
     let sn = my_module_name_g();
     let mut copies = mname_copies(m_a);
-    frame_mt().borrow_mut().record_depends_on(&sn, &mut copies);
+    MT::record_depends_on(&frame_mt(), &sn, &mut copies);
 
     register_dependency_ck(mc);
     dbg::fini("MainControl:depends_on");
@@ -1050,7 +1050,7 @@ pub fn depends_on_any(mc: &dyn MainControl, m_a: &[MRef]) -> Vec<bool> {
             mt.borrow_mut().safely_incr_ref_count(&mut copy);
             mt.borrow_mut().save_depends_on_any(&sn, child_sn.as_deref().unwrap_or(""));
             let mut copies = mname_copies(m_a);
-            mt.borrow_mut().record_depends_on_any(&sn, &mut copies);
+            MT::record_depends_on_any(&mt, &sn, &mut copies);
             register_dependency_ck(mc);
             dbg::fini("MainControl:depends_on_any");
             return Vec::new();
@@ -1073,7 +1073,7 @@ pub fn depends_on_any(mc: &dyn MainControl, m_a: &[MRef]) -> Vec<bool> {
     let a = mc.load(&m_c);
 
     let mut copies = mname_copies(m_a);
-    frame_mt().borrow_mut().record_depends_on_any(&sn, &mut copies);
+    MT::record_depends_on_any(&frame_mt(), &sn, &mut copies);
 
     register_dependency_ck(mc);
     dbg::fini("MainControl:depends_on_any");
@@ -1263,7 +1263,7 @@ pub fn fake_depends_on(_mc: &dyn MainControl, m_a: &[MRef]) -> Vec<bool> {
     dbg_ma("MainControl:fake_depends_on", m_a);
     let sn = my_module_name_g();
     let mut copies = mname_copies(m_a);
-    frame_mt().borrow_mut().record_depends_on(&sn, &mut copies);
+    MT::record_depends_on(&frame_mt(), &sn, &mut copies);
     dbg::fini("MainControl:fake_depends_on");
     Vec::new()
 }
@@ -1272,7 +1272,7 @@ pub fn fake_depends_on_any(_mc: &dyn MainControl, m_a: &[MRef]) -> Vec<bool> {
     dbg_ma("MainControl:fake_depends_on_any", m_a);
     let sn = my_module_name_g();
     let mut copies = mname_copies(m_a);
-    frame_mt().borrow_mut().record_depends_on_any(&sn, &mut copies);
+    MT::record_depends_on_any(&frame_mt(), &sn, &mut copies);
     dbg::fini("MainControl:fake_depends_on_any");
     Vec::new()
 }
