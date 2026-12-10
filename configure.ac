@@ -954,7 +954,7 @@ AC_SUBST(RMOD_BIN)
 AC_ARG_WITH(rmodBin,
     AS_HELP_STRING([--with-rmodBin=path],[Install this prebuilt rmod binary instead of building it with cargo]),
     RMOD_BIN="$withval",
-    RMOD_BIN="")
+    RMOD_BIN="${RMOD_BIN:-}")
 
 AC_SUBST(PATH_TO_CARGO)
 if test -z "$RMOD_BIN" ; then

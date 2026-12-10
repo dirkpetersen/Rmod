@@ -80,7 +80,7 @@ and set `RMOD_ROOT` to the repository root (or to a copy of the data tree).
 with cargo and installs it as `libexec/rmod`, with small `sh` wrappers
 (`lmod`, `spider`, `ml_cmd`, ...) in place of the Lua programs. Lua is not
 needed. To use a binary that is already built, pass
-`--with-rmodBin=<path>` to configure (or set `RMOD_BIN` for make).
+`--with-rmodBin=<path>` to configure (or set `RMOD_BIN` in the environment).
 
 ## Switch an existing Lmod site to Rmod
 

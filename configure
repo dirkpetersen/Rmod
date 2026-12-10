@@ -5741,7 +5741,7 @@ if test ${with_rmodBin+y}
 then :
   withval=$with_rmodBin; RMOD_BIN="$withval"
 else case e in #(
-  e) RMOD_BIN="" ;;
+  e) RMOD_BIN="${RMOD_BIN:-}" ;;
 esac
 fi
 
