@@ -1,6 +1,7 @@
 //! Port of src/Cache.lua.
 //!
-//! Cache files are Lua text (`spiderT.lua`), read through omnilua.
+//! Cache files are Lua text (`spiderT.lua`), parsed directly when they have the
+//! serializeTbl form (`parse_serialized`), else run in omnilua.
 //! Bytecode files (`spiderT.luac_*`) are never read or written.
 
 use crate::frame_stk::FrameStk;
