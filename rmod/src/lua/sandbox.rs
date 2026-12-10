@@ -233,6 +233,14 @@ mod tests {
     use super::*;
 
     #[test]
+    fn hash_line_is_syntax_error() {
+        with_lua(|lua| {
+            let e = sandbox_run(lua, b"x = 1\n# bad comment\n").unwrap_err().to_string();
+            assert!(e.contains("unexpected symbol near '#'"), "{e}");
+        });
+    }
+
+    #[test]
     fn sandbox_env_has_modfuncs_and_subset() {
         with_lua(|lua| {
             let v: Variadic<Value> = sandbox_run(lua, b"return type(setenv), type(os.remove), type(table.sqrt), ('a:b'):split(':')()").unwrap();

@@ -333,13 +333,11 @@ fn version_description_to(v: &VersionDescription) -> LTbl {
     match v {
         VersionDescription::Between(is, ie) => {
             put(&mut t, "kind", "between");
+            // MName:new stores a missing bound as false: {is, ie} keeps both slots.
+            let bound = |b: &Option<String>| b.as_deref().map_or(LVal::Bool(false), LVal::from);
             let mut a = LTbl::new();
-            if let Some(is) = is {
-                a.insert(LKey::Int(1), is.as_str().into());
-            }
-            if let Some(ie) = ie {
-                a.insert(LKey::Int(2), ie.as_str().into());
-            }
+            a.insert(LKey::Int(1), bound(is));
+            a.insert(LKey::Int(2), bound(ie));
             put(&mut t, "value", a);
         }
         VersionDescription::Fixed(v) => {
@@ -1544,9 +1542,10 @@ impl MT {
     }
 
     /// MT:record_depends_on(sn, mA)
-    pub fn record_depends_on(&mut self, sn: &str, m_a: &mut [MName]) {
+    /// `recs` comes from dep_records(mA): it runs mname:sn(), which reads the MT,
+    /// so it must run before the MT is borrowed mutably.
+    pub fn record_depends_on(&mut self, sn: &str, recs: Vec<LVal>) {
         dbg::start(&["MT:record_depends_on(mA)"]);
-        let recs: Vec<LVal> = m_a.iter_mut().filter_map(dep_entry).collect();
         let entry = self.m_t.get_mut(sn).expect("MT:record_depends_on: entry");
         let dep_t = entry.dep_t.get_or_insert_with(LTbl::new);
         let dep_a = dep_t.entry("depA".into()).or_insert_with(|| LVal::Tbl(LTbl::new()));
@@ -1559,9 +1558,9 @@ impl MT {
     }
 
     /// MT:record_depends_on_any(sn, mA)
-    pub fn record_depends_on_any(&mut self, sn: &str, m_a: &mut [MName]) {
+    pub fn record_depends_on_any(&mut self, sn: &str, recs: Vec<LVal>) {
         dbg::start(&["MT:record_depends_on_any(sn: \"", sn, "\", mA)"]);
-        let my_doa_a = array(m_a.iter_mut().filter_map(dep_entry));
+        let my_doa_a = array(recs);
         let entry = self.m_t.get_mut(sn).expect("MT:record_depends_on_any: entry");
         let dep_t = entry.dep_t.get_or_insert_with(LTbl::new);
         let doa_a = dep_t.entry("doaA".into()).or_insert_with(|| LVal::Tbl(LTbl::new()));
@@ -1676,6 +1675,11 @@ fn dep_name_rpt(dep: &LTbl) -> String {
         }
         _ => sn,
     }
+}
+
+/// The {sn, version} records of record_depends_on(_any) for mA.
+pub fn dep_records(m_a: &mut [MName]) -> Vec<LVal> {
+    m_a.iter_mut().filter_map(dep_entry).collect()
 }
 
 /// One {sn, version} record of record_depends_on(_any); None if no sn.

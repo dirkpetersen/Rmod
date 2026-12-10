@@ -31,7 +31,10 @@ pub fn mrc_sandbox_env(lua: &Lua) -> Result<Table> {
     }
     for (name, f) in MRC_FUNCS {
         let f = *f;
-        env.set(*name, lua.create_function(move |lua, args: Variadic<Value>| f(lua, args))?)?;
+        let func = lua.create_function(move |lua, args: Variadic<Value>| f(lua, args))?;
+        // mrc_funcs.lua defines them as globals too: a chunk run by loadfile() gets _G.
+        g.set(*name, func.clone())?;
+        env.set(*name, func)?;
     }
     env.set("os", subset(lua, "os", &["clock", "difftime", "time", "date", "getenv", "execute"])?)?;
     env.set("io", subset(lua, "io", &["stderr", "open", "close", "write"])?)?;
