@@ -387,7 +387,7 @@ fn sorted_ab<T>(mut a: Vec<(i64, String, T)>, mut b: Vec<(i64, String, T)>) -> V
 fn load_mt_string(s: &str) -> Option<LTbl> {
     crate::lua::sandbox::with_lua(|lua| {
         let env = lua.create_table().ok()?;
-        lua.load(s).set_environment(env.clone()).exec().ok()?;
+        lua.load(&*crate::tools::bytes::encode(s)).set_environment(env.clone()).exec().ok()?;
         let v: omnilua::Value = env.get("_ModuleTable_").ok()?;
         crate::lua::bridge::to_lval(&v).and_then(|v| match v {
             LVal::Tbl(t) => Some(t),
@@ -641,11 +641,11 @@ impl MT {
         dbg::start(&["mt:reportContents(", fn_.unwrap_or("nil"), ")"]);
         let mut a = Vec::new();
         let mut use_path_a = Vec::new();
-        let Some(s) = fn_.and_then(|f| std::fs::read(f).ok()) else {
+        let Some(s) = fn_.and_then(|f| std::fs::read(crate::tools::bytes::path(f)).ok()) else {
             dbg::fini("mt:reportContents");
             return (a, use_path_a);
         };
-        let s = String::from_utf8_lossy(&s);
+        let s = crate::tools::bytes::decode(&s);
         let l_mt = MT::new(Some(&s), fn_);
         let kind = if cosmic::value("LMOD_PIN_VERSIONS").as_deref() == Some("no") { "userName" } else { "fullName" };
         for e in l_mt.list(kind, "active").entries() {
@@ -1278,12 +1278,12 @@ impl MT {
     pub fn get_mt_from_file(this: &Rc<RefCell<MT>>, tt: &MtFromFileArgs) -> bool {
         dbg::start(&["mt:getMTfromFile(", &tt.fn_, ")"]);
         let collection_name = tt.name.as_str();
-        let Ok(s) = std::fs::read(&tt.fn_) else {
+        let Ok(s) = std::fs::read(crate::tools::bytes::path(&tt.fn_)) else {
             lmod_error_exit(Some(&i18n("e_Failed_2_Find", &msg_t(&[("name", &tt.fn_)])).unwrap_or_default()));
         };
-        let s = String::from_utf8_lossy(&s).into_owned();
+        let s = crate::tools::bytes::decode(&s);
         if let Some(msg) = &tt.msg {
-            let _ = std::io::stderr().write_all(i18n("m_Restore_Coll", &msg_t(&[("msg", msg)])).unwrap_or_default().as_bytes());
+            let _ = std::io::stderr().write_all(&crate::tools::bytes::encode(&i18n("m_Restore_Coll", &msg_t(&[("msg", msg)])).unwrap_or_default()));
         }
 
         // Initialize MT with file: fn. Save module name in hash table "t"
@@ -1480,8 +1480,8 @@ impl MT {
         if kind != "terse" {
             let r = crate::lua::sandbox::with_lua(|lua| -> Option<String> {
                 let args = [
-                    omnilua::Value::String(lua.create_string(&module_name).ok()?),
-                    omnilua::Value::String(lua.create_string(&entry.sn).ok()?),
+                    omnilua::Value::String(lua.create_string(crate::tools::bytes::encode(&module_name)).ok()?),
+                    omnilua::Value::String(lua.create_string(crate::tools::bytes::encode(&entry.sn)).ok()?),
                 ];
                 crate::hook::apply("colorize_fullName", &args).first().and_then(crate::lua::bridge::to_string_opt)
             });
@@ -1726,7 +1726,7 @@ fn column_list(msg: Option<&str>, mut a: Vec<String>) {
     let t: Vec<String> = a.iter().enumerate().map(|(i, s)| format!("{:3}) {s}", i + 1)).collect();
     let ct = ColumnTable::new(ColumnTableArgs { tbl: CtTbl::D1(t), gap: 3, width: Some(cwidth), color_len: false });
     let mut e = std::io::stderr();
-    let _ = e.write_all(msg.unwrap_or("").as_bytes());
+    let _ = e.write_all(&crate::tools::bytes::encode(&msg.unwrap_or("")));
     let _ = write!(e, "{}\n", ct.build_tbl());
 }
 

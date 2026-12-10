@@ -50,7 +50,7 @@ fn l_build_rc() -> ReadLmodRC {
         let _ = g.raw_set("propT", false);
         let _ = g.raw_set("scDescriptT", false);
         for f in rc_file_a {
-            if std::fs::File::open(&f).is_err() {
+            if std::fs::File::open(crate::tools::bytes::path(&f)).is_err() {
                 continue;
             }
             crate::utils::run_lua_file(lua, &f);

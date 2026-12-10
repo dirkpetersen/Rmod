@@ -7,8 +7,10 @@
 //! (byte by byte), so `encode(&decode(b)) == b` for every `b`.
 //! Decode at the inputs (env, args, Lua strings, files), encode at the
 //! outputs (env, shell text, Lua strings).
-//! shortcut: an escaped byte is 4 bytes inside Rust, so a Lua pattern or a
-//! length computed in Rust on such a value can differ from Lua; upgrade to
+//! Display widths (column_table::lua_len / length) count the encoded bytes,
+//! so an escaped byte counts 1 like Lua's `#s`.
+//! shortcut: an escaped byte is 4 bytes inside Rust, so a Lua pattern run in
+//! Rust (tools/lua_pattern.rs) on such a value can differ from Lua; upgrade to
 //! Vec<u8> values if a real case needs it.
 
 use std::borrow::Cow;
@@ -64,8 +66,8 @@ pub fn encode(s: &str) -> Cow<'_, [u8]> {
     Cow::Owned(out)
 }
 
-pub fn decode_os(s: &OsStr) -> String {
-    decode(s.as_bytes())
+pub fn decode_os(s: impl AsRef<OsStr>) -> String {
+    decode(s.as_ref().as_bytes())
 }
 
 /// Drop-in for `std::env::var`: a present non-UTF-8 value is decoded, not an error.
@@ -104,6 +106,9 @@ mod tests {
         }
         assert_eq!(decode(b"r\xe9").chars().count(), 2);
         assert!(matches!(encode("ok"), Cow::Borrowed(_)));
+        // display width counts an escaped byte once, like Lua's #s
+        assert_eq!(crate::tools::column_table::lua_len(&decode(b"a\xe9")), 2);
+        assert_eq!(crate::tools::column_table::length(&decode(b"\x1b[1ma\xe9\x1b[0m")), 2);
     }
 
     #[test]

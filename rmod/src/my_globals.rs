@@ -71,7 +71,7 @@ fn install_exe_dir() -> Option<PathBuf> {
 fn sed_values() -> &'static BTreeMap<String, String> {
     static M: OnceLock<BTreeMap<String, String>> = OnceLock::new();
     M.get_or_init(|| {
-        let whole = std::fs::read_to_string(path_join(&[&cmd_dir(), "myGlobals.lua"])).unwrap_or_default();
+        let whole = std::fs::read_to_string(crate::tools::bytes::path(path_join(&[&cmd_dir(), "myGlobals.lua"]))).unwrap_or_default();
         gmatch(&whole, r#"name%s*=%s*"([%w_]+)"%s*,[^}]-sedV%s*=%s*"([^"]*)""#).into_iter().map(|c| (c[0].as_str(), c[1].as_str())).collect()
     })
 }
@@ -110,7 +110,7 @@ fn find_in_path(exe: &str) -> Option<String> {
     let path = getenv("PATH")?;
     path.split(':').filter(|d| !d.is_empty()).map(|d| format!("{d}/{exe}")).find(|p| {
         use std::os::unix::fs::PermissionsExt;
-        std::fs::metadata(p).is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
+        std::fs::metadata(crate::tools::bytes::path(p)).is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
     })
 }
 

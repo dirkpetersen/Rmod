@@ -265,7 +265,7 @@ fn l_read_dot_files() {
     let mut o = otbl.borrow_mut();
     let mut module_mstr = LTbl::new();
     for f in &fns {
-        let whole = match std::fs::read(f) {
+        let whole = match std::fs::read(crate::tools::bytes::path(f)) {
             Ok(b) => b,
             Err(_) if *f == default_rc => DEFAULT_RC.as_bytes().to_vec(),
             Err(_) => continue,

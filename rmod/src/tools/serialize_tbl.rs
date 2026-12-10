@@ -183,13 +183,13 @@ pub fn serialize_tbl(o: &Opts, value: &LVal) -> String {
 
 /// `serializeTbl{..., fn = path}`: write with the two header lines.
 pub fn serialize_tbl_to_file(o: &Opts, value: &LVal, path: &str) -> std::io::Result<()> {
-    let p = std::path::Path::new(path);
+    let p = crate::tools::bytes::path(path);
     if let Some(d) = p.parent() {
         std::fs::create_dir_all(d)?;
     }
     let s = serialize_tbl(o, value);
     let date = crate::tools::file_ops::os_date();
-    std::fs::write(p, format!("-- -*- lua -*-\n-- created: {date} --\n{s}"))
+    std::fs::write(p, crate::tools::bytes::encode(&format!("-- -*- lua -*-\n-- created: {date} --\n{s}")))
 }
 
 #[cfg(test)]

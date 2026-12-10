@@ -10,16 +10,20 @@ fn os(b: &[u8]) -> &OsStr {
     OsStr::from_bytes(b)
 }
 
-/// A module tree: mf/{a,caf,lat,tcl8} and mf\xe9/b (a non-UTF-8 directory name).
+/// A module tree: mf/{a,caf,lat,tcl8,src} and mf\xe9/{b,pk} (a non-UTF-8 directory name).
 fn tree() -> PathBuf {
     let d = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("non_utf8");
-    let files: [(&[u8], &[u8]); 6] = [
+    let src = format!("source_sh('bash','{}/src.sh')\n", d.display());
+    let files: [(&[u8], &[u8]); 9] = [
         (b"mf/a/1.0.lua", b"prepend_path(\"PATH\",\"/x y/bin\")\n"),
         (b"mf/caf/1.0.lua", b"setenv(\"X\",\"caf\\233\")\nsetenv(\"Y\", os.getenv(\"NU8\") or \"nil\")\n"),
         (b"mf/lat/1.0.lua", b"-- Auteur: Ren\xe9\nsetenv(\"LAT\",\"ok\")\n"),
         (b"mf/tcl8/1.0", b"#%Module\nsetenv TCL8 \"v\xe9\"\n"),
         (b"mf\xe9/b/1.lua", b"setenv(\"B\",\"1\")\n"),
         (b"home/.keep", b""),
+        (b"mf\xe9/pk/1.0.lua", b"local p = require(\"posix\")\nsetenv(\"PG\", tostring(p.getenv(\"NU8\")))\nprepend_path(\"PATH\", pathJoin(myFileName():match(\"(.*)/\"), \"bin\"))\n"),
+        (b"src.sh", b"export SRC_V=$'v\\xe9'\nexport PATH=$'/opt/\\xe9/bin':$PATH\n"),
+        (b"mf/src/1.0.lua", src.as_bytes()),
     ];
     for (p, body) in files {
         let p = d.join(os(p));
@@ -105,4 +109,66 @@ fn tcl_latin1_value_is_byte_identical() {
     }
     let o = lmod(&[], &[b"load", b"tcl8"]);
     assert!(has(&o.stdout, b"TCL8=v\xe9;"), "{}", String::from_utf8_lossy(&o.stdout));
+}
+
+/// Run a bash script with rmod as `m`; returns stdout+stderr of the script.
+fn session(home: &str, mpath: &[u8], script: &str) -> Output {
+    let d = tree();
+    let home = d.join(home);
+    let _ = std::fs::remove_dir_all(&home);
+    std::fs::create_dir_all(&home).unwrap();
+    let rmod = env!("CARGO_BIN_EXE_rmod");
+    Command::new("/bin/bash")
+        .env_clear()
+        .env("HOME", home)
+        .env("PATH", "/usr/bin:/bin")
+        .env("MODULEPATH", os(mpath))
+        .env("NU8", os(b"r\xe9"))
+        .env("LMOD_SHORT_TIME", "0")
+        .args(["-c", &format!("m() {{ eval \"$('{rmod}' lmod bash \"$@\")\"; }}\n{script}")])
+        .output()
+        .unwrap()
+}
+
+fn mf_e9() -> Vec<u8> {
+    let mut mp = tree().as_os_str().as_bytes().to_vec();
+    mp.extend_from_slice(b"/mf\xe9");
+    mp
+}
+
+#[test]
+fn save_restore_keeps_non_utf8_modulepath() {
+    let o = session("home_sr", &mf_e9(), "m load pk; m avail 2>&1; m save x; m purge; m restore x; m avail 2>&1; echo \"MP=$MODULEPATH\"; echo \"P=$PATH\"; echo \"PG=$PG\"");
+    let mut want = b"MP=".to_vec();
+    want.extend(mf_e9());
+    want.push(b'\n');
+    assert!(has(&o.stdout, &want), "{}", String::from_utf8_lossy(&o.stdout));
+    assert!(has(&o.stdout, b"/mf\xe9/pk/bin:/usr/bin:/bin\n"));
+    assert!(has(&o.stdout, b"PG=r\xe9\n"));
+    assert!(!has(&o.stdout, b"\xf4\x8f"));
+    // avail finds pk both times (before save and after restore).
+    assert_eq!(o.stdout.windows(6).filter(|w| w == b"pk/1.0").count(), 2, "{}", String::from_utf8_lossy(&o.stdout));
+}
+
+#[test]
+fn source_sh_keeps_bytes() {
+    let o = lmod(&[], &[b"load", b"src"]);
+    assert!(has(&o.stdout, b"SRC_V=v\xe9;"), "{}", String::from_utf8_lossy(&o.stdout));
+    assert!(has(&o.stdout, b"/opt/\xe9/bin"));
+    assert!(!has(&o.stdout, b"\xf4\x8f"));
+}
+
+#[test]
+fn spider_cache_write_and_read_keep_bytes() {
+    // spider -o spiderT writes the raw byte, and avail reads it back as a user cache.
+    let mp = mf_e9();
+    let rmod = env!("CARGO_BIN_EXE_rmod");
+    let script = format!("mkdir -p ~/.cache/lmod; '{rmod}' spider -o spiderT \"$MODULEPATH\" > ~/.cache/lmod/spiderT.lua; cat ~/.cache/lmod/spiderT.lua; LMOD_TRACING=yes m -t spider 2>&1");
+    let o = session("home_cache", &mp, &script);
+    assert!(has(&o.stdout, &mp) && !has(&o.stdout, b"\xf4\x8f"), "{}", String::from_utf8_lossy(&o.stdout));
+    // The cache key read back matches MODULEPATH: dynamic (cached) search, not a full one.
+    let mut dyn_msg = b"dynamic spider search on ".to_vec();
+    dyn_msg.extend_from_slice(&mp);
+    assert!(has(&o.stdout, &dyn_msg), "{}", String::from_utf8_lossy(&o.stdout));
+    assert!(has(&o.stdout, b"pk/1.0\n"));
 }

@@ -1178,7 +1178,7 @@ pub fn subprocess(lua: &Lua, args: Args) -> Result<Args> {
     let cmd = s_at(&args, 0);
     dbg::start(&["subprocess(", &cmd, ")"]);
     match std::process::Command::new("/bin/sh").arg("-c").arg(&cmd).stderr(std::process::Stdio::inherit()).output() {
-        Ok(o) => one(lstr(lua, &String::from_utf8_lossy(&o.stdout))?),
+        Ok(o) => one(lstr(lua, &crate::tools::bytes::decode(&o.stdout))?),
         Err(_) => one(Value::Nil),
     }
 }

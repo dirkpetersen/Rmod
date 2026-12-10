@@ -71,7 +71,7 @@ fn lua_roundtrip(v: &str) -> String {
         }
         i += 1;
     }
-    let s = String::from_utf8(out).unwrap();
+    let s = crate::tools::bytes::decode(&out);
     s.strip_prefix('\n').map(str::to_string).unwrap_or(s)
 }
 
@@ -102,7 +102,7 @@ fn clean_path(value: &str) -> String {
 /// cleaned PATH in the process env.
 fn l_clean_env() {
     for (k, v) in std::env::vars_os() {
-        let k = k.to_string_lossy().into_owned();
+        let k = crate::tools::bytes::decode_os(&k);
         match k.as_str() {
             "HOME" | "USER" | "LD_LIBRARY_PATH" | "LUA_CPATH" | "LUA_PATH" => {}
             "PATH" => crate::tools::bytes::set_var("PATH", clean_path(&crate::tools::bytes::decode_os(&v))),

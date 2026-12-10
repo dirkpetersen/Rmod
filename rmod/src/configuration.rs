@@ -174,14 +174,14 @@ fn gather() -> ConfigInput {
         using_fast_tcl: crate::utils::using_fast_tcl_interp().into(),
         tcl_version,
         modulerc_exists: exists(&rc),
-        modulerc_readable: std::fs::File::open(&rc).is_ok(),
+        modulerc_readable: std::fs::File::open(crate::tools::bytes::path(&rc)).is_ok(),
         mpath_init_is_file: is_file(&cv("LMOD_MODULEPATH_INIT")),
         shell: crate::main_control::my_shell_name(&*crate::main_control::mcp()),
         usr_cache_dir: crate::my_globals::usr_cache_dir(),
         lua_version: "Lua 5.1".into(),
         posix_version: "rmod".into(),
         modulepath: crate::tools::bytes::var("MODULEPATH").ok(),
-        rc_files_real: rc_files.iter().map(|f| std::fs::canonicalize(f).map_or(f.clone(), |p| p.display().to_string())).collect(),
+        rc_files_real: rc_files.iter().map(|f| std::fs::canonicalize(crate::tools::bytes::path(f)).map_or(f.clone(), |p| p.display().to_string())).collect(),
         rc_files,
         sc_descript: rlrc
             .sc_descript_t()

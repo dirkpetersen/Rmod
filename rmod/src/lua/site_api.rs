@@ -23,7 +23,7 @@ fn one(v: Value) -> Result<Args> {
 }
 
 fn s(lua: &Lua, v: &str) -> Result<Value> {
-    Ok(Value::String(lua.create_string(v)?))
+    Ok(Value::String(lua.create_string(crate::tools::bytes::encode(v))?))
 }
 
 fn opt_s(lua: &Lua, v: Option<String>) -> Result<Args> {
@@ -468,9 +468,9 @@ fn posix_extra(lua: &Lua) -> Result<Table> {
     unistd.set("getgid", func(lua, |_, _| int(unsafe { getgid() } as i64))?)?;
     unistd.set("getegid", func(lua, |_, _| int(unsafe { getegid() } as i64))?)?;
     unistd.set("getppid", func(lua, |_, _| int(unsafe { getppid() } as i64))?)?;
-    unistd.set("getcwd", func(lua, |lua, _| opt_s(lua, std::env::current_dir().ok().map(|p| p.to_string_lossy().into_owned())))?)?;
+    unistd.set("getcwd", func(lua, |lua, _| opt_s(lua, std::env::current_dir().ok().map(crate::tools::bytes::decode_os)))?)?;
     unistd.set("readlink", func(lua, |lua, a| {
-        opt_s(lua, arg_str(&a, 0).and_then(|p| std::fs::read_link(p).ok()).map(|p| p.to_string_lossy().into_owned()))
+        opt_s(lua, arg_str(&a, 0).and_then(|p| std::fs::read_link(crate::tools::bytes::path(p)).ok()).map(crate::tools::bytes::decode_os))
     })?)?;
     let access: Value = posix.get("access")?;
     unistd.set("access", access)?;
@@ -482,15 +482,15 @@ fn posix_extra(lua: &Lua) -> Result<Table> {
     unistd.set("getpid", func(lua, |_, _| int(std::process::id() as i64))?)?;
 
     let stat = lua.create_table()?;
-    posix.set("stat", func(lua, |lua, a| match arg_str(&a, 0).and_then(|p| std::fs::metadata(p).ok()) {
+    posix.set("stat", func(lua, |lua, a| match arg_str(&a, 0).and_then(|p| std::fs::metadata(crate::tools::bytes::path(p)).ok()) {
         Some(md) => posix_stat(lua, &md, arg_str(&a, 1)),
         None => none(),
     })?)?;
-    stat.set("stat", func(lua, |lua, a| match arg_str(&a, 0).and_then(|p| std::fs::metadata(p).ok()) {
+    stat.set("stat", func(lua, |lua, a| match arg_str(&a, 0).and_then(|p| std::fs::metadata(crate::tools::bytes::path(p)).ok()) {
         Some(md) => sys_stat(lua, &md),
         None => none(),
     })?)?;
-    stat.set("lstat", func(lua, |lua, a| match arg_str(&a, 0).and_then(|p| std::fs::symlink_metadata(p).ok()) {
+    stat.set("lstat", func(lua, |lua, a| match arg_str(&a, 0).and_then(|p| std::fs::symlink_metadata(crate::tools::bytes::path(p)).ok()) {
         Some(md) => sys_stat(lua, &md),
         None => none(),
     })?)?;
@@ -553,7 +553,7 @@ fn lfs_extra(lua: &Lua, lfs: &Table) -> Result<()> {
         let attributes = attributes.clone();
         func(lua, move |lua, a| {
             let p = arg_str(&a, 0).unwrap_or_default();
-            let md = if follow { std::fs::metadata(&p) } else { std::fs::symlink_metadata(&p) };
+            let md = if follow { std::fs::metadata(crate::tools::bytes::path(&p)) } else { std::fs::symlink_metadata(crate::tools::bytes::path(&p)) };
             let Ok(md) = md else {
                 return Ok(Variadic::from_iter([Value::Nil, s(lua, &format!("cannot obtain information from file '{p}'"))?]));
             };
@@ -563,7 +563,7 @@ fn lfs_extra(lua: &Lua, lfs: &Table) -> Result<()> {
             };
             if md.file_type().is_symlink() {
                 t.set("mode", "link")?;
-                t.set("target", std::fs::read_link(&p).map(|l| l.to_string_lossy().into_owned()).unwrap_or_default())?;
+                t.set("target", std::fs::read_link(crate::tools::bytes::path(&p)).map(crate::tools::bytes::decode_os).unwrap_or_default())?;
             }
             t.set("permissions", mode_str(md.permissions().mode()))?;
             t.set("ino", md.ino() as i64)?;
@@ -583,13 +583,13 @@ fn lfs_extra(lua: &Lua, lfs: &Table) -> Result<()> {
             Err(e) => Ok(Variadic::from_iter([Value::Nil, s(lua, &e.to_string())?])),
         }
     };
-    lfs.set("rmdir", func(lua, move |lua, a| res(lua, std::fs::remove_dir(arg_str(&a, 0).unwrap_or_default())))?)?;
-    lfs.set("chdir", func(lua, move |lua, a| res(lua, std::env::set_current_dir(arg_str(&a, 0).unwrap_or_default())))?)?;
+    lfs.set("rmdir", func(lua, move |lua, a| res(lua, std::fs::remove_dir(crate::tools::bytes::path(arg_str(&a, 0).unwrap_or_default()))))?)?;
+    lfs.set("chdir", func(lua, move |lua, a| res(lua, std::env::set_current_dir(crate::tools::bytes::path(arg_str(&a, 0).unwrap_or_default()))))?)?;
     lfs.set("touch", func(lua, move |lua, a| {
         let p = arg_str(&a, 0).unwrap_or_default();
         let at = a.get(1).and_then(num).map(|t| std::time::UNIX_EPOCH + std::time::Duration::from_secs_f64(t));
         let mt = a.get(2).and_then(num).map(|t| std::time::UNIX_EPOCH + std::time::Duration::from_secs_f64(t)).or(at);
-        let r = std::fs::OpenOptions::new().write(true).open(&p).and_then(|f| {
+        let r = std::fs::OpenOptions::new().write(true).open(crate::tools::bytes::path(&p)).and_then(|f| {
             let now = std::time::SystemTime::now();
             f.set_times(std::fs::FileTimes::new().set_accessed(at.unwrap_or(now)).set_modified(mt.unwrap_or(now)))
         });

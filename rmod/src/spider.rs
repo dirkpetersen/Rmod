@@ -425,7 +425,7 @@ impl Spider {
         loop {
             let Some(mpath) = master_tbl().borrow_mut().dir_stk.pop() else { break };
             // skip mpath if it is not a readable directory or already walked.
-            let readable = std::fs::metadata(&mpath).is_ok_and(|m| m.is_dir()) && std::fs::read_dir(&mpath).is_ok();
+            let readable = std::fs::metadata(crate::tools::bytes::path(&mpath)).is_ok_and(|m| m.is_dir()) && std::fs::read_dir(crate::tools::bytes::path(&mpath)).is_ok();
             if !readable || seen_t.contains(&mpath) {
                 continue;
             }

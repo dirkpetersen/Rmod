@@ -109,7 +109,7 @@ fn walk_link(path: &str) -> Option<String> {
     let attr = std::fs::symlink_metadata(crate::tools::bytes::path(path)).ok()?;
     if attr.file_type().is_symlink() {
         let rl = std::fs::read_link(crate::tools::bytes::path(path)).ok()?;
-        return Some(path_join(&[&dirname(path), &rl.to_string_lossy()]));
+        return Some(path_join(&[&dirname(path), &crate::tools::bytes::decode_os(&rl)]));
     }
     Some(path.to_string())
 }

@@ -23,10 +23,10 @@ use crate::utils::{initialize_lmod, is_marked};
 use std::io::Write;
 
 fn out(s: &str) {
-    let _ = std::io::stdout().write_all(s.as_bytes());
+    let _ = std::io::stdout().write_all(&crate::tools::bytes::encode(s));
 }
 fn err(s: &str) {
-    let _ = std::io::stderr().write_all(s.as_bytes());
+    let _ = std::io::stderr().write_all(&crate::tools::bytes::encode(s));
 }
 fn kstr(k: &LKey) -> String {
     match k {
@@ -281,7 +281,7 @@ fn l_add2map(entry: &LTbl, tbl: &LTbl, dir_a: Option<&LTbl>, module_fn: &str, ki
     let ignore_a = lists[1].as_ref().map(str_list).unwrap_or_default();
 
     for path in tbl.keys().map(kstr) {
-        let is_dir = std::fs::metadata(&path).is_ok_and(|m| m.is_dir());
+        let is_dir = std::fs::metadata(crate::tools::bytes::path(&path)).is_ok_and(|m| m.is_dir());
         if !(l_keep_this_path(&path, dir_a, &keep_a, &ignore_a) && is_dir) {
             continue;
         }
@@ -307,7 +307,7 @@ fn l_add2map(entry: &LTbl, tbl: &LTbl, dir_a: Option<&LTbl>, module_fn: &str, ki
             }
         }
         t.insert("flavorT".into(), LVal::Tbl(flavor_t));
-        if let Some(p2) = std::fs::canonicalize(&path).ok().map(|p| p.to_string_lossy().into_owned()) {
+        if let Some(p2) = std::fs::canonicalize(crate::tools::bytes::path(&path)).ok().map(|p| crate::tools::bytes::decode_os(p.as_os_str())) {
             if p2 != path {
                 rmap_t.insert(p2.into(), LVal::Tbl(t.clone()));
             }
@@ -363,9 +363,9 @@ fn l_build_lib_map_a(reverse_map_t: &LTbl) -> Vec<String> {
         if v.as_tbl().and_then(|v| sget(v, "kind")) != Some("lib") {
             continue;
         }
-        let Ok(rd) = std::fs::read_dir(kstr(path)) else { continue };
+        let Ok(rd) = std::fs::read_dir(crate::tools::bytes::path(kstr(path))) else { continue };
         for f in rd.flatten() {
-            let file = f.file_name().to_string_lossy().into_owned();
+            let file = crate::tools::bytes::decode_os(f.file_name());
             if matches!(extname(&file).as_str(), ".a" | ".so" | ".dylib") {
                 lib_t.insert(file);
             }

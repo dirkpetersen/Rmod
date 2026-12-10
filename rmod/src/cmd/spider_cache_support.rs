@@ -18,7 +18,7 @@ pub fn main(args: Vec<String>) -> i32 {
     let opt_tbl = options(&args);
     let get = |k: &str| opt_tbl.get(&k.into()).and_then(LVal::as_str).filter(|s| !s.is_empty()).map(String::from);
     let descript_fn = get("descriptFn");
-    let found = descript_fn.as_deref().is_some_and(|f| std::fs::metadata(f).is_ok_and(|m| m.is_file()));
+    let found = descript_fn.as_deref().is_some_and(|f| std::fs::metadata(crate::tools::bytes::path(f)).is_ok_and(|m| m.is_file()));
 
     let sc_descript_t = if found {
         build_from_descript(descript_fn.as_deref().unwrap_or_default())
@@ -28,7 +28,7 @@ pub fn main(args: Vec<String>) -> i32 {
         None
     };
     if let Some(a) = sc_descript_t.filter(|a| !a.is_empty()) {
-        let _ = std::io::stdout().write_all(serialize(&a).as_bytes());
+        let _ = std::io::stdout().write_all(&crate::tools::bytes::encode(&serialize(&a)));
     }
     0
 }
@@ -55,8 +55,8 @@ fn build_from_env_vars(cache_dirs: &str, update_fn: Option<&str>) -> Vec<ScDescr
 
 /// buildFromDescript(descriptFn): None if the file cannot be read.
 fn build_from_descript(descript_fn: &str) -> Option<Vec<ScDescript>> {
-    let Ok(whole) = std::fs::read_to_string(descript_fn) else {
-        let _ = std::io::stderr().write_all(format!("unable open file: {descript_fn}\n").as_bytes());
+    let Ok(whole) = std::fs::read_to_string(crate::tools::bytes::path(descript_fn)) else {
+        let _ = std::io::stderr().write_all(&crate::tools::bytes::encode(&format!("unable open file: {descript_fn}\n")));
         return None;
     };
     let mut out = Vec::new();

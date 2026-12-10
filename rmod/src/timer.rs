@@ -111,7 +111,7 @@ impl CTimer {
             dbg::start_level(Some(2.0), &["CTimer:test()"]);
             dbg::print(&["delta: ", &fmt_num(delta), "\n"]);
             if delta > self.threshold {
-                let _ = std::io::stderr().write_all(self.msg.as_bytes());
+                let _ = std::io::stderr().write_all(&crate::tools::bytes::encode(&self.msg));
                 self.state = CTimerState::ActiveMsg;
             }
             dbg::fini("CTimer:test");

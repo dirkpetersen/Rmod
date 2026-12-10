@@ -27,7 +27,7 @@ pub fn mrc_load(fname: &str) -> Vec<LTbl> {
     if extname(&s_fn) == ".lua" {
         let status = match std::fs::read(crate::tools::bytes::path(&s_fn)) {
             Ok(bytes) => {
-                let whole = String::from_utf8_lossy(&bytes).into_owned();
+                let whole = crate::tools::bytes::decode(&bytes);
                 dbg::start(&["RC_File(", &s_fn, ")"]);
                 dbg::print(&[&whole]);
                 dbg::fini("RC_File");
@@ -60,7 +60,7 @@ pub fn mrc_load(fname: &str) -> Vec<LTbl> {
 fn load_tcl_output(whole: &str) -> Result<(), String> {
     let mod_a = crate::lua::sandbox::with_lua(|lua| -> omnilua::Result<Option<LVal>> {
         let env = lua.create_table()?;
-        lua.load(whole).set_name(whole).set_environment(env.clone()).exec()?;
+        lua.load(&*crate::tools::bytes::encode(whole)).set_name(whole).set_environment(env.clone()).exec()?;
         let v: omnilua::Value = env.get("ModA")?;
         Ok(crate::lua::bridge::to_lval(&v))
     })
@@ -138,7 +138,7 @@ mod tests {
         for f in ["rt/modulerc/modrc_797", "rt/modulerc/mfH/Core/BB/.modulerc", "rt/hidden/mf3/B/.modulerc", "rt/tclmodules/mf/hide/.modulerc", "rt/nvv/mf2/icr/.version"] {
             let path = format!("{}/{f}", root());
             let Ok(out) = Command::new("tclsh").arg(format!("{}/src/RC2lua.tcl", root())).arg(&path).env("LMOD_VERSION", "9.5.1").output() else { return };
-            let whole = String::from_utf8_lossy(&out.stdout).into_owned();
+            let whole = crate::tools::bytes::decode(&out.stdout);
             reset_mod_a();
             load_tcl_output(&whole).unwrap();
             let got = ser(take_mod_a());

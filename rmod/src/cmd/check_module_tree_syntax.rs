@@ -41,7 +41,7 @@ thread_local! {
 }
 
 fn err(s: &str) {
-    let _ = std::io::stderr().write_all(s.as_bytes());
+    let _ = std::io::stderr().write_all(&crate::tools::bytes::encode(&s));
 }
 fn kstr(k: &LKey) -> String {
     match k {
@@ -298,7 +298,7 @@ fn check_syntax_error_handler(mc: &dyn MainControl, t: &LTbl) {
             };
             let msg = i18n(key, t).unwrap_or_else(|| "Unknown Error Message".into());
             let args = with_lua(|lua| {
-                let s = |x: &str| Value::String(lua.create_string(x).expect("Lua string"));
+                let s = |x: &str| Value::String(lua.create_string(crate::tools::bytes::encode(x)).expect("Lua string"));
                 vec![s("lmoderror"), s(key), s(&msg), Value::Table(ltbl_to_table(lua, t).expect("Lua table"))]
             });
             let r = hook::apply("errWarnMsgHook", &args);

@@ -41,7 +41,7 @@ fn l_get_uname() -> Uname {
         let (mut cpu_family, mut model, mut count, mut avx2) = (String::new(), String::new(), 0, false);
         let after_colon = |l: &str| l.rfind(':').map(|i| l[i + 1..].trim_start_matches(is_space).to_string()).unwrap_or_default();
         let hex = |s: String| format!("{:02x}", s.trim().parse::<u64>().unwrap_or(0));
-        for line in std::fs::read_to_string("/proc/cpuinfo").unwrap_or_default().lines() {
+        for line in std::fs::read_to_string(crate::tools::bytes::path("/proc/cpuinfo")).unwrap_or_default().lines() {
             let l = line.trim_start_matches(' ');
             if l.starts_with("cpu family") {
                 cpu_family = hex(after_colon(line));

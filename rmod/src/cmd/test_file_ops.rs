@@ -6,8 +6,8 @@ use crate::tools::file_ops::{exists, is_dir, is_file};
 /// Lua `tostring(isFile(fn))` / `tostring(exists(fn))`: for a symlink Lua
 /// returns `realpath(fn)` (a path string, or nil), not a boolean.
 fn lua_str(f: fn(&str) -> bool, p: &str) -> String {
-    match std::fs::symlink_metadata(p) {
-        Ok(m) if m.file_type().is_symlink() => std::fs::canonicalize(p)
+    match std::fs::symlink_metadata(crate::tools::bytes::path(p)) {
+        Ok(m) if m.file_type().is_symlink() => std::fs::canonicalize(crate::tools::bytes::path(p))
             .map(|r| r.to_string_lossy().into_owned())
             .unwrap_or_else(|_| "nil".into()),
         _ => f(p).to_string(),

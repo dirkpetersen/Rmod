@@ -43,7 +43,7 @@ impl Banner {
 /// Banner:bannerStr: `"---- str ----"` centered in `term_width` (capped at 1000), at least 4 dashes each side.
 pub fn banner_str(term_width: i64, s: &str) -> String {
     let w = term_width.min(1000);
-    let len = s.len() as i64 + 3;
+    let len = crate::tools::column_table::lua_len(s) as i64 + 3;
     let l = ((w - len) as f64 / 2.0).floor().max(4.0) as i64;
     let r = (w - l - len).max(4);
     format!("{} {} {}", "-".repeat(l as usize), s, "-".repeat(r as usize))

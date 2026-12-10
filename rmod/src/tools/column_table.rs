@@ -49,12 +49,13 @@ pub type LenFn = fn(&str) -> usize;
 
 /// Lua `string.len`: byte length.
 pub fn lua_len(s: &str) -> usize {
-    s.len()
+    crate::tools::bytes::encode(s).len()
 }
 
 /// utils.lua `length`: byte length after removing `"\027[^m]+m"` sequences.
 pub fn length(s: &str) -> usize {
-    let b = s.as_bytes();
+    let e = crate::tools::bytes::encode(s);
+    let b = &*e;
     let (mut i, mut n) = (0, 0);
     while i < b.len() {
         if b[i] == 0x1b && i + 1 < b.len() && b[i + 1] != b'm' {

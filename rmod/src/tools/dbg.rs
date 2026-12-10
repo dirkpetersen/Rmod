@@ -41,7 +41,7 @@ thread_local! {
 }
 
 fn err(s: &str) {
-    let _ = std::io::stderr().write_all(s.as_bytes());
+    let _ = std::io::stderr().write_all(&crate::tools::bytes::encode(s));
 }
 
 fn indent_string(s: &State) -> String {

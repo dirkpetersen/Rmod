@@ -44,7 +44,7 @@ fn rt_err(e: impl std::fmt::Display) -> LuaError {
 
 /// loadfile/dofile/require: read the file, blank a first `#` line (C loadfile does that; omnilua's require does not).
 fn file_loader(f: &[u8]) -> Result<Vec<u8>, LuaError> {
-    crate::utils::read_lua_file(&String::from_utf8_lossy(f)).map_err(rt_err)
+    crate::utils::read_lua_file(&crate::tools::bytes::decode(f)).map_err(rt_err)
 }
 
 /// Lua 5.4 os.tmpname uses mkstemp: the file exists afterwards.

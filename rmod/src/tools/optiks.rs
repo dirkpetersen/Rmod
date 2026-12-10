@@ -129,7 +129,7 @@ fn optiks_exit(v: i32) {
 
 fn l_prt(s: &str) {
     use std::io::Write;
-    let _ = std::io::stdout().write_all(s.as_bytes());
+    let _ = std::io::stdout().write_all(&crate::tools::bytes::encode(&s));
 }
 
 /// Lua `key:find("^(%-%-?)([^=-][^=]*)")`: the option name without dashes and `=value`.

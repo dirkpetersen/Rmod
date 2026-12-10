@@ -14,7 +14,7 @@ pub(crate) fn getenv(name: &str) -> Option<String> {
     if name.is_empty() || name.contains(['=', '\0']) {
         return None;
     }
-    std::env::var_os(name).map(|v| v.to_string_lossy().into_owned())
+    std::env::var_os(name).map(crate::tools::bytes::decode_os)
 }
 
 pub fn main(args: Vec<String>) -> i32 {

@@ -36,7 +36,7 @@ fn one(v: Value) -> Result<Args> {
 }
 
 fn s(lua: &Lua, v: &str) -> Result<Value> {
-    Ok(Value::String(lua.create_string(v)?))
+    Ok(Value::String(lua.create_string(crate::tools::bytes::encode(v))?))
 }
 
 /// Args that are strings (nil and non-strings skipped), for pathJoin & co.
@@ -81,7 +81,7 @@ pub fn install(lua: &Lua) -> Result<()> {
         Ok(Variadic::from_iter([s(lua, &d)?, s(lua, &f)?]))
     })?)?;
     g.set("realpath", func(lua, |lua, a| match arg_str(&a, 0).and_then(|p| std::fs::canonicalize(crate::tools::bytes::path(p)).ok()) {
-        Some(p) => one(s(lua, &p.to_string_lossy())?),
+        Some(p) => one(s(lua, &crate::tools::bytes::decode_os(&p))?),
         None => none(),
     })?)?;
     g.set("extractVersion", func(lua, |lua, a| {
@@ -429,7 +429,7 @@ fn mname_module(lua: &Lua) -> Result<Table> {
 
 /// `posix.uname(fmt)`: %s %n %r %v %m.
 fn uname(fmt: &str) -> String {
-    let rd = |f: &str| std::fs::read_to_string(format!("/proc/sys/kernel/{f}")).map(|s| s.trim().to_string()).unwrap_or_default();
+    let rd = |f: &str| std::fs::read_to_string(crate::tools::bytes::path(format!("/proc/sys/kernel/{f}"))).map(|s| s.trim().to_string()).unwrap_or_default();
     let mut o = String::new();
     let mut it = fmt.chars();
     while let Some(c) = it.next() {
@@ -466,7 +466,7 @@ fn posix_module(lua: &Lua) -> Result<Table> {
     let realpath: Value = lua.globals().get("realpath")?;
     t.set("realpath", realpath)?;
     t.set("access", func(lua, |_, a| {
-        let ok = arg_str(&a, 0).is_some_and(|p| std::path::Path::new(&p).exists());
+        let ok = arg_str(&a, 0).is_some_and(|p| crate::tools::bytes::path(&p).exists());
         one(if ok { Value::Integer(0) } else { Value::Nil })
     })?)?;
     Ok(t)
@@ -510,8 +510,8 @@ fn lfs_module(lua: &Lua) -> Result<Table> {
         })?;
         one(Value::Function(it))
     })?)?;
-    t.set("currentdir", func(lua, |lua, _| one(s(lua, &std::env::current_dir().map(|p| p.to_string_lossy().into_owned()).unwrap_or_default())?))?)?;
-    t.set("mkdir", func(lua, |_, a| one(Value::Boolean(arg_str(&a, 0).is_some_and(|p| std::fs::create_dir(p).is_ok()))))?)?;
+    t.set("currentdir", func(lua, |lua, _| one(s(lua, &std::env::current_dir().map(crate::tools::bytes::decode_os).unwrap_or_default())?))?)?;
+    t.set("mkdir", func(lua, |_, a| one(Value::Boolean(arg_str(&a, 0).is_some_and(|p| std::fs::create_dir(crate::tools::bytes::path(p)).is_ok()))))?)?;
     t.set("_VERSION", "LuaFileSystem 1.8.0")?;
     Ok(t)
 }

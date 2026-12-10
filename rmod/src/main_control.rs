@@ -462,12 +462,12 @@ fn err_warn_msg_hook(kind: &str, key: Option<&str>, msg: String, t: &LTbl) -> St
     }
     let args = crate::lua::sandbox::with_lua(|lua| -> omnilua::Result<Vec<Value>> {
         Ok(vec![
-            Value::String(lua.create_string(kind)?),
+            Value::String(lua.create_string(crate::tools::bytes::encode(kind))?),
             match key {
-                Some(k) => Value::String(lua.create_string(k)?),
+                Some(k) => Value::String(lua.create_string(crate::tools::bytes::encode(k))?),
                 None => Value::Nil,
             },
-            Value::String(lua.create_string(&msg)?),
+            Value::String(lua.create_string(crate::tools::bytes::encode(&msg))?),
             from_lval(lua, &LVal::Tbl(t.clone()))?,
         ])
     });
@@ -1489,7 +1489,7 @@ fn run_sh2mf_cmds(sn: &str, mcmd_a: &[String], fn_: Option<String>) {
     let whole = mcmd_a.join("\n");
     dbg::print(&["whole:\n ", &whole, "\n"]);
     let status = crate::lua::sandbox::with_lua(|lua| {
-        crate::lua::sandbox::sandbox_run(lua, whole.as_bytes()).map(|_| ()).map_err(|e| e.to_string())
+        crate::lua::sandbox::sandbox_run(lua, &crate::tools::bytes::encode(&whole)).map(|_| ()).map_err(|e| e.to_string())
     });
     if let Err(msg) = status {
         let user_name = frame_mt().borrow().user_name(sn).unwrap_or_default();

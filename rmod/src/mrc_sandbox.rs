@@ -50,6 +50,6 @@ pub fn mrc_sandbox_run(code: &str) -> std::result::Result<(), String> {
     crate::lua::sandbox::with_lua(|lua| {
         let env = mrc_sandbox_env(lua).map_err(|e| e.to_string())?;
         // Lua names a chunk loaded from a string after the string itself.
-        lua.load(code).set_name(code).set_environment(env).exec().map_err(|e| e.to_string())
+        lua.load(&*crate::tools::bytes::encode(code)).set_name(code).set_environment(env).exec().map_err(|e| e.to_string())
     })
 }

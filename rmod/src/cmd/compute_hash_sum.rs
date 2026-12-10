@@ -74,8 +74,8 @@ pub fn main(args: Vec<String>) -> i32 {
         eprint!("{s}");
     }
     // os.tmpname(): created with O_EXCL, so the write below cannot follow a planted link.
-    let Ok(tmpfn) = crate::lua::host::temp_name().map(|b| String::from_utf8_lossy(&b).into_owned()) else { return 1 };
-    if std::fs::write(&tmpfn, &s).is_err() {
+    let Ok(tmpfn) = crate::lua::host::temp_name().map(|b| crate::tools::bytes::decode(&b)) else { return 1 };
+    if std::fs::write(crate::tools::bytes::path(&tmpfn), crate::tools::bytes::encode(&s)).is_err() {
         return 1;
     }
     let Some(hash_sum) = cosmic::value("LMOD_HASHSUM_PATH") else {
@@ -83,7 +83,7 @@ pub fn main(args: Vec<String>) -> i32 {
         return 1;
     };
     let result = crate::tools::capture::capture(&format!("{hash_sum} '{}'", tmpfn.replace('\'', r"'\''")), None).0;
-    let _ = std::fs::remove_file(&tmpfn);
+    let _ = std::fs::remove_file(crate::tools::bytes::path(&tmpfn));
     let hash = result.split(' ').next().unwrap_or_default();
     dbg::print(&["hash value: ", hash, "\n"]);
     println!("{hash}");

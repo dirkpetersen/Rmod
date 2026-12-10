@@ -107,12 +107,12 @@ fn num(name: &str) -> f64 {
 }
 
 fn lua_str(s: &str) -> Value {
-    with_lua(|lua| Value::String(lua.create_string(s).expect("Lua string")))
+    with_lua(|lua| Value::String(lua.create_string(crate::tools::bytes::encode(s)).expect("Lua string")))
 }
 
 /// File modification time in seconds (lfs.attributes(fn).modification).
 fn mtime(path: &str) -> Option<f64> {
-    let m = std::fs::metadata(path).ok()?;
+    let m = std::fs::metadata(crate::tools::bytes::path(path)).ok()?;
     let t = m.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()?;
     Some(t.as_secs() as f64)
 }
@@ -179,7 +179,7 @@ fn l_new(t: CacheOpts) -> Cache {
         a.push(String::new());
         for sub in &a {
             let dir = path_join(&[&entry.dir, sub]);
-            if std::fs::metadata(&dir).is_ok_and(|m| m.is_dir()) {
+            if std::fs::metadata(crate::tools::bytes::path(&dir)).is_ok_and(|m| m.is_dir()) {
                 dbg::print(&["Adding: dir: ", &dir, ", timestamp: ", &crate::lval::fmt_num(last_update), "\n"]);
                 sc_dir_a.push(CacheDirEntry {
                     file_a: vec![path_join(&[&dir, "spiderT.lua"]), path_join(&[&dir, "spiderT.old.lua"])],
@@ -273,7 +273,7 @@ fn l_read_cache_file(this: &Rc<RefCell<Cache>>, mpath_a: &[String], spider_t_fn_
         let Some((fname, modification)) = entry
             .file_a
             .iter()
-            .find(|f| std::fs::metadata(f).is_ok_and(|m| m.len() > 0))
+            .find(|f| std::fs::metadata(crate::tools::bytes::path(f)).is_ok_and(|m| m.len() > 0))
             .and_then(|f| Some((f.clone(), mtime(f)?)))
         else {
             dbg::print(&["No cache files found\n"]);
@@ -515,7 +515,7 @@ impl TblParser<'_> {
             }
             self.i += n + close.len();
         }
-        Some(String::from_utf8(out).unwrap_or_else(|e| String::from_utf8_lossy(e.as_bytes()).into_owned()))
+        Some(crate::tools::bytes::decode(&out))
     }
     /// Decimal numeral with an optional leading minus, typed like the Lua 5.4 lexer does.
     fn number(&mut self) -> Option<LVal> {
@@ -620,10 +620,10 @@ fn l_write_user_spider_cache_when_necessary(this: &Rc<RefCell<Cache>>, delta_t: 
         if !tbls.broken_t.borrow().is_empty() {
             s += &ser("brokenT", &tbls.broken_t);
         }
-        if std::fs::write(&new_fn, s).is_ok() {
+        if std::fs::write(crate::tools::bytes::path(&new_fn), crate::tools::bytes::encode(&s)).is_ok() {
             let old = format!("{usr_spider_t_fn}~");
-            let _ = std::fs::rename(&usr_spider_t_fn, &old);
-            if let Err(e) = std::fs::rename(&new_fn, &usr_spider_t_fn) {
+            let _ = std::fs::rename(crate::tools::bytes::path(&usr_spider_t_fn), crate::tools::bytes::path(&old));
+            if let Err(e) = std::fs::rename(crate::tools::bytes::path(&new_fn), crate::tools::bytes::path(&usr_spider_t_fn)) {
                 let mut t = msg_args(&[
                     ("from", new_fn.clone().into()),
                     ("to", usr_spider_t_fn.clone().into()),
@@ -632,12 +632,12 @@ fn l_write_user_spider_cache_when_necessary(this: &Rc<RefCell<Cache>>, delta_t: 
                 t.insert("msg".into(), "e_Unable_2_rename".into());
                 main_control::mcp().error(&t);
             }
-            let _ = std::fs::remove_file(&old);
+            let _ = std::fs::remove_file(crate::tools::bytes::path(&old));
             dbg::print(&["Wrote: ", &usr_spider_t_fn, "\n"]);
         }
         // shortcut: no luac bytecode copy is written (Rmod reads only .lua).
         if is_file(&usr_cache_invalid_fn) {
-            let _ = std::fs::remove_file(&usr_cache_invalid_fn);
+            let _ = std::fs::remove_file(crate::tools::bytes::path(&usr_cache_invalid_fn));
         }
         let ancient2 = (delta_t * 120.0).min(ancient);
         mt.borrow_mut().set_rebuild_time(Some(ancient2), Some(delta_t));
@@ -671,7 +671,7 @@ impl Cache {
             }
             // MODULEPATH can change: only add the dirs not seen yet.
             for mpath in mpath_a {
-                if is_dir(&mpath) && std::fs::metadata(&mpath).is_ok_and(|m| m.is_dir()) {
+                if is_dir(&mpath) && std::fs::metadata(crate::tools::bytes::path(&mpath)).is_ok_and(|m| m.is_dir()) {
                     c.m_d_t.entry(mpath.clone()).or_insert(-1.0);
                     c.spider_dir_t.entry(mpath).or_insert(None);
                 }
@@ -806,7 +806,7 @@ impl Cache {
         if is_file(&user_spider_t_fn) {
             let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as f64).unwrap_or(0.0);
             if mtime(&user_spider_t_fn).is_some_and(|m| now - m > ancient) {
-                let _ = std::fs::remove_file(&user_spider_t_fn);
+                let _ = std::fs::remove_file(crate::tools::bytes::path(&user_spider_t_fn));
             }
         }
         Timer::singleton().borrow_mut().delta_t("Cache:build", epoch() - t1_all);

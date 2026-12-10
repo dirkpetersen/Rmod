@@ -17,7 +17,7 @@ fn is_bash_func(k: &str) -> bool {
 pub fn main(args: &[String]) -> i32 {
     let kind = args.get(1).map_or("normal", String::as_str);
     let env_t: LTbl = std::env::vars_os()
-        .map(|(k, v)| (k.to_string_lossy().into_owned(), v.to_string_lossy().into_owned()))
+        .map(|(k, v)| (crate::tools::bytes::decode_os(&k), crate::tools::bytes::decode_os(&v)))
         .filter(|(k, _)| match kind {
             "normal" => !is_bash_func(k),
             "exportFuncs" => is_bash_func(k),
@@ -27,7 +27,7 @@ pub fn main(args: &[String]) -> i32 {
         .collect();
     let name = args.first().cloned().unwrap_or_else(|| "envT".into());
     let o = Opts { name: Some(name), indent: Some(String::new()), keep_double_underscore: true, ..Default::default() };
-    let _ = std::io::stdout().write_all(serialize_tbl(&o, &LVal::Tbl(env_t)).as_bytes());
+    let _ = std::io::stdout().write_all(&crate::tools::bytes::encode(&serialize_tbl(&o, &LVal::Tbl(env_t))));
     0
 }
 

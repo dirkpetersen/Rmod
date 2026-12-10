@@ -73,7 +73,7 @@ fn l_access(mode: &str, args: &[String]) {
 
 /// Modification time of a file in seconds (lfs.attributes(f).modification).
 fn mtime(path: &str) -> Option<u64> {
-    std::fs::metadata(path).ok()?.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok().map(|d| d.as_secs())
+    std::fs::metadata(crate::tools::bytes::path(path)).ok()?.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok().map(|d| d.as_secs())
 }
 
 /// l_findNamedCollections(a, pathA)
@@ -84,15 +84,15 @@ fn l_find_named_collections(a: &mut Vec<String>, path_a: &[String]) {
         if !is_dir(path) {
             continue;
         }
-        let Ok(rd) = std::fs::read_dir(path) else { continue };
-        let mut files: Vec<String> = rd.filter_map(|e| e.ok()).map(|e| e.file_name().to_string_lossy().into_owned()).collect();
+        let Ok(rd) = std::fs::read_dir(crate::tools::bytes::path(path)) else { continue };
+        let mut files: Vec<String> = rd.filter_map(|e| e.ok()).map(|e| crate::tools::bytes::decode_os(e.file_name())).collect();
         files.sort();
         for file in files {
             if file.starts_with('.') || file.ends_with('~') || file.starts_with("__") {
                 continue;
             }
             let f = path_join(&[path, &file]);
-            let Ok(attr) = std::fs::metadata(&f) else { continue };
+            let Ok(attr) = std::fs::metadata(crate::tools::bytes::path(&f)) else { continue };
             if attr.is_dir() {
                 l_find_named_collections(a, &[f]);
             } else {
@@ -764,19 +764,19 @@ pub fn save(args: &[String]) {
 
     let date = os_date();
     for path in l_collection_dir(true) {
-        if std::fs::metadata(&path).is_err() {
+        if std::fs::metadata(crate::tools::bytes::path(&path)).is_err() {
             mkdir_recursive(&path);
         }
         let fn_ = path_join(&[&path, &format!("{a}{sname}")]);
         if is_file(&fn_) {
-            let _ = std::fs::rename(&fn_, format!("{fn_}~"));
+            let _ = std::fs::rename(crate::tools::bytes::path(&fn_), crate::tools::bytes::path(format!("{fn_}~")));
         }
         let body = format!(
             "-- -*- lua -*-\n-- created: {date} --\n-- Lmod {}\n{}",
             version::name(),
             mt.borrow().serialize_tbl(true)
         );
-        let _ = std::fs::write(&fn_, body);
+        let _ = std::fs::write(crate::tools::bytes::path(&fn_), crate::tools::bytes::encode(&body));
     }
     mt.borrow_mut().hide_mpath_ref_count_t();
     mt.borrow_mut().hide_hash();
@@ -914,7 +914,7 @@ pub fn disable(args: &[String]) {
         echo(&i18n("m_Collection_disable", &msg_args(&[("name", name.clone().into())])).unwrap_or_default());
         for path in &path_a {
             let fn_ = path_join(&[path, &format!("{name}{sname}")]);
-            let _ = std::fs::rename(&fn_, format!("{fn_}~"));
+            let _ = std::fs::rename(crate::tools::bytes::path(&fn_), crate::tools::bytes::path(format!("{fn_}~")));
         }
     }
 }
@@ -959,10 +959,10 @@ pub fn use_(args: &[String]) {
             lmod_warning("w_Possible_Bad_Dir", &[("dir", v.clone().into())]);
         }
         if !v.starts_with('/') {
-            v = match std::fs::canonicalize(&v) {
-                Ok(p) => p.to_string_lossy().into_owned(),
+            v = match std::fs::canonicalize(crate::tools::bytes::path(&v)) {
+                Ok(p) => crate::tools::bytes::decode_os(&p),
                 Err(_) => {
-                    let cwd = std::env::current_dir().map(|p| p.to_string_lossy().into_owned()).unwrap_or_default();
+                    let cwd = std::env::current_dir().map(crate::tools::bytes::decode_os).unwrap_or_default();
                     path_join(&[&cwd, &v])
                 }
             };

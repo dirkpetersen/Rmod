@@ -224,7 +224,7 @@ fn l_has_inherit(fn_: &str) -> bool {
         return false;
     }
     match std::fs::read(crate::tools::bytes::path(fn_)) {
-        Ok(b) => lfind(&String::from_utf8_lossy(&b), "inherit%s*%("),
+        Ok(b) => lfind(&crate::tools::bytes::decode(&b), "inherit%s*%("),
         Err(_) => false,
     }
 }
@@ -259,7 +259,7 @@ fn l_missing_fn_action(action_a: &[String]) -> bool {
     }
     let whole = action_a.join("\n");
     dbg::print(&["whole: ", &whole, "\n"]);
-    let r = with_lua(|lua| crate::lua::sandbox::sandbox_run(lua, whole.as_bytes()).map(|_| ()));
+    let r = with_lua(|lua| crate::lua::sandbox::sandbox_run(lua, &crate::tools::bytes::encode(&whole)).map(|_| ()));
     let status = r.is_ok();
     if let Err(e) = r {
         let sn = FrameStk::singleton().borrow().sn();
@@ -554,7 +554,7 @@ impl Hub {
                 Some(fn_) => {
                     g::show_results_push(&prt_hdr());
                     if raw {
-                        let whole = std::fs::read(crate::tools::bytes::path(&fn_)).map(|b| String::from_utf8_lossy(&b).into_owned()).unwrap_or_default();
+                        let whole = std::fs::read(crate::tools::bytes::path(&fn_)).map(|b| crate::tools::bytes::decode(&b)).unwrap_or_default();
                         g::show_results_push(&whole);
                     } else {
                         let mt = fstk.borrow().mt();

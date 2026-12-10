@@ -244,7 +244,7 @@ fn l_nothing(_: i32) {}
 
 fn l_prt(s: &str) {
     use std::io::Write;
-    let _ = std::io::stderr().write_all(s.as_bytes());
+    let _ = std::io::stderr().write_all(&crate::tools::bytes::encode(&s));
 }
 
 /// (names, dest, action, i18n key or "=literal" help) in Options.lua order.

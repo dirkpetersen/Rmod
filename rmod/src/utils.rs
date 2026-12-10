@@ -229,7 +229,7 @@ pub fn colorize_prop_a(
         let n = orig_user_name.unwrap_or_default().to_string();
         if style != "terse" {
             let args = crate::lua::sandbox::with_lua(|lua| {
-                [lua.create_string(&n).map(omnilua::Value::String), lua.create_string(&mod_t.sn).map(omnilua::Value::String)]
+                [lua.create_string(crate::tools::bytes::encode(&n)).map(omnilua::Value::String), lua.create_string(crate::tools::bytes::encode(&mod_t.sn)).map(omnilua::Value::String)]
                     .into_iter()
                     .collect::<omnilua::Result<Vec<_>>>()
             })
@@ -371,7 +371,7 @@ pub fn read_admin() -> Vec<(String, String)> {
         return a;
     }
     let mut admin_a = vec![("%%_foo_%%".to_string(), "bar".to_string())];
-    if let Ok(whole) = std::fs::read(find_admin_fn().0).map(|b| crate::tools::bytes::decode(&b)) {
+    if let Ok(whole) = std::fs::read(crate::tools::bytes::path(find_admin_fn().0)).map(|b| crate::tools::bytes::decode(&b)) {
         let whole = whole + "\n";
         let mut state_value = false;
         let mut key_a: Vec<String> = Vec::new();
@@ -467,7 +467,7 @@ pub fn is_marked(w_v: &str) -> bool {
 
 /// `length(s)`: string length without ANSI color codes.
 pub fn length(s: &str) -> usize {
-    gsub(s, "\x1b[^m]+m", "").len()
+    crate::tools::column_table::lua_len(&gsub(s, "\x1b[^m]+m", ""))
 }
 
 /// `paired2pathT(path)`: "a:1:b:2" -> {a=1, b=2}.
@@ -636,7 +636,7 @@ pub fn uuid_string(epoch: f64) -> String {
         let s = capture("uuidgen", None).0;
         s[..s.len().saturating_sub(1)].to_string()
     } else {
-        match std::fs::read_to_string("/proc/sys/kernel/random/uuid") {
+        match std::fs::read_to_string(crate::tools::bytes::path("/proc/sys/kernel/random/uuid")) {
             Ok(s) => s[..s.len().saturating_sub(1)].to_string(),
             Err(_) => {
                 lmod_error(&[("msg", "e_No_UUID".into())]);
@@ -834,7 +834,7 @@ pub fn dynamic_shell(shell_nm: &str) -> (String, bool) {
         let fname = format!("/proc/{ppid}/exe");
         if is_file(&fname) {
             let n = match std::fs::read_link(crate::tools::bytes::path(&fname)) {
-                Ok(p) => p.to_string_lossy().into_owned(),
+                Ok(p) => crate::tools::bytes::decode_os(&p),
                 Err(_) => gsub(&capture(&format!("readlink {fname}"), None).0, "%s+$", ""),
             };
             let n = barefilename(&n);
@@ -861,7 +861,7 @@ pub fn locate_pkg(pkg: &str) -> Option<String> {
         .map(|p| p.replace('?', pkg))
         .find(|s| is_file(s))
         .and_then(|s| std::fs::canonicalize(crate::tools::bytes::path(s)).ok())
-        .map(|p| p.to_string_lossy().into_owned())
+        .map(crate::tools::bytes::decode_os)
 }
 
 /// `wrap_kind(kind, name)`: "kind<name>".

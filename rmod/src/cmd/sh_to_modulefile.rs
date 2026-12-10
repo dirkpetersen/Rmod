@@ -36,12 +36,14 @@ pub fn main(args: Vec<String>) -> i32 {
     let out = a.join("\n") + "\n";
     match s("outFn") {
         Some(f) => {
-            if std::fs::File::create(&f).and_then(|mut fh| fh.write_all(out.as_bytes())).is_err() {
+            if std::fs::File::create(crate::tools::bytes::path(&f)).and_then(|mut fh| fh.write_all(&crate::tools::bytes::encode(&out))).is_err() {
                 eprintln!("Unable to write modulefile named: {f}");
                 return 1;
             }
         }
-        None => print!("{out}"),
+        None => {
+            let _ = std::io::stdout().write_all(&crate::tools::bytes::encode(&out));
+        }
     }
     0
 }

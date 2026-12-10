@@ -167,7 +167,7 @@ impl Pkg {
             let path = path_join(&[&self.pkg_base, pp]);
             // Through the modulefile functions, like the Lua code (argument checks, mode choice).
             crate::lua::sandbox::with_lua(|lua| -> omnilua::Result<()> {
-                let s = |x: &str| lua.create_string(x).map(Value::String);
+                let s = |x: &str| lua.create_string(crate::tools::bytes::encode(x)).map(Value::String);
                 crate::modfuncs::setenv(lua, Variadic::from_iter([s(&name)?, s(&path)?]))?;
                 let var = match v.as_str() {
                     "BIN" => Some("PATH"),
@@ -322,7 +322,7 @@ pub fn standard_package(lua: &Lua) -> omnilua::Result<()> {
     use crate::hook::{register, HookFn};
     use crate::lua::sandbox::with_lua;
     use crate::tools::cosmic;
-    let lstr = |s: String| with_lua(|lua| lua.create_string(s).map(Value::String)).unwrap_or(Value::Nil);
+    let lstr = |s: String| with_lua(|lua| lua.create_string(crate::tools::bytes::encode(&s)).map(Value::String)).unwrap_or(Value::Nil);
 
     // PkgBase = require("PkgBase"); Pkg = PkgBase.build("Pkg")
     let pkg = lua_module(lua)?;
@@ -364,7 +364,7 @@ pub fn standard_package(lua: &Lua) -> omnilua::Result<()> {
         HookFn::Rust(Rc::new(move |args: &[Value]| {
             use crate::tools::file_ops::{extname, remove_ext};
             let f = args.first().and_then(to_string_opt).unwrap_or_default();
-            let os_name = std::fs::read_to_string("/proc/sys/kernel/ostype").map(|s| s.trim().to_string()).unwrap_or_else(|_| "Linux".into());
+            let os_name = std::fs::read_to_string(crate::tools::bytes::path("/proc/sys/kernel/ostype")).map(|s| s.trim().to_string()).unwrap_or_else(|_| "Linux".into());
             let sname = cosmic::value("LMOD_SYSTEM_NAME").map(|s| s + "_").unwrap_or_default();
             vec![lstr(format!("{}.{sname}{}_{os_name}{}", remove_ext(&f), std::env::consts::ARCH, extname(&f)))]
         })),
