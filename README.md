@@ -122,8 +122,9 @@ To go back to Lmod, restore the original `lmod` file.
   `Spider` can be required, but their methods give an error. `json` has
   only `encode`.
 - Bytes that are not valid UTF-8 pass through unchanged in environment
-  values, modulefiles, TCL output and arguments. In some file paths
-  (collections, cache files, some `.modulerc` paths) they can still fail.
+  values, paths, modulefiles, TCL output, collections, spider caches and
+  arguments. A Lua pattern that Rmod runs in Rust (for example in
+  `module -r avail`) can match such a byte differently from Lmod.
 - If Rmod has an internal error during a `module` command, it prints
   "Lmod has detected the following error" and the shell failure code
   (`false`). Lmod prints a Lua traceback.
