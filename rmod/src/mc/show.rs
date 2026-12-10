@@ -3,7 +3,7 @@
 use std::{cell::RefCell, rc::Rc};
 
 use crate::lval::{tbl_len, LKey, LTbl, LVal};
-use crate::main_control::{self, show_results_push, MainControl, McState, MRef};
+use crate::main_control::{self, MainControl, McState, MRef};
 use crate::markdown_detector::is_markdown;
 use crate::modfuncs::ArgT;
 use crate::tools::dbg;
@@ -20,6 +20,11 @@ impl MCShow {
     pub fn new(mode: &str) -> Self {
         MCShow { state: RefCell::new(McState::new(mode)) }
     }
+}
+
+/// `ShowResultsA[#ShowResultsA+1] = s`.
+pub(crate) fn show_results_push(s: String) {
+    crate::my_globals::show_results_push(&s);
 }
 
 /// An ArgT of plain values: `pack(...)` (n = values.len()).

@@ -91,12 +91,6 @@ thread_local! {
     static MCP_POS: RefCell<Option<Rc<dyn MainControl>>> = const { RefCell::new(None) };
     static MCP_QUIET: RefCell<Option<Rc<dyn MainControl>>> = const { RefCell::new(None) };
     static MCP_STACK: RefCell<Vec<Rc<dyn MainControl>>> = const { RefCell::new(Vec::new()) };
-    /// Global `ShowResultsA` (myGlobals.lua): output of show/access/computeHash.
-    static SHOW_RESULTS_A: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
-    /// Global `stackTraceBackA` (myGlobals.lua): Hub pushes load trace backs.
-    static STACK_TRACE_BACK_A: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
-    /// Global `FullName` (set by Hub:access, read by MC_Access:whatis).
-    static FULL_NAME: RefCell<Option<String>> = const { RefCell::new(None) };
     /// Set by MainControl.LmodBreak: the caller must raise `error({code="LmodBreak"})`.
     static LMOD_BREAK: Cell<bool> = const { Cell::new(false) };
 }
@@ -105,26 +99,6 @@ fn g<R>(f: impl FnOnce(&mut McGlobals) -> R) -> R {
     GLOBALS.with(|g| f(&mut g.borrow_mut()))
 }
 
-/// `ShowResultsA[#ShowResultsA+1] = s`.
-pub fn show_results_push(s: String) {
-    SHOW_RESULTS_A.with(|a| a.borrow_mut().push(s));
-}
-/// Take (and clear) `ShowResultsA`.
-pub fn show_results_take() -> Vec<String> {
-    SHOW_RESULTS_A.with(|a| std::mem::take(&mut *a.borrow_mut()))
-}
-/// `stackTraceBackA[#stackTraceBackA+1] = s`.
-pub fn stack_trace_back_push(s: String) {
-    STACK_TRACE_BACK_A.with(|a| a.borrow_mut().push(s));
-}
-/// `_G.FullName = v`.
-pub fn set_full_name_global(v: Option<String>) {
-    FULL_NAME.with(|f| *f.borrow_mut() = v);
-}
-/// `FullName`.
-pub fn full_name_global() -> Option<String> {
-    FULL_NAME.with(|f| f.borrow().clone())
-}
 /// True (once) after MainControl.LmodBreak ran: modfuncs.LmodBreak must then
 /// return the Lua error `{code="LmodBreak"}` to stop the modulefile.
 pub fn take_lmod_break() -> bool {
@@ -542,26 +516,6 @@ pub fn module_stack_trace_back(msg: Option<&str>) -> String {
     }
     let bt = BeautifulTbl::new(BeautifulTblArgs { tbl: aa, ..Default::default() });
     format!("{msg}{}", bt.build_tbl())
-}
-
-/// `LmodErrorExit(msg)` (modfuncs.lua global): print, store the message in
-/// `__LMOD_LAST_ERROR`, report failure to the shell and exit 1.
-pub fn lmod_error_exit(msg: Option<&str>) -> ! {
-    use crate::shells::base_shell::shell;
-    if let Some(msg) = msg {
-        let b64_msg = crate::tools::base64::encode64(msg);
-        if !crate::utils::quiet() {
-            stderr_write(&[msg]);
-        }
-        let n = crate::utils::last_error_var_name();
-        let mut v = Var::new(n, None, false, None);
-        v.set(Some(&b64_msg));
-        let mut var_t = crate::shells::base_shell::VarT::new();
-        var_t.insert(n.to_string(), Rc::new(RefCell::new(v)));
-        shell().expand(&var_t);
-    }
-    shell().report_failure();
-    crate::utils::os_exit(1)
 }
 
 /// `unload_internal(mA)` (modfuncs.lua global).
@@ -1003,7 +957,7 @@ pub fn error(_mc: &dyn MainControl, msg: &LTbl) {
         false
     };
     if !no_trace_back {
-        let a = STACK_TRACE_BACK_A.with(|a| a.borrow().concat());
+        let a = crate::my_globals::stack_trace_back_a().concat();
         if !a.is_empty() {
             s_a.push(a);
             s_a.push("\n".into());
@@ -1011,7 +965,7 @@ pub fn error(_mc: &dyn MainControl, msg: &LTbl) {
         s_a.push(module_stack_trace_back(None));
         s_a.push("\n".into());
     }
-    lmod_error_exit(Some(&s_a.concat()))
+    crate::utils::lmod_error_exit(Some(&s_a.concat()))
 }
 
 /// MainControl.quiet.
@@ -1317,7 +1271,7 @@ pub fn unload(_mc: &dyn MainControl, m_a: &[MRef]) -> Vec<bool> {
     unregister_user_loads(m_a, false);
     let aa = Hub::singleton().borrow().unload(m_a);
     dbg::fini("MainControl:unload");
-    aa.iter().map(Option::is_some).collect()
+    aa
 }
 
 /// MainControl.build_unload (None never: returns build("unload")).
