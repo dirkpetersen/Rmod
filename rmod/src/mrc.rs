@@ -916,7 +916,9 @@ impl MRC {
         dbg::fini("MRC:applyWeights");
     }
     /// MRC:set_display_mode(kind)
+    /// Lua always calls it as mrc:set_display_mode() on the singleton, so build it here.
     pub fn set_display_mode(kind: &str) {
+        MRC::singleton();
         S_DISPLAY_MODE.with(|m| *m.borrow_mut() = Some(kind.to_string()));
     }
     /// MRC:sane_show_hidden(): set of show-hidden modes.
@@ -983,6 +985,7 @@ fn hook_mod_t(lua: &omnilua::Lua, mod_t: &ModT) -> omnilua::Result<omnilua::Tabl
 
 #[cfg(test)]
 pub(crate) fn test_setup(show_hidden: &str, mode: &str) {
+    crate::my_globals::init_cosmic(); // set_display_mode now builds the MRC singleton, which reads cosmic
     S_EPOCH.with(|e| *e.borrow_mut() = Some(1_700_000_000));
     let t = BTreeMap::from([(show_hidden.to_string(), true)]);
     S_SHOW_HIDDEN_T.with(|s| *s.borrow_mut() = Some(t));
