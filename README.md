@@ -1,3 +1,145 @@
+# Rmod
+
+Rmod is Lmod written in Rust. Rmod 0.9.5.1 tracks the behavior of
+Lmod 9.5.1. Rmod is a drop-in replacement for Lmod:
+
+- The `module` and `ml` commands are the same.
+- The modulefile API is the same (`setenv`, `prepend_path`, `load`,
+  `depends_on`, `family`, hooks, and so on).
+- The output is the same. Rmod must give the same output as Lmod for the
+  `rt/` regression tests, with the same gold files.
+- Lua modulefiles still work. Rmod runs them in an embedded Lua VM written
+  in pure Rust (omnilua, Lua 5.4).
+- TCL modulefiles still work. Rmod converts them with `tclsh` and
+  `src/tcl2lua.tcl`, as Lmod does.
+
+Rmod source: https://github.com/dirkpetersen/Rmod (a fork of
+https://github.com/TACC/Lmod).
+
+## Why Rmod
+
+- One binary (`rmod`). It contains all subcommands: `lmod`, `ml`,
+  `spider`, `sh_to_modulefile`, `settarg_cmd`, `addto`, and more.
+- You do not need to install Lua, luaposix, luafilesystem or other Lua
+  modules on the system.
+- Site Lua files continue to work: `SitePackage.lua`, `lmodrc.lua`,
+  `.modulerc.lua`, hook files and spider cache files.
+
+## Status
+
+This is the first release. The Lmod Lua code in `src/`, `shells/`,
+`tools/` and `settarg/` is ported to Rust in `rmod/`. The design and the
+port rules are in `RMOD_DESIGN.md`.
+
+Release criterion: all `rt/` regression tests pass against the `rmod`
+binary with the unchanged gold files. The maintainer confirms this at each
+release.
+
+## Install
+
+Rmod needs a data tree at run time: `messageDir/`, `src/tcl2lua.tcl`,
+`src/RC2lua.tcl`, `init/` and the site Lua files. Rmod finds this tree in
+`$RMOD_ROOT`. If `RMOD_ROOT` is not set, Rmod uses the source tree that it
+was built from. To use TCL modulefiles, install `tclsh`.
+
+### From a release tarball
+
+    # MAINTAINER: fill in the tarball name and URL.
+    tar xf rmod-0.9.5.1-<arch>.tar.gz -C /opt
+    export RMOD_ROOT=/opt/rmod-0.9.5.1
+    $RMOD_ROOT/bin/rmod --version      # prints: rmod 0.9.5.1
+
+### From source with cargo
+
+You need Rust (stable) and cargo.
+
+    git clone https://github.com/dirkpetersen/Rmod
+    cd Rmod/rmod
+    cargo build --release
+    ./target/release/rmod --version
+
+The binary is `rmod/target/release/rmod`. Copy it to a `bin` directory,
+and set `RMOD_ROOT` to the repository root (or to a copy of the data tree).
+
+### From source with configure and make
+
+`./configure --prefix=<dir> && make install` installs the Lmod tree
+(init scripts, `messageDir`, `libexec`). MAINTAINER: state here if
+`make install` also builds and installs `rmod`. If it does not, build
+`rmod` with cargo, then link it into the installed tree as shown below.
+
+## Switch an existing Lmod site to Rmod
+
+The init scripts (`init/bash`, `init/csh`, and so on) run `$LMOD_CMD`,
+which is `$LMOD_PKG/libexec/lmod`. When the `rmod` binary is started
+through a link named `lmod` (or `ml`, `spider`, ...), it runs that
+subcommand. So:
+
+1. Install `rmod` (see above).
+2. Replace the Lmod command with a link to `rmod`:
+
+        cd $LMOD_PKG/libexec
+        mv lmod lmod.lua
+        ln -s /path/to/rmod lmod
+
+   Or set `LMOD_CMD` to a link named `lmod` that points to `rmod`.
+3. Set `RMOD_ROOT` for all users, for example in `/etc/profile.d`.
+4. Keep your site files as they are: `SitePackage.lua`, `lmodrc.lua`,
+   `.modulerc` and `.modulerc.lua` files, and all modulefiles.
+5. Start a new shell and run `module --version`, `module avail` and
+   `module list`.
+
+To go back to Lmod, restore the original `lmod` file.
+
+## Known differences
+
+MAINTAINER: complete this list before the release.
+
+- Lua `pairs()` iterates in hash order. Where Lmod uses hash order, Rmod
+  uses sorted order. The output is then deterministic. The gold files pass
+  on Lua 5.1 to 5.4, so they do not depend on hash order.
+- Site Lua code runs in Lua 5.4. Lua 5.1-only constructs (for example
+  `setfenv`, `getfenv`, `module()`, `unpack` as a global) can fail.
+  MAINTAINER: list the constructs that were tested.
+- Lua runtime error messages have the Lua 5.4 text.
+- `spider -o xmlSoftwarePage` does not work. Lmod needs the LuaXML module
+  for it, and Rmod does not have it. Use `jsonSoftwarePage`.
+- MAINTAINER: add other differences.
+
+## Run the tests
+
+Unit tests:
+
+    cd rmod && cargo test
+
+Regression tests use `tm` from Hermes (https://github.com/TACC/Hermes). Put
+`Hermes/bin` on `PATH`. `tm` removes most environment variables, but it
+keeps `BASH_ENV`. Give `RMOD_BIN` to the tests through a file. From the
+repository root:
+
+    echo "export RMOD_BIN=$PWD/rmod/target/release/rmod" > /tmp/rmod.env
+    BASH_ENV=/tmp/rmod.env tm              # all tests
+    BASH_ENV=/tmp/rmod.env tm rt/always    # one test
+
+Without `BASH_ENV`, the tests run Lua Lmod. A failed test leaves
+`rt/<test>/t1/<arch-date>/test.failed`. Compare `_out.left` with
+`_out.right` and `_err.left` with `_err.right` in that directory.
+
+## License
+
+Rmod has the same license as Lmod: the MIT license. See the `License`
+file. Copyright (C) 2008-2025 Robert McLay.
+
+## Credit
+
+Rmod is a port of Lmod. Robert McLay wrote Lmod at the Texas Advanced
+Computing Center (TACC), and the Lmod contributors maintain it. The
+design, the behavior, the messages and the regression tests all come
+from Lmod. Report Rmod problems to the Rmod repository, not to the Lmod
+project.
+
+# Upstream Lmod README
+
 ![Lmod Logo](https://github.com/TACC/Lmod/raw/main/logos/2x/Lmod-4color%402x.png)
 
 [![Test Status](https://github.com/TACC/Lmod/actions/workflows/test.yml/badge.svg)](https://github.com/TACC/Lmod/actions)
