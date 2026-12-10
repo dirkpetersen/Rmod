@@ -1,0 +1,974 @@
+80	system		--brief	list
+80	system		--checkSyntax	load	3.7
+80	system		--checkSyntax	load	3.8
+80	system		--config
+80	system		--force	purge
+80	system		--force	rm	std
+80	system		--help
+80	system		--ignore_cache	--show_hidden	spider	GROMACS
+80	system		--ignore_cache	avail
+80	system		--ignore_cache	avail	fake-core
+80	system		--ignore_cache	load	mupdf
+80	system		--ignore_cache	spider
+80	system		--ignore_cache	spider	inaccessible
+80	system		--latest	load	pgi
+80	system		--latest	load	rtm_intel
+80	system		--latest	swap	pgi	pgi
+80	system		--location	show	a
+80	system		--location	show	intel
+80	system		--miniConfig
+80	system		--mt
+80	system		--nx	avail
+80	system		--pod
+80	system		--show_hidden	-t	spider
+80	system		--show_hidden	av
+80	system		--show_hidden	avail
+80	system		--show_hidden	list
+80	system		--show_hidden	spider
+80	system		--show_hidden	spider	GROMACS
+80	system		--show_hidden	spider	numpy
+80	system		--show_hidden	spider	tornado
+80	system		--show_hidden	spider	GCCcore
+80	system		--show_hidden	spider	cluster
+80	system		--show_hidden	spider	test/1.2.3
+80	system		--terse	show	a
+80	system		--terse	keyword	ICC_DIR
+80	system		--terse	keyword	graph
+80	system		--terse	avail
+80	system		--terse	show	intel
+80	system		--terse	spider
+80	system		--terse_show_extensions	avail
+80	system		--version
+80	system		-A	avail
+80	system		-A	avail
+80	system		-A	list
+80	system		-A	spider
+80	system		-T	load	StdEnv
+80	system		-T	avail
+80	system		-T	load	Rpkgs
+80	system		-T	load	gcc	fenics
+80	system		-T	load	gccA
+80	system		-T	load	ibmA
+80	system		-T	load	ibmA	openmpi	phdf5
+80	system		-T	rm	gcc	impi
+80	system		-T	rm	impi	gcc
+80	system		-T	unload	Rpkgs
+80	system		-T	unload	StdEnv
+80	system		-T	use	$(testDir)/mf/Other	$(testDir)/mf/A
+80	system		-d	avail
+80	system		-r	avail	A	B
+80	system		-r	spider	^R
+80	system		-r	spider	^[Rr]
+80	system		-s	en_grouped	avail
+80	system		-t	--show_hidden	spider	GROMACS
+80	system		-t	avail
+80	system		-t	avail	git
+80	system		-t	avail	git/1.7.4.3
+80	system		-t	list
+80	system		-t	spider
+80	system		-t	spider
+80	system		-t	spider	GROMACS/2019
+80	system		-t	--ignore_cache	--show_hidden	spider	GROMACS
+80	system		-t	--ignore_cache	avail
+80	system		-t	--show_hidden	avail
+80	system		-t	-A	avail
+80	system		-t	-A	spider
+80	system		-t	-d	avail
+80	system		-t	-d	avail	git
+80	system		-t	avail
+80	system		-t	avail	compiler/intel/19.0
+80	system		-t	avail	compiler/intel/2019.5
+80	system		-t	avail	foo
+80	system		-t	list
+80	system		-t	spider
+80	system		-t	spider	alps
+80	system		-t	spider	gmp
+80	system		-t	spider	hdf5
+80	system		add	junk/a/c
+80	system		add	junk/d
+80	system		av
+80	system		avail
+80	system		avail	2
+80	system		avail	C
+80	system		avail	FooBar
+80	system		avail	a
+80	system		avail	a-b
+80	system		avail	a-b/1-1
+80	system		avail	adnoc
+80	system		avail	conda2
+80	system		avail	foo
+80	system		avail	gcc	intel	p	a	j	m
+80	system		avail	local
+80	system		avail	parmetis
+80	system		avail	test1
+80	system		avail	test2
+80	system		captures	stderr,	so	less	is	not	started.
+80	system		category
+80	system		category	Library
+80	system		category	dev	IO
+80	system		del	isloaded
+80	system		del	junk/a/c/1.0
+80	system		delete	a
+80	system		describe
+80	system		describe	foobar
+80	system		describe	nopaths
+80	system		help
+80	system		help	amber
+80	system		help	diagnostic_test/1.0
+80	system		help	false_positive_code/1.0
+80	system		help	false_positive_edge/1.0
+80	system		help	false_positive_edge/2.0
+80	system		help	false_positive_edge/3.0
+80	system		help	false_positive_emphasis/1.0
+80	system		help	false_positive_lists/1.0
+80	system		help	false_positive_structure/1.0
+80	system		help	false_positive_urls/1.0
+80	system		help	false_positive_vars/1.0
+80	system		help	help/1.0
+80	system		help	help/2.0
+80	system		help	inline_code_underscore/1.0
+80	system		help	intel
+80	system		help	markdown_content/2.0
+80	system		help	markdown_with_images/1.0
+80	system		help	mixed_content/1.5
+80	system		help	mvapich1
+80	system		help	nested_markdown_lists/1.0
+80	system		help	plain_text/1.0
+80	system		help	report/1.0
+80	system		help	short_content/0.1
+80	system		help	vasp
+80	system		is-avail	B
+80	system		is-avail	BB
+80	system		is-loaded	A
+80	system		is-loaded	AA
+80	system		keyword	ICC_DIR
+80	system		keyword	foo
+80	system		keyword	graph
+80	system		keyword	numpy
+80	system		last-error
+80	system		list
+80	system		load	GROMACS/.2016.x-drude-20180214-g3f7439a
+80	system		load	init_lua
+80	system		load	luaposix
+80	system		load	A
+80	system		load	B
+80	system		load	BRK
+80	system		load	C
+80	system		load	D/1.1
+80	system		load	D/1.3
+80	system		load	D/3.2
+80	system		load	DEF
+80	system		load	E
+80	system		load	E/3.3
+80	system		load	F
+80	system		load	F/3.1.4
+80	system		load	F/4.1.4
+80	system		load	G/3.1.4
+80	system		load	G/3.1.5
+80	system		load	PrgEnv
+80	system		load	StdEnv
+80	system		load	TACC
+80	system		load	Try/1.0
+80	system		load	Try/2.0
+80	system		load	a	b
+80	system		load	abc
+80	system		load	acme
+80	system		load	avx
+80	system		load	bad
+80	system		load	brokenSh/1.0
+80	system		load	broken_complete
+80	system		load	cmplr/clang
+80	system		load	compiler/intel
+80	system		load	compiler_a	package	pkgB
+80	system		load	compiler_b
+80	system		load	conda/24.3
+80	system		load	def
+80	system		load	earlyLateOutput
+80	system		load	env_test
+80	system		load	first
+80	system		load	foo/1.0
+80	system		load	gcc
+80	system		load	junk
+80	system		load	ll/1.0
+80	system		load	ll/2.0
+80	system		load	lloyd
+80	system		load	load_test
+80	system		load	numpy
+80	system		load	numpy/1.16.4
+80	system		load	python
+80	system		load	python	B	A
+80	system		load	second
+80	system		load	spack
+80	system		load	tcl_spack
+80	system		load	trailingSpaces
+80	system		load	unix
+80	system		load	unix	noweb
+80	system		load	wrapperSh/1.0
+80	system		load	xcc
+80	system		load	A
+80	system		load	A	B
+80	system		load	C	openfoam
+80	system		load	DoesNotExist
+80	system		load	SomeSoftware	OtherSoftware
+80	system		load	acme\	products
+80	system		load	boost	mpich2
+80	system		load	c/.1
+80	system		load	dofile
+80	system		load	gcc
+80	system		load	grvy
+80	system		load	longVersion
+80	system		load	multiline
+80	system		load	pathJoin_w_spaces
+80	system		load	setPrompt
+80	system		load	-a	M6
+80	system		load	-x	y
+80	system		load	.ACME
+80	system		load	.a/.1
+80	system		load	.b/1.0
+80	system		load	.eb_builder/default
+80	system		load	.system
+80	system		load	A
+80	system		load	A	AAAA
+80	system		load	A	B
+80	system		load	A	X
+80	system		load	A/1.0
+80	system		load	A/10
+80	system		load	A/3.0
+80	system		load	AA
+80	system		load	AAA
+80	system		load	ABC
+80	system		load	ABC/2.5
+80	system		load	B
+80	system		load	B	A
+80	system		load	B	C
+80	system		load	B/1.0
+80	system		load	B/2.0
+80	system		load	B/3.0
+80	system		load	C
+80	system		load	C	D	E	F
+80	system		load	C/1.0
+80	system		load	CC/1
+80	system		load	CMake	bam2fastq
+80	system		load	CUDA	NCCL	OpenMPI
+80	system		load	CuPy
+80	system		load	CuPy	OpenMPI
+80	system		load	CubeWriter	QGIS
+80	system		load	D
+80	system		load	D	H/1.0
+80	system		load	Default
+80	system		load	EESSI-init
+80	system		load	EESSI/1.0
+80	system		load	Error
+80	system		load	F/1.0
+80	system		load	Foo
+80	system		load	Foo/1.0
+80	system		load	Foo/invisible
+80	system		load	G/1.0
+80	system		load	GCC
+80	system		load	GCC/12.3.0	OpenMPI/4.1.5	CubeWriter	QGIS
+80	system		load	HPCBIOS
+80	system		load	HPCBIOS/2015q2
+80	system		load	M	T	A
+80	system		load	M1
+80	system		load	M2
+80	system		load	M4
+80	system		load	M5
+80	system		load	M7
+80	system		load	M8
+80	system		load	M9
+80	system		load	Ma
+80	system		load	MakeSystemCall
+80	system		load	Mc
+80	system		load	Md
+80	system		load	Me
+80	system		load	NCCL	CUDA
+80	system		load	NCCL	OpenMPI
+80	system		load	NCCL	OpenMPI	CUDA
+80	system		load	OpenMPI
+80	system		load	Pkg	Comm	Accel
+80	system		load	PrgEnv
+80	system		load	PrgEnv	openmpi
+80	system		load	Python
+80	system		load	Python	QGIS
+80	system		load	StdEnv
+80	system		load	StdEnv/2016.4
+80	system		load	TACC
+80	system		load	TACC.orig
+80	system		load	VSC-tools
+80	system		load	X
+80	system		load	X	Y
+80	system		load	X	other
+80	system		load	X/X	other
+80	system		load	Y
+80	system		load	Z
+80	system		load	__b
+80	system		load	_a
+80	system		load	a
+80	system		load	a	b
+80	system		load	a	b	boost	mv2
+80	system		load	a	b	c
+80	system		load	a	d
+80	system		load	a/.1.0
+80	system		load	a/.1.0	b/.2.0
+80	system		load	a/1.1	M6
+80	system		load	a/1.1	Mb
+80	system		load	a/1.3	M6
+80	system		load	a/1.4	M6
+80	system		load	a/default
+80	system		load	a13
+80	system		load	a14
+80	system		load	aaa
+80	system		load	aarch-init
+80	system		load	ab
+80	system		load	ab-
+80	system		load	abc/2
+80	system		load	abinit/6
+80	system		load	abinit/7
+80	system		load	acme
+80	system		load	admin
+80	system		load	admin	PrgEnv
+80	system		load	admin	PrgEnv	openmpi	parmetis
+80	system		load	admin	intel
+80	system		load	alex
+80	system		load	alias
+80	system		load	already
+80	system		load	append
+80	system		load	b
+80	system		load	b/default
+80	system		load	bad
+80	system		load	bad_argument
+80	system		load	bad_symlink
+80	system		load	bad_syntax
+80	system		load	bar
+80	system		load	bar/1.0
+80	system		load	bar/1.2
+80	system		load	bar/1.2.lua
+80	system		load	bar/a/b
+80	system		load	bar/a/b/1.0
+80	system		load	base	acme
+80	system		load	baz/a1
+80	system		load	baz/a1/d/e/f
+80	system		load	bioContainers
+80	system		load	boost
+80	system		load	boost	pmetis
+80	system		load	boost/1.33.0
+80	system		load	boost/1.47.1
+80	system		load	boost/1.57.0
+80	system		load	boost/1.75.0
+80	system		load	boost/1.75.0	hdf5/1.12.0
+80	system		load	boost/1.75.0	hdf5/1.12.0	netcdf/4.8.0
+80	system		load	boost/1.75.0	netcdf/4.8.0
+80	system		load	boost/1.75.0	python/3.9
+80	system		load	c
+80	system		load	c	d	M1
+80	system		load	cc
+80	system		load	clang
+80	system		load	cluster
+80	system		load	cluster/delcatty
+80	system		load	cmplr/gcc
+80	system		load	cmplr/intel/13.1
+80	system		load	common
+80	system		load	compiler1
+80	system		load	compiler_a	package
+80	system		load	compiler_b
+80	system		load	completely_nonexistent_module/1.0
+80	system		load	complr/gcc
+80	system		load	d
+80	system		load	decorate
+80	system		load	dflt
+80	system		load	e/1.0
+80	system		load	e/2.0
+80	system		load	empty
+80	system		load	empty_mode_test
+80	system		load	empty_unload
+80	system		load	extend
+80	system		load	f
+80	system		load	fftw/2.1.5	grace/5.1.23
+80	system		load	fftw/3.3
+80	system		load	fftw/3.3	petsc/3.17
+80	system		load	foo
+80	system		load	foo/.x86/.32/.1.0
+80	system		load	foo/1
+80	system		load	foo/1.0
+80	system		load	foo/2.0
+80	system		load	foo/24.4.0
+80	system		load	foo/variant/1
+80	system		load	foo/variant/2.0
+80	system		load	foo/variant/another/1
+80	system		load	foo/variant/another/2.0
+80	system		load	foo/variant/anotherzzz/2.0
+80	system		load	foo/variantZ/1.0
+80	system		load	forbidden_env_test
+80	system		load	format
+80	system		load	gatk
+80	system		load	gcc
+80	system		load	gcc	fenics
+80	system		load	gcc	boost
+80	system		load	gcc	impi	petsc
+80	system		load	gcc	mpich
+80	system		load	gcc	openmpi
+80	system		load	gcc	python
+80	system		load	gcc-ftn/10.1
+80	system		load	gcc/10	boost
+80	system		load	gcc/10.0
+80	system		load	gcc/10.0	openmpi/4.0
+80	system		load	gcc/11	boost
+80	system		load	gcc/11	netcdf
+80	system		load	gcc/5.4
+80	system		load	gcc/9.3.0
+80	system		load	genesis
+80	system		load	getenv
+80	system		load	git
+80	system		load	git	git-annex	htop	luajit	luarocks	hdf5/1.8.15
+80	system		load	git	hdf5/1.8.15
+80	system		load	git/1.7.4.3
+80	system		load	go
+80	system		load	gompi
+80	system		load	gotoblas
+80	system		load	gotoblas/1.30-beta
+80	system		load	hdf5
+80	system		load	hdf5/1.12.0
+80	system		load	hello
+80	system		load	hello/1.0
+80	system		load	hello/2.0
+80	system		load	help/1.0
+80	system		load	hidden/2.0
+80	system		load	icc
+80	system		load	icc	ifort
+80	system		load	intel
+80	system		load	intel	a	b	boost	mv2
+80	system		load	intel	gcc
+80	system		load	intel	impi
+80	system		load	intel	mpich
+80	system		load	intel	mpich2
+80	system		load	intel	mv2
+80	system		load	intel	mvapich2
+80	system		load	intel	petsc
+80	system		load	intel	python
+80	system		load	intel	unknown
+80	system		load	intel/1
+80	system		load	intel/15
+80	system		load	intel/15.0.2
+80	system		load	intel/17
+80	system		load	invalid_key_test
+80	system		load	invalid_mode_test
+80	system		load	ipykernel/2022a
+80	system		load	isloaded
+80	system		load	itac
+80	system		load	itk/.1.2
+80	system		load	itk/1.2
+80	system		load	itk/9.99
+80	system		load	jdk32
+80	system		load	junk
+80	system		load	junk/1.0
+80	system		load	junk/4.0.2
+80	system		load	junk/4.0.2-i
+80	system		load	junk2
+80	system		load	local
+80	system		load	marco/1.0
+80	system		load	master
+80	system		load	matlab/R2015a
+80	system		load	matt/1.0
+80	system		load	mcr/64/1
+80	system		load	mcr/64/18
+80	system		load	meta/10	gcc/10	CMake
+80	system		load	meta/10	gcc/11	CMake
+80	system		load	miniconda
+80	system		load	mixed_both_test
+80	system		load	mixed_load_test
+80	system		load	mixed_unload_test
+80	system		load	ml
+80	system		load	modA
+80	system		load	modA	modB
+80	system		load	modB
+80	system		load	moduleA/1.0
+80	system		load	moduleA/2.0	moduleA/1.0
+80	system		load	moduleB/1.0
+80	system		load	mpi.zlib.hdf5.netcdf
+80	system		load	mpi/mpich2
+80	system		load	mpich
+80	system		load	mpich	a
+80	system		load	mpich2
+80	system		load	mpich2	petsc
+80	system		load	multi
+80	system		load	multiline/1.0
+80	system		load	multiline/2.0
+80	system		load	multiline/3.0
+80	system		load	multiline/4.0
+80	system		load	mupdf
+80	system		load	myShellType/1.0
+80	system		load	myShellType/2.0
+80	system		load	ncarIntel
+80	system		load	ncarNetcdf
+80	system		load	netcdf
+80	system		load	netcdf/4.8.0
+80	system		load	newDefaults
+80	system		load	newdir
+80	system		load	nil_mode_test
+80	system		load	none
+80	system		load	nonexistent/1.0	boost/1.75.0
+80	system		load	noweb/2.10c.lua
+80	system		load	numpy
+80	system		load	old
+80	system		load	oneapi	impi
+80	system		load	openmpi
+80	system		load	oscar
+80	system		load	p4est
+80	system		load	package
+80	system		load	parLib/petsc
+80	system		load	parent
+80	system		load	partial
+80	system		load	petsc
+80	system		load	petsc	slepc
+80	system		load	petsc/2.9.0
+80	system		load	petsc/3
+80	system		load	petsc/3.1.0
+80	system		load	petsc/3.17
+80	system		load	pgi
+80	system		load	pgi/7.2-5
+80	system		load	phdf5
+80	system		load	phdf5/1.8.2	petsc
+80	system		load	priority
+80	system		load	python
+80	system		load	python/3.9
+80	system		load	python/3.9	boost/1.75.0
+80	system		load	python/3.9	boost/1.75.0	hdf5/1.12.0
+80	system		load	python/3.9	boost/1.75.0	nonexistent/1.0
+80	system		load	python/3.9	fftw/3.3	petsc/3.17
+80	system		load	python/3.9	ruby/3.0	boost/1.75.0
+80	system		load	python/3.9.6
+80	system		load	python2.7.cython.numpy.scipy.numexpr.scientific.matplotlib
+80	system		load	qiime
+80	system		load	qiime/2-2023.5
+80	system		load	qiime/2-2024.10
+80	system		load	qiime/2-2024.10/metagenome
+80	system		load	release/24.04
+80	system		load	release/24.04	CUDA/13.0.0
+80	system		load	release/24.04	GCC/13.2.0	CUDA/12.6.0	NCCL/2.22.3-CUDA-12.6.0
+80	system		load	release/24.04	GCC/13.2.0	CUDA/12.6.0	NCCL/2.22.3-CUDA-12.6.0	OpenMPI/4.1.6
+80	system		load	release/24.04	GCC/14.2.0
+80	system		load	release/24.04	GCC/14.2.0	CuPy	OpenMPI/5.6
+80	system		load	release/24.04	GCCcore/13.2.0
+80	system		load	release/25.06
+80	system		load	release/25.06c
+80	system		load	release/25.06d
+80	system		load	release/25.06e
+80	system		load	release/42
+80	system		load	report/1.0
+80	system		load	rtm
+80	system		load	rtmTest
+80	system		load	rtm_intel
+80	system		load	setprompt
+80	system		load	settarg
+80	system		load	sfunc
+80	system		load	slepc
+80	system		load	slepc/2.9.0
+80	system		load	slepc/3.0.0
+80	system		load	soft/1.0
+80	system		load	spack
+80	system		load	std
+80	system		load	stdenv
+80	system		load	stir
+80	system		load	targ
+80	system		load	tcc
+80	system		load	tclpurge
+80	system		load	tdog
+80	system		load	test
+80	system		load	test1
+80	system		load	test1/24.5.0
+80	system		load	test2
+80	system		load	test3/1.0
+80	system		load	tex
+80	system		load	toolchain/gcc
+80	system		load	toolchain/intel
+80	system		load	top	second
+80	system		load	try/1.0
+80	system		load	tryThis
+80	system		load	uapp
+80	system		load	ucc/9.0
+80	system		load	umpi
+80	system		load	unknown
+80	system		load	use
+80	system		load	use_a2
+80	system		load	vasp
+80	system		load	vasp/does_not_exist
+80	system		load	version_only
+80	system		load	w
+80	system		load	wrapperSh/1.0
+80	system		load	x
+80	system		load	x/1.5
+80	system		load	xcc
+80	system		load	xcc	Foo/invisible
+80	system		load	y
+80	system		ov
+80	system		ov	ab-
+80	system		overview
+80	system		purge
+80	system		purge	foo
+80	system		refresh
+80	system		reset
+80	system		restore
+80	system		restore	foss
+80	system		restore	my_A
+80	system		restore	my_intel
+80	system		restore	stdenv
+80	system		rm	package
+80	system		rm	pkgB
+80	system		rm	A
+80	system		rm	A	AAAA
+80	system		rm	AA
+80	system		rm	AAA
+80	system		rm	C/1
+80	system		rm	acme
+80	system		rm	already
+80	system		rm	gcc
+80	system		rm	gotoblas/1.30-beta
+80	system		rm	mpich
+80	system		rm	package
+80	system		rm	setprompt
+80	system		rm	x
+80	system		rm	A
+80	system		rm	F/1.0
+80	system		rm	std
+80	system		save
+80	system		save	foss
+80	system		save	default
+80	system		save	foo
+80	system		save	foobar
+80	system		save	my_A
+80	system		save	my_intel
+80	system		save	nopaths
+80	system		show	BRK
+80	system		show	spack
+80	system		show	tcl_spack
+80	system		show	M9
+80	system		show	a
+80	system		show	alex
+80	system		show	append
+80	system		show	b_tcl
+80	system		show	boost
+80	system		show	boost/1.49.0
+80	system		show	diagnostic_test/1.0
+80	system		show	edge_cases_test
+80	system		show	env_test
+80	system		show	fake-mixed
+80	system		show	false_positive_code/1.0
+80	system		show	false_positive_emphasis/1.0
+80	system		show	false_positive_lists/1.0
+80	system		show	false_positive_structure/1.0
+80	system		show	false_positive_urls/1.0
+80	system		show	false_positive_vars/1.0
+80	system		show	gatk
+80	system		show	gcc
+80	system		show	intel
+80	system		show	itac
+80	system		show	junk
+80	system		show	markdown_content/2.0
+80	system		show	markdown_with_images/1.0
+80	system		show	mixed_content/1.5
+80	system		show	mixed_syntax_test
+80	system		show	mode_test
+80	system		show	mpich
+80	system		show	myShellType/1.0
+80	system		show	nested_markdown_lists/1.0
+80	system		show	nosuchmodule
+80	system		show	oscar
+80	system		show	pgi
+80	system		show	plain_text/1.0
+80	system		show	pmetis
+80	system		show	protected
+80	system		show	report/1.0
+80	system		show	settarg
+80	system		show	short_content/0.1
+80	system		show	showMe
+80	system		show	simple_test
+80	system		show	tclpurge
+80	system		show	tdog
+80	system		show	test
+80	system		show	test1
+80	system		show	test1/24.5.0
+80	system		show	wrapperSh/1.0
+80	system		spider
+80	system		spider	fft
+80	system		spider	fftw
+80	system		spider	numpy
+80	system		spider	tornado
+80	system		spider	Appl1
+80	system		spider	B
+80	system		spider	B/.2.0
+80	system		spider	B/1.0
+80	system		spider	GCC
+80	system		spider	GCCcore
+80	system		spider	GCCcore/.6.3
+80	system		spider	GROMACS/2018
+80	system		spider	GROMACS/2019
+80	system		spider	R
+80	system		spider	a
+80	system		spider	a-b
+80	system		spider	a/.1.0
+80	system		spider	abcpy
+80	system		spider	abcpy/2.1
+80	system		spider	alps
+80	system		spider	apps/gromacs
+80	system		spider	apps/gromacs/4.6.3
+80	system		spider	apps/gromacs/4.6.3-debug
+80	system		spider	b
+80	system		spider	b/.2.0
+80	system		spider	b/1.0
+80	system		spider	boost/1.60.0
+80	system		spider	boost/1.75.0
+80	system		spider	bwa
+80	system		spider	cluster
+80	system		spider	dum
+80	system		spider	fftw/3.3
+80	system		spider	gcc
+80	system		spider	gromacs
+80	system		spider	grvy
+80	system		spider	hdf5/1.12.0
+80	system		spider	inaccessible
+80	system		spider	is-dyna
+80	system		spider	is-dyna/1.0
+80	system		spider	mpich2
+80	system		spider	mpich2/1.0.5
+80	system		spider	mpich2/1.0.7
+80	system		spider	mpich2me
+80	system		spider	netcdf/4.8.0
+80	system		spider	numpy
+80	system		spider	numpy/1.16.4
+80	system		spider	parmetis/3.1
+80	system		spider	pet
+80	system		spider	petsc/3.1
+80	system		spider	petsc/3.17
+80	system		spider	pmetis/4.1
+80	system		spider	python
+80	system		spider	python2/2.7
+80	system		spider	smrt
+80	system		spider	software1
+80	system		spider	spades
+80	system		spider	test/1.2.3
+80	system		spider	uapp
+80	system		spider	uapp/7.0.8.1
+80	system		swap	a	c
+80	system		swap	cmplr/gcc	cmplr/intel
+80	system		swap	gcc
+80	system		swap	gcc	intel
+80	system		swap	gotoblas/1.31
+80	system		swap	intel	gcc
+80	system		swap	mpich	openmpi
+80	system		swap	mpich2	openmpi
+80	system		swap	mvapich2	impi
+80	system		swap	old	new
+80	system		swap	openmpi	mpich2
+80	system		tablelist
+80	system		try-add	gotoblas123	intel
+80	system		unload	init_lua	luaposix
+80	system		unload	luaposix
+80	system		unload	A
+80	system		unload	B
+80	system		unload	B/2.3.4
+80	system		unload	C
+80	system		unload	D
+80	system		unload	DEF
+80	system		unload	Foo/invisible	xcc
+80	system		unload	PrgEnv
+80	system		unload	PrgEnv	openmpi
+80	system		unload	Python
+80	system		unload	StdEnv
+80	system		unload	X
+80	system		unload	Y
+80	system		unload	a
+80	system		unload	a	b
+80	system		unload	abc
+80	system		unload	acme
+80	system		unload	b
+80	system		unload	bad
+80	system		unload	base
+80	system		unload	boost
+80	system		unload	c
+80	system		unload	clang
+80	system		unload	cluster
+80	system		unload	cmplr/gcc
+80	system		unload	cmplr/intel/13.1
+80	system		unload	compiler/intel
+80	system		unload	compiler_a
+80	system		unload	d
+80	system		unload	env_test
+80	system		unload	first
+80	system		unload	gatk
+80	system		unload	gcc
+80	system		unload	icc
+80	system		unload	intel
+80	system		unload	junk
+80	system		unload	ll/1.0
+80	system		unload	ll/2.0
+80	system		unload	lloyd
+80	system		unload	load_test
+80	system		unload	master
+80	system		unload	mixed_both_test
+80	system		unload	mixed_load_test
+80	system		unload	mixed_unload_test
+80	system		unload	mpich
+80	system		unload	mpich2
+80	system		unload	multi
+80	system		unload	mv2
+80	system		unload	ncarNetcdf
+80	system		unload	noweb	unix
+80	system		unload	oneapi
+80	system		unload	other
+80	system		unload	package
+80	system		unload	petsc
+80	system		unload	pkgB
+80	system		unload	priority
+80	system		unload	python
+80	system		unload	report/1.0
+80	system		unload	rtm
+80	system		unload	second
+80	system		unload	settarg
+80	system		unload	slepc
+80	system		unload	slepc	petsc
+80	system		unload	spack
+80	system		unload	std
+80	system		unload	tcl_spack
+80	system		unload	test2
+80	system		unload	unix
+80	system		unload	wrapperSh/1.0
+80	system		unload	xcc
+80	system		unuse	$(testDir)/mf/Core
+80	system		unuse	$(testDir)/mf/RTM
+80	system		unuse	$(testDir)/mf/RTM2
+80	system		unuse	$MODULEPATH_ROOT/path1
+80	system		unuse	$testDir/mf/Compiler/intel/18.0
+80	system		update
+80	system		use	$testDir/mf/Share
+80	system		use	$(testDir)/mf/RTM
+80	system		use	$(testDir)/mf/RTM2
+80	system		use	--help
+80	system		use	-h
+80	system		use	../../mf/RTM
+80	system		use	$(testDir)/mf/Core2
+80	system		use	$(testDir)/mf2/Core
+80	system		use	$(testDir)/.modulefiles
+80	system		use	$(testDir)/EB
+80	system		use	$(testDir)/PREREQ
+80	system		use	$(testDir)/TACC2
+80	system		use	$(testDir)/empty_dir
+80	system		use	$(testDir)/fallback_test_dir
+80	system		use	$(testDir)/mf
+80	system		use	$(testDir)/mf/Base
+80	system		use	$(testDir)/mf/C2
+80	system		use	$(testDir)/mf/Core
+80	system		use	$(testDir)/mf/Core2
+80	system		use	$(testDir)/mf/Core4
+80	system		use	$(testDir)/mf/Core6
+80	system		use	$(testDir)/mf/Core7
+80	system		use	$(testDir)/mf/Core8
+80	system		use	$(testDir)/mf/Core9
+80	system		use	$(testDir)/mf/CoreA
+80	system		use	$(testDir)/mf/Extra
+80	system		use	$(testDir)/mf/Order
+80	system		use	$(testDir)/mf/kc
+80	system		use	$(testDir)/mf/special
+80	system		use	$(testDir)/pmf/core
+80	system		use	$MODULEPATH_ROOT/Core/Broken
+80	system		use	$MODULEPATH_ROOT/User
+80	system		use	$MODULEPATH_ROOT/User2
+80	system		use	$MODULEPATH_ROOT/path1
+80	system		use	$testDir/mf/Core3
+80	system		use	$testDir/mf/UNKNOWN
+80	system		use	$testDir/mf/notDir
+80	system		use	$testDir/mf/notDir	$outputDir/mf
+80	system		use	--priority	100	$(testDir)/mf/RTM
+80	system		use	-a	$(testDir)/mf/Core
+80	system		use	-a	$(testDir)/mf/Linux	$(testDir)/mf/Core	$(testDir)/mf/Core2
+80	system		use	-a	$(testDir)/mf/bio
+80	system		use	-a	$(testDir)/mf/cae
+80	system		use	-a	$testDir/mf
+80	system		use	-a	$testDir/mf/Core
+80	system		use	-a	$testDir/mf/Core	$testDir/mf/Beta
+80	system		use	-a	$testDir/mf/Core	$testDir/mf/Beta	$testDir/mf/Base	$testDir/mf/Core2
+80	system		use	-a	$testDir/mf/Core2
+80	system		use	-a	$testDir/mf/Scratch
+80	system		use	-a	$testDir/mf/core
+80	system		use	broken_mf
+80	system		whatis	a
+80	system		whatis	diagnostic_test/1.0
+80	system		whatis	false_positive_code/1.0
+80	system		whatis	false_positive_emphasis/1.0
+80	system		whatis	false_positive_lists/1.0
+80	system		whatis	false_positive_structure/1.0
+80	system		whatis	false_positive_urls/1.0
+80	system		whatis	false_positive_vars/1.0
+80	system		whatis	markdown_content/2.0
+80	system		whatis	markdown_with_images/1.0
+80	system		whatis	mixed_content/1.5
+80	system		whatis	nested_markdown_lists/1.0
+80	system		whatis	plain_text/1.0
+80	system		whatis	short_content/0.1
+80	system		whatis	vasp
+80	system		--help
+120	system		--help
+60	system		-h
+40	system		-H
+200	system		-?
+100	system		help
+80	system		help	avail
+80	system		-tdw=60	avail
+80	system		--width=90	avail
+80	system		-w	70	list
+80	system		-w
+80	system		-s
+80	system		--style
+80	system		-s	en_grouped	avail
+80	system		-s=grouped	avail
+80	system		--style=system	av
+80	grouped:<system>		avail
+80	<en_grouped>:system		avail
+80	en_grouped:grouped:system		--help
+80	a:b:<c>		-h
+80	system		--unknown	avail
+80	system		-Z	list
+80	system		---x	list
+80	system		-	list
+80	system		-t-d	avail
+80	system		--	-t	avail
+80	system		avail	-t
+80	system		--	--	-t
+80	system		load	--	foo
+80	system		--check-syntax	load	a
+80	system		--t	avail
+80	system		-help
+80	system		--terse=no	avail
+80	system		-DD	list
+80	system		-D	-D	-D	list
+80	system		--debug=3	list
+80	system		--debug	2	list
+80	system		--debug
+80	system		--spider_timeout	5	spider
+80	system		--spider-timeout=1.5	spider
+80	system		--no-extensions	--terse-show-extensions	avail
+80	system		--no_redirect	--redirect	--regression_testing	--regression-testing	list
+80	system		--loc	show	a
+80	system		-bqfIArdtT	list
+80	system		--initial_load	--novice	--expert	--raw	--gitversion	--dumpversion	--dumpname	--config_json	--timer	--protected_vars	--pin_versions	--all	--default	--quiet	--regexp	--trace	--force	--brief	--ignore_cache	--latest
+80	system		-v
+80	system		--pod
+100	system		--pod	-h
+80	system	-t --width=55	avail
+80	system	  -s 'en grouped'  "x y"	avail
+80	system	--terse	
+80	system	-t "unterminated	list
+80	system	-q 'a
+80	system		-x	foo
+80	system		=foo
+80	system		-=x
+80	system		--=x
+80	system		-s=	avail
+80	system		--style=a=b	avail
+30	system		--help
+25	system		--help
+45	system		--help
+55	system		--help
+70	system		--help
+79	system		--help
+81	system		--help
+150	system		--help

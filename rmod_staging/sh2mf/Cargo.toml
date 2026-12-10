@@ -1,0 +1,6 @@
+[package]
+name = "rmod_sh2mf"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]

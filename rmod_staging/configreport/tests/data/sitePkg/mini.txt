@@ -1,0 +1,30 @@
+
+Modules based on Lua: Version 9.5.1 2026-11-30 16:33 -06:00
+    https://lmod.readthedocs.io
+
+Lmod Version:     9.5.1
+Lua Version:      5.1
+Luaposix Version: 36.3
+MODULEPATH:       /home/dp/gh/Rmod/rt/sitePkg/mf
+OS Name:          <N/A>
+
+
+Changes from Default Configuration
+----------------------------------
+
+Name                           Where Set  Default      Value
+----                           ---------  -------      -----
+LFS_VERSION                    D          1.6.3        1.9.0
+LMOD_CASE_INDEPENDENT_SORTING  S2         no           yes
+LMOD_LANG                      E          en           C
+LMOD_PACKAGE_PATH              D          nil          <empty>
+LMOD_SITEPACKAGE_PREPEND       E          false        /home/dp/gh/Rmod/rt/sitePkg/pm/site1.lua:/home/dp/gh/Rmod/rt/sitePkg/pm/site2.lua:
+LMOD_SITE_NAME                 S1         false        fooBar
+LMOD_SYSTEM_DEFAULT_MODULES    D          __unknown__  <empty>
+LMOD_USING_FAST_TCL_INTERP     Other      yes          no
+
+
+Where Set -> D: default, E: environment, C: configuration
+             lmod_cfg: lmod_config.lua SitePkg: SitePackage StdPkg: StandardPackage
+             S1, S2 ... from LMOD_SITEPACKAGE_PREPEND
+             Other: Set somewhere outside of normal locations

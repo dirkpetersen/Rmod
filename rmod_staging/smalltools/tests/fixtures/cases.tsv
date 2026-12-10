@@ -1,0 +1,188 @@
+addto	--	--append	MODULEPATH	/opt/mf/Linux	/opt/mf/Core
+addto	MODULEPATH=/a:/b	--	--append	MODULEPATH	/opt/mf/Linux	/opt/mf/Core
+addto	MODULEPATH=/a:/b	--	--append	MODULEPATH	/a	/c
+addto	MODULEPATH=/a:/b	--	MODULEPATH	/site/mf
+addto	MODULEPATH=/a:/b	--	MODULEPATH	/x:/y	/z
+addto	MANPATH=:	--	MANPATH	/pkg/share/man
+addto	MANPATH=/usr/man:	--	MANPATH	/pkg/share/man
+addto	MANPATH=:/usr/man	--	--append	MANPATH	/pkg/share/man
+addto	--	--append	FPATH	/pkg/init/ksh_funcs
+addto	FPATH=/pkg/init/ksh_funcs:/other	--	FPATH	/pkg/init/ksh_funcs
+addto	--	FOO	a	b	c
+addto	FOO=c:d	--	--append	FOO	a	b	a	c
+addto	FOO=a	--	FOO	
+addto	FOO=a	--	FOO	:
+addto	FOO=a::b	--	--append	FOO		:	b
+addto	FOO=/x//y/:z/	--	--clean	FOO	//a//b/	c///
+addto	FOO=a	--	--append	--clean	FOO	/
+addto	FOO=x:y	--	--sep	;	FOO	a	b
+addto	FOO=x	--	--sep=,	--append	FOO	a
+addto	--	--delim=	FOO	a	b
+addto	FOO=/tmp	--	-e	FOO	/usr	/nonexist
+addto	FOO=/tmp	--	--exist	--append	FOO	x	y	z
+addto	--	--exists	FOO	p	q
+addto	FOO=b	--	-d	-v	-vv	FOO	a
+^addto	--	--verbose	--debug	FOO	a
+addto	--	-	a
+addto	--	FOO	--append	a
+addto	--append=z	--	--	--append	a
+addto	FOO=b	--	--append=yes	FOO	a
+addto	--	--help
+addto	--	-h	FOO
+addto	--	-?
+addto	--	--version
+addto	--	--version	--help
+!addto	--
+!addto	--	--bogus	FOO
+!addto	--	--sep
+!addto	--	-ab	FOO
+!addto	--	-x
+~clearLMOD_cmd	--	--shell	csh	--simple
+~clearLMOD_cmd	_ModuleTable001_=a	_ModuleTable002_=b	_ModuleTable004_=d	_ModuleTable_Sz_=2	__LMOD_REF_COUNT_PATH=x	__LMOD_REF_COUNT_MANPATH=y	LMOD_DIR=/l	LMOD_CMD=/l/lmod	_ModuleTable0x_=q	LOADEDMODULES=a	--	--shell	csh	--simple
+~clearLMOD_cmd	_ModuleTable001_=a	_ModuleTable002_=b	_ModuleTable004_=d	_ModuleTable_Sz_=2	__LMOD_REF_COUNT_PATH=x	__LMOD_REF_COUNT_MANPATH=y	LMOD_DIR=/l	LMOD_CMD=/l/lmod	_ModuleTable0x_=q	LOADEDMODULES=a	--	--shell	csh	--full
+~clearLMOD_cmd	_ModuleTable001_=a	_ModuleTable002_=b	_ModuleTable004_=d	_ModuleTable_Sz_=2	__LMOD_REF_COUNT_PATH=x	__LMOD_REF_COUNT_MANPATH=y	LMOD_DIR=/l	LMOD_CMD=/l/lmod	_ModuleTable0x_=q	LOADEDMODULES=a	--	--shell	csh	--full	-q
+~clearLMOD_cmd	--	--shell	bash	--simple
+~clearLMOD_cmd	_ModuleTable001_=a	_ModuleTable002_=b	_ModuleTable004_=d	_ModuleTable_Sz_=2	__LMOD_REF_COUNT_PATH=x	__LMOD_REF_COUNT_MANPATH=y	LMOD_DIR=/l	LMOD_CMD=/l/lmod	_ModuleTable0x_=q	LOADEDMODULES=a	--	--shell	bash	--simple
+~clearLMOD_cmd	_ModuleTable001_=a	_ModuleTable002_=b	_ModuleTable004_=d	_ModuleTable_Sz_=2	__LMOD_REF_COUNT_PATH=x	__LMOD_REF_COUNT_MANPATH=y	LMOD_DIR=/l	LMOD_CMD=/l/lmod	_ModuleTable0x_=q	LOADEDMODULES=a	--	--shell	bash	--full
+~clearLMOD_cmd	_ModuleTable001_=a	_ModuleTable002_=b	_ModuleTable004_=d	_ModuleTable_Sz_=2	__LMOD_REF_COUNT_PATH=x	__LMOD_REF_COUNT_MANPATH=y	LMOD_DIR=/l	LMOD_CMD=/l/lmod	_ModuleTable0x_=q	LOADEDMODULES=a	--	--shell	bash	--full	-q
+~clearLMOD_cmd	--	--shell	python	--simple
+~clearLMOD_cmd	_ModuleTable001_=a	_ModuleTable002_=b	_ModuleTable004_=d	_ModuleTable_Sz_=2	__LMOD_REF_COUNT_PATH=x	__LMOD_REF_COUNT_MANPATH=y	LMOD_DIR=/l	LMOD_CMD=/l/lmod	_ModuleTable0x_=q	LOADEDMODULES=a	--	--shell	python	--simple
+~clearLMOD_cmd	_ModuleTable001_=a	_ModuleTable002_=b	_ModuleTable004_=d	_ModuleTable_Sz_=2	__LMOD_REF_COUNT_PATH=x	__LMOD_REF_COUNT_MANPATH=y	LMOD_DIR=/l	LMOD_CMD=/l/lmod	_ModuleTable0x_=q	LOADEDMODULES=a	--	--shell	python	--full
+~clearLMOD_cmd	_ModuleTable001_=a	_ModuleTable002_=b	_ModuleTable004_=d	_ModuleTable_Sz_=2	__LMOD_REF_COUNT_PATH=x	__LMOD_REF_COUNT_MANPATH=y	LMOD_DIR=/l	LMOD_CMD=/l/lmod	_ModuleTable0x_=q	LOADEDMODULES=a	--	--shell	python	--full	-q
+~clearLMOD_cmd	--	--shell	nushell	--simple
+~clearLMOD_cmd	_ModuleTable001_=a	_ModuleTable002_=b	_ModuleTable004_=d	_ModuleTable_Sz_=2	__LMOD_REF_COUNT_PATH=x	__LMOD_REF_COUNT_MANPATH=y	LMOD_DIR=/l	LMOD_CMD=/l/lmod	_ModuleTable0x_=q	LOADEDMODULES=a	--	--shell	nushell	--simple
+~clearLMOD_cmd	_ModuleTable001_=a	_ModuleTable002_=b	_ModuleTable004_=d	_ModuleTable_Sz_=2	__LMOD_REF_COUNT_PATH=x	__LMOD_REF_COUNT_MANPATH=y	LMOD_DIR=/l	LMOD_CMD=/l/lmod	_ModuleTable0x_=q	LOADEDMODULES=a	--	--shell	nushell	--full
+~clearLMOD_cmd	_ModuleTable001_=a	_ModuleTable002_=b	_ModuleTable004_=d	_ModuleTable_Sz_=2	__LMOD_REF_COUNT_PATH=x	__LMOD_REF_COUNT_MANPATH=y	LMOD_DIR=/l	LMOD_CMD=/l/lmod	_ModuleTable0x_=q	LOADEDMODULES=a	--	--shell	nushell	--full	-q
+~clearLMOD_cmd	--	--shell	fish	--simple
+~clearLMOD_cmd	_ModuleTable001_=a	_ModuleTable002_=b	_ModuleTable004_=d	_ModuleTable_Sz_=2	__LMOD_REF_COUNT_PATH=x	__LMOD_REF_COUNT_MANPATH=y	LMOD_DIR=/l	LMOD_CMD=/l/lmod	_ModuleTable0x_=q	LOADEDMODULES=a	--	--shell	fish	--simple
+~clearLMOD_cmd	_ModuleTable001_=a	_ModuleTable002_=b	_ModuleTable004_=d	_ModuleTable_Sz_=2	__LMOD_REF_COUNT_PATH=x	__LMOD_REF_COUNT_MANPATH=y	LMOD_DIR=/l	LMOD_CMD=/l/lmod	_ModuleTable0x_=q	LOADEDMODULES=a	--	--shell	fish	--full
+~clearLMOD_cmd	_ModuleTable001_=a	_ModuleTable002_=b	_ModuleTable004_=d	_ModuleTable_Sz_=2	__LMOD_REF_COUNT_PATH=x	__LMOD_REF_COUNT_MANPATH=y	LMOD_DIR=/l	LMOD_CMD=/l/lmod	_ModuleTable0x_=q	LOADEDMODULES=a	--	--shell	fish	--full	-q
+~clearLMOD_cmd	--	--shell	sh	--simple
+~clearLMOD_cmd	_ModuleTable001_=a	_ModuleTable002_=b	_ModuleTable004_=d	_ModuleTable_Sz_=2	__LMOD_REF_COUNT_PATH=x	__LMOD_REF_COUNT_MANPATH=y	LMOD_DIR=/l	LMOD_CMD=/l/lmod	_ModuleTable0x_=q	LOADEDMODULES=a	--	--shell	sh	--simple
+~clearLMOD_cmd	_ModuleTable001_=a	_ModuleTable002_=b	_ModuleTable004_=d	_ModuleTable_Sz_=2	__LMOD_REF_COUNT_PATH=x	__LMOD_REF_COUNT_MANPATH=y	LMOD_DIR=/l	LMOD_CMD=/l/lmod	_ModuleTable0x_=q	LOADEDMODULES=a	--	--shell	sh	--full
+~clearLMOD_cmd	_ModuleTable001_=a	_ModuleTable002_=b	_ModuleTable004_=d	_ModuleTable_Sz_=2	__LMOD_REF_COUNT_PATH=x	__LMOD_REF_COUNT_MANPATH=y	LMOD_DIR=/l	LMOD_CMD=/l/lmod	_ModuleTable0x_=q	LOADEDMODULES=a	--	--shell	sh	--full	-q
+~clearLMOD_cmd	_ModuleTable001_=a	_ModuleTable002_=b	_ModuleTable004_=d	_ModuleTable_Sz_=2	__LMOD_REF_COUNT_PATH=x	__LMOD_REF_COUNT_MANPATH=y	LMOD_DIR=/l	LMOD_CMD=/l/lmod	_ModuleTable0x_=q	LOADEDMODULES=a	--
+~clearLMOD_cmd	_ModuleTable001_=a	_ModuleTable002_=b	_ModuleTable004_=d	_ModuleTable_Sz_=2	__LMOD_REF_COUNT_PATH=x	__LMOD_REF_COUNT_MANPATH=y	LMOD_DIR=/l	LMOD_CMD=/l/lmod	_ModuleTable0x_=q	LOADEDMODULES=a	--	-s	csh
+~clearLMOD_cmd	_ModuleTable001_=a	_ModuleTable002_=b	_ModuleTable004_=d	_ModuleTable_Sz_=2	__LMOD_REF_COUNT_PATH=x	__LMOD_REF_COUNT_MANPATH=y	LMOD_DIR=/l	LMOD_CMD=/l/lmod	_ModuleTable0x_=q	LOADEDMODULES=a	--	-s=python	--full
+~clearLMOD_cmd	_ModuleTable001_=a	_ModuleTable002_=b	_ModuleTable004_=d	_ModuleTable_Sz_=2	__LMOD_REF_COUNT_PATH=x	__LMOD_REF_COUNT_MANPATH=y	LMOD_DIR=/l	LMOD_CMD=/l/lmod	_ModuleTable0x_=q	LOADEDMODULES=a	--	--shell=csh	--full	--quiet	extra	args
+~clearLMOD_cmd	_ModuleTable001_=a	_ModuleTable002_=b	_ModuleTable004_=d	_ModuleTable_Sz_=2	__LMOD_REF_COUNT_PATH=x	__LMOD_REF_COUNT_MANPATH=y	LMOD_DIR=/l	LMOD_CMD=/l/lmod	_ModuleTable0x_=q	LOADEDMODULES=a	--	--full	--simple
+~clearLMOD_cmd	_ModuleTable001_=a	_ModuleTable002_=b	_ModuleTable004_=d	_ModuleTable_Sz_=2	__LMOD_REF_COUNT_PATH=x	__LMOD_REF_COUNT_MANPATH=y	LMOD_DIR=/l	LMOD_CMD=/l/lmod	_ModuleTable0x_=q	LOADEDMODULES=a	--	-qs	csh	--full
+clearLMOD_cmd	--	--help
+clearLMOD_cmd	--	--version
+!clearLMOD_cmd	--	--shell
+!clearLMOD_cmd	--	--bash
+ml_cmd	--
+ml_cmd	--	foo	bar
+ml_cmd	--	-foo	-bar	baz	goo
+ml_cmd	--	--	-I
+ml_cmd	--	-I
+ml_cmd	--	--terse	avail
+ml_cmd	--	--terse	av	gcc
+ml_cmd	--	r
+ml_cmd	--	s
+ml_cmd	--	sl
+ml_cmd	--	sw	a	b
+ml_cmd	--	load	r
+ml_cmd	--	load	spider
+ml_cmd	--	spider
+ml_cmd	--	spider	gcc
+ml_cmd	--	gcc	spider
+ml_cmd	--	--old_style	-foo	-bar	baz	goo
+ml_cmd	--	--old_style	-foo
+ml_cmd	--	--old_style	foo
+ml_cmd	--	--old_style
+ml_cmd	--	--old_style	--	-x	y
+ml_cmd	--	-t	--width	80	av
+ml_cmd	--	-w	100	list
+ml_cmd	--	--style	system	av
+ml_cmd	--	-s	x
+ml_cmd	--	--localvar	A=b	load	x
+ml_cmd	--	--spider_timeout	5	spider
+ml_cmd	--	--width
+ml_cmd	--	-v
+ml_cmd	--	--v
+ml_cmd	--	--ver
+ml_cmd	--	--versoin
+ml_cmd	--	--version
+ml_cmd	--	-D	load	x
+ml_cmd	--	--show	foo
+ml_cmd	--	--Verbose	foo	-bar
+ml_cmd	--	--show	--Verbose	av
+ml_cmd	--	av	-t
+ml_cmd	--	load	--terse
+ml_cmd	--	av	--bad
+ml_cmd	--	--bad
+ml_cmd	--	-
+ml_cmd	--	a	-
+ml_cmd	--	--help
+ml_cmd	--	-h
+ml_cmd	--	-?
+ml_cmd	--	foo	--help
+ml_cmd	--	load	--help
+ml_cmd	--	--	--help
+ml_cmd	--	--	load	x
+ml_cmd	--	use	/a b
+ml_cmd	--	it's
+ml_cmd	--	isAvail	x
+ml_cmd	--	tryadd	x
+ml_cmd	--	setdefault	d
+ml_cmd	--	last_error
+ml_cmd	--	key	word
+ml_cmd	--	-q	-f	-I	-r	-A	-T	-b	-d	-H	list
+ml_cmd	--	--config
+ml_cmd	--	--mt
+ml_cmd	--	--quiet	--force	purge
+ml_cmd	--	--pin_versions	--pin-versions	restore
+ml_cmd	--	--terse_show_extensions	--timer	--trace	--raw	--pod	av
+ml_cmd	--	--redirect	--no_redirect	--no-redirect	--regexp	--show_hidden	--show-hidden	--all	av
+ml_cmd	--	--expert	--novice	--latest	--location	--loc	--miniConfig	--gitversion	--dumpversion	--dumpname
+ml_cmd	--	--ignore_cache	--ignore-cache	--initial_load	--initial-load	--config_json	--config-json	--brief	--default	--force
+ml_cmd	--	--spider-timeout	3	-T
+ml_cmd	--	x	-w	5
+ml_cmd	--		foo
+ml_cmd	--	foo	
+ml_cmd	--	load	a	load	b
+ml_cmd	--	add	x
+ml_cmd	--	rm	x
+ml_cmd	--	del	x
+ml_cmd	--	delete	x
+ml_cmd	--	unuse	/p
+ml_cmd	--	update
+ml_cmd	--	whatis	x
+ml_cmd	--	tablelist
+ml_cmd	--	switch	a	b
+ml_cmd	--	purge
+ml_cmd	--	refresh
+ml_cmd	--	reset
+ml_cmd	--	overview
+ml_cmd	--	ov
+ml_cmd	--	category
+ml_cmd	--	cat
+ml_cmd	--	describe
+ml_cmd	--	mcc
+ml_cmd	--	disable	c
+ml_cmd	--	getdefault
+ml_cmd	--	gd
+ml_cmd	--	help	x
+ml_cmd	--	keyword	x
+ml_cmd	--	last-error
+ml_cmd	--	list
+ml_cmd	--	listdefault
+ml_cmd	--	ld
+ml_cmd	--	restore
+ml_cmd	--	save
+ml_cmd	--	savelist
+ml_cmd	--	sd
+ml_cmd	--	search	x
+ml_cmd	--	show	x
+ml_cmd	--	swap	a	b
+ml_cmd	--	try-load	x
+ml_cmd	--	tryload	x
+ml_cmd	--	try-add	x
+ml_cmd	--	is-loaded	x
+ml_cmd	--	isloaded	x
+ml_cmd	--	is-avail	x
+ml_cmd	--	available
+ml_cmd	--	unload	x
+ml_cmd	--	use	p
+ml_cmd	--	avail

@@ -1,0 +1,2150 @@
+rc 0
+--out--
+/opt/mf/Linux:/opt/mf/Core
+
+--err--
+
+
+=====
+rc 0
+--out--
+/a:/b:/opt/mf/Linux:/opt/mf/Core
+
+--err--
+
+
+=====
+rc 0
+--out--
+/b:/a:/c
+
+--err--
+
+
+=====
+rc 0
+--out--
+/site/mf:/a:/b
+
+--err--
+
+
+=====
+rc 0
+--out--
+/z:/y:/x:/a:/b
+
+--err--
+
+
+=====
+rc 0
+--out--
+/pkg/share/man:
+
+--err--
+
+
+=====
+rc 0
+--out--
+/pkg/share/man:/usr/man:
+
+--err--
+
+
+=====
+rc 0
+--out--
+:/usr/man:/pkg/share/man
+
+--err--
+
+
+=====
+rc 0
+--out--
+/pkg/init/ksh_funcs
+
+--err--
+
+
+=====
+rc 0
+--out--
+/pkg/init/ksh_funcs:/other
+
+--err--
+
+
+=====
+rc 0
+--out--
+c:b:a
+
+--err--
+
+
+=====
+rc 0
+--out--
+d:a:b:c
+
+--err--
+
+
+=====
+rc 0
+--out--
+:a
+
+--err--
+
+
+=====
+rc 0
+--out--
+:a
+
+--err--
+
+
+=====
+rc 0
+--out--
+a::b
+
+--err--
+
+
+=====
+rc 0
+--out--
+c/:/a/b:/x/y:z
+
+--err--
+
+
+=====
+rc 0
+--out--
+a:
+
+--err--
+
+
+=====
+rc 0
+--out--
+b;a;x;y
+
+--err--
+
+
+=====
+rc 0
+--out--
+x,a
+
+--err--
+
+
+=====
+rc 0
+--out--
+ba
+
+--err--
+
+
+=====
+rc 0
+--out--
+/nonexist:/tmp
+
+--err--
+
+
+=====
+rc 0
+--out--
+/tmp:y
+
+--err--
+
+
+=====
+rc 0
+--out--
+q
+
+--err--
+
+
+=====
+rc 0
+--out--
+a:b
+
+--err--
+
+
+=====
+rc 0
+--out--
+a
+
+--err--
+
+
+=====
+rc 0
+--out--
+a
+
+--err--
+
+
+=====
+rc 0
+--out--
+a:--append
+
+--err--
+
+
+=====
+rc 0
+--out--
+a:z
+
+--err--
+
+
+=====
+rc 0
+--out--
+b:a
+
+--err--
+
+
+=====
+rc 0
+--out--
+Usage: Usage: addto [options] envVar path1 path2 ...
+
+Options:
+  -v --verbose               
+  --append                   
+  -e --exist --exists        
+  -d --delete                
+  -D --debug                 
+  --clean                    Remove extra '/'s
+  --sep=delim --delim=delim  delimiter (default is ':')
+  -h -? --help               Show this help message and exit
+  --version                  Output version info and exit
+
+--err--
+
+
+=====
+rc 0
+--out--
+Usage: Usage: addto [options] envVar path1 path2 ...
+
+Options:
+  -v --verbose               
+  --append                   
+  -e --exist --exists        
+  -d --delete                
+  -D --debug                 
+  --clean                    Remove extra '/'s
+  --sep=delim --delim=delim  delimiter (default is ':')
+  -h -? --help               Show this help message and exit
+  --version                  Output version info and exit
+
+--err--
+
+
+=====
+rc 0
+--out--
+Usage: Usage: addto [options] envVar path1 path2 ...
+
+Options:
+  -v --verbose               
+  --append                   
+  -e --exist --exists        
+  -d --delete                
+  -D --debug                 
+  --clean                    Remove extra '/'s
+  --sep=delim --delim=delim  delimiter (default is ':')
+  -h -? --help               Show this help message and exit
+  --version                  Output version info and exit
+
+--err--
+
+
+=====
+rc 0
+--out--
+1.0
+
+--err--
+
+
+=====
+rc 0
+--out--
+Usage: Usage: addto [options] envVar path1 path2 ...
+
+Options:
+  -v --verbose               
+  --append                   
+  -e --exist --exists        
+  -d --delete                
+  -D --debug                 
+  --clean                    Remove extra '/'s
+  --sep=delim --delim=delim  delimiter (default is ':')
+  -h -? --help               Show this help message and exit
+  --version                  Output version info and exit
+
+--err--
+
+
+=====
+rc 1
+
+=====
+rc 1
+
+=====
+rc 1
+
+=====
+rc 1
+
+=====
+rc 1
+
+=====
+rc 0
+--out--
+unsetenv LOADEDMODULES;
+unsetenv _LMFILES_;
+unsetenv _ModuleTable_Sz_;
+--err--
+
+
+=====
+rc 0
+--out--
+unsetenv LOADEDMODULES;
+unsetenv _LMFILES_;
+unsetenv _ModuleTable001_;
+unsetenv _ModuleTable002_;
+unsetenv _ModuleTable_Sz_;
+unsetenv __LMOD_REF_COUNT_MANPATH;
+unsetenv __LMOD_REF_COUNT_PATH;
+--err--
+
+
+=====
+rc 0
+--out--
+unalias clearLmod;
+unalias clearMT;
+unalias ml;
+unalias module;
+unalias xSetTitleLmod;
+unsetenv LMOD_CMD;
+unsetenv LMOD_DIR;
+unsetenv LMOD_MODULERC;
+unsetenv LMOD_MODULERCFILE;
+unsetenv LOADEDMODULES;
+unsetenv MODULEPATH;
+unsetenv MODULEPATH_ROOT;
+unsetenv MODULERCFILE;
+unsetenv MODULESHOME;
+unsetenv SETTARG_TAG1;
+unsetenv SETTARG_TAG2;
+unsetenv TARG_TITLE_BAR_PAREN;
+unsetenv _LMFILES_;
+unsetenv _ModuleTable001_;
+unsetenv _ModuleTable002_;
+unsetenv _ModuleTable004_;
+unsetenv _ModuleTable_Sz_;
+unsetenv __Init_Default_Modules;
+--err--
+Executing a module purge and removing all Lmod environment variables, aliases and shell functions
+This includes the module and ml commands!
+
+
+=====
+rc 0
+--out--
+unalias clearLmod;
+unalias clearMT;
+unalias ml;
+unalias module;
+unalias xSetTitleLmod;
+unsetenv LMOD_CMD;
+unsetenv LMOD_DIR;
+unsetenv LMOD_MODULERC;
+unsetenv LMOD_MODULERCFILE;
+unsetenv LOADEDMODULES;
+unsetenv MODULEPATH;
+unsetenv MODULEPATH_ROOT;
+unsetenv MODULERCFILE;
+unsetenv MODULESHOME;
+unsetenv SETTARG_TAG1;
+unsetenv SETTARG_TAG2;
+unsetenv TARG_TITLE_BAR_PAREN;
+unsetenv _LMFILES_;
+unsetenv _ModuleTable001_;
+unsetenv _ModuleTable002_;
+unsetenv _ModuleTable004_;
+unsetenv _ModuleTable_Sz_;
+unsetenv __Init_Default_Modules;
+--err--
+
+
+=====
+rc 0
+--out--
+unset LOADEDMODULES;
+unset _LMFILES_;
+unset _ModuleTable_Sz_;
+--err--
+
+
+=====
+rc 0
+--out--
+unset LOADEDMODULES;
+unset _LMFILES_;
+unset _ModuleTable001_;
+unset _ModuleTable002_;
+unset _ModuleTable_Sz_;
+unset __LMOD_REF_COUNT_MANPATH;
+unset __LMOD_REF_COUNT_PATH;
+--err--
+
+
+=====
+rc 0
+--out--
+unset -f clearLmod 2> /dev/null || true;
+unset -f clearMT 2> /dev/null || true;
+unset -f ml 2> /dev/null || true;
+unset -f module 2> /dev/null || true;
+unset -f xSetTitleLmod 2> /dev/null || true;
+unset LMOD_CMD;
+unset LMOD_DIR;
+unset LMOD_MODULERC;
+unset LMOD_MODULERCFILE;
+unset LOADEDMODULES;
+unset MODULEPATH;
+unset MODULEPATH_ROOT;
+unset MODULERCFILE;
+unset MODULESHOME;
+unset SETTARG_TAG1;
+unset SETTARG_TAG2;
+unset TARG_TITLE_BAR_PAREN;
+unset _LMFILES_;
+unset _ModuleTable001_;
+unset _ModuleTable002_;
+unset _ModuleTable004_;
+unset _ModuleTable_Sz_;
+unset __Init_Default_Modules;
+--err--
+Executing a module purge and removing all Lmod environment variables, aliases and shell functions
+This includes the module and ml commands!
+
+
+=====
+rc 0
+--out--
+unset -f clearLmod 2> /dev/null || true;
+unset -f clearMT 2> /dev/null || true;
+unset -f ml 2> /dev/null || true;
+unset -f module 2> /dev/null || true;
+unset -f xSetTitleLmod 2> /dev/null || true;
+unset LMOD_CMD;
+unset LMOD_DIR;
+unset LMOD_MODULERC;
+unset LMOD_MODULERCFILE;
+unset LOADEDMODULES;
+unset MODULEPATH;
+unset MODULEPATH_ROOT;
+unset MODULERCFILE;
+unset MODULESHOME;
+unset SETTARG_TAG1;
+unset SETTARG_TAG2;
+unset TARG_TITLE_BAR_PAREN;
+unset _LMFILES_;
+unset _ModuleTable001_;
+unset _ModuleTable002_;
+unset _ModuleTable004_;
+unset _ModuleTable_Sz_;
+unset __Init_Default_Modules;
+--err--
+
+
+=====
+rc 0
+--out--
+del os.environ['LOADEDMODULES']
+del os.environ['_LMFILES_']
+del os.environ['_ModuleTable_Sz_']
+os.environ['LOADEDMODULES'] = ''
+os.environ['_LMFILES_'] = ''
+os.environ['_ModuleTable_Sz_'] = ''
+--err--
+
+
+=====
+rc 0
+--out--
+del os.environ['LOADEDMODULES']
+del os.environ['_LMFILES_']
+del os.environ['_ModuleTable001_']
+del os.environ['_ModuleTable002_']
+del os.environ['_ModuleTable_Sz_']
+del os.environ['__LMOD_REF_COUNT_MANPATH']
+del os.environ['__LMOD_REF_COUNT_PATH']
+os.environ['LOADEDMODULES'] = ''
+os.environ['_LMFILES_'] = ''
+os.environ['_ModuleTable001_'] = ''
+os.environ['_ModuleTable002_'] = ''
+os.environ['_ModuleTable_Sz_'] = ''
+os.environ['__LMOD_REF_COUNT_MANPATH'] = ''
+os.environ['__LMOD_REF_COUNT_PATH'] = ''
+--err--
+
+
+=====
+rc 0
+--out--
+del os.environ['LMOD_CMD']
+del os.environ['LMOD_DIR']
+del os.environ['LMOD_MODULERC']
+del os.environ['LMOD_MODULERCFILE']
+del os.environ['LOADEDMODULES']
+del os.environ['MODULEPATH']
+del os.environ['MODULEPATH_ROOT']
+del os.environ['MODULERCFILE']
+del os.environ['MODULESHOME']
+del os.environ['SETTARG_TAG1']
+del os.environ['SETTARG_TAG2']
+del os.environ['TARG_TITLE_BAR_PAREN']
+del os.environ['_LMFILES_']
+del os.environ['_ModuleTable001_']
+del os.environ['_ModuleTable002_']
+del os.environ['_ModuleTable004_']
+del os.environ['_ModuleTable_Sz_']
+del os.environ['__Init_Default_Modules']
+os.environ['LMOD_CMD'] = ''
+os.environ['LMOD_DIR'] = ''
+os.environ['LMOD_MODULERC'] = ''
+os.environ['LMOD_MODULERCFILE'] = ''
+os.environ['LOADEDMODULES'] = ''
+os.environ['MODULEPATH'] = ''
+os.environ['MODULEPATH_ROOT'] = ''
+os.environ['MODULERCFILE'] = ''
+os.environ['MODULESHOME'] = ''
+os.environ['SETTARG_TAG1'] = ''
+os.environ['SETTARG_TAG2'] = ''
+os.environ['TARG_TITLE_BAR_PAREN'] = ''
+os.environ['_LMFILES_'] = ''
+os.environ['_ModuleTable001_'] = ''
+os.environ['_ModuleTable002_'] = ''
+os.environ['_ModuleTable004_'] = ''
+os.environ['_ModuleTable_Sz_'] = ''
+os.environ['__Init_Default_Modules'] = ''
+--err--
+Executing a module purge and removing all Lmod environment variables, aliases and shell functions
+This includes the module and ml commands!
+
+
+=====
+rc 0
+--out--
+del os.environ['LMOD_CMD']
+del os.environ['LMOD_DIR']
+del os.environ['LMOD_MODULERC']
+del os.environ['LMOD_MODULERCFILE']
+del os.environ['LOADEDMODULES']
+del os.environ['MODULEPATH']
+del os.environ['MODULEPATH_ROOT']
+del os.environ['MODULERCFILE']
+del os.environ['MODULESHOME']
+del os.environ['SETTARG_TAG1']
+del os.environ['SETTARG_TAG2']
+del os.environ['TARG_TITLE_BAR_PAREN']
+del os.environ['_LMFILES_']
+del os.environ['_ModuleTable001_']
+del os.environ['_ModuleTable002_']
+del os.environ['_ModuleTable004_']
+del os.environ['_ModuleTable_Sz_']
+del os.environ['__Init_Default_Modules']
+os.environ['LMOD_CMD'] = ''
+os.environ['LMOD_DIR'] = ''
+os.environ['LMOD_MODULERC'] = ''
+os.environ['LMOD_MODULERCFILE'] = ''
+os.environ['LOADEDMODULES'] = ''
+os.environ['MODULEPATH'] = ''
+os.environ['MODULEPATH_ROOT'] = ''
+os.environ['MODULERCFILE'] = ''
+os.environ['MODULESHOME'] = ''
+os.environ['SETTARG_TAG1'] = ''
+os.environ['SETTARG_TAG2'] = ''
+os.environ['TARG_TITLE_BAR_PAREN'] = ''
+os.environ['_LMFILES_'] = ''
+os.environ['_ModuleTable001_'] = ''
+os.environ['_ModuleTable002_'] = ''
+os.environ['_ModuleTable004_'] = ''
+os.environ['_ModuleTable_Sz_'] = ''
+os.environ['__Init_Default_Modules'] = ''
+--err--
+
+
+=====
+rc 0
+--out--
+unset LOADEDMODULES;
+unset _LMFILES_;
+unset _ModuleTable_Sz_;
+--err--
+
+
+=====
+rc 0
+--out--
+unset LOADEDMODULES;
+unset _LMFILES_;
+unset _ModuleTable001_;
+unset _ModuleTable002_;
+unset _ModuleTable_Sz_;
+unset __LMOD_REF_COUNT_MANPATH;
+unset __LMOD_REF_COUNT_PATH;
+--err--
+
+
+=====
+rc 0
+--out--
+unset -f clearLmod 2> /dev/null || true;
+unset -f clearMT 2> /dev/null || true;
+unset -f ml 2> /dev/null || true;
+unset -f module 2> /dev/null || true;
+unset -f xSetTitleLmod 2> /dev/null || true;
+unset LMOD_CMD;
+unset LMOD_DIR;
+unset LMOD_MODULERC;
+unset LMOD_MODULERCFILE;
+unset LOADEDMODULES;
+unset MODULEPATH;
+unset MODULEPATH_ROOT;
+unset MODULERCFILE;
+unset MODULESHOME;
+unset SETTARG_TAG1;
+unset SETTARG_TAG2;
+unset TARG_TITLE_BAR_PAREN;
+unset _LMFILES_;
+unset _ModuleTable001_;
+unset _ModuleTable002_;
+unset _ModuleTable004_;
+unset _ModuleTable_Sz_;
+unset __Init_Default_Modules;
+--err--
+Executing a module purge and removing all Lmod environment variables, aliases and shell functions
+This includes the module and ml commands!
+
+
+=====
+rc 0
+--out--
+unset -f clearLmod 2> /dev/null || true;
+unset -f clearMT 2> /dev/null || true;
+unset -f ml 2> /dev/null || true;
+unset -f module 2> /dev/null || true;
+unset -f xSetTitleLmod 2> /dev/null || true;
+unset LMOD_CMD;
+unset LMOD_DIR;
+unset LMOD_MODULERC;
+unset LMOD_MODULERCFILE;
+unset LOADEDMODULES;
+unset MODULEPATH;
+unset MODULEPATH_ROOT;
+unset MODULERCFILE;
+unset MODULESHOME;
+unset SETTARG_TAG1;
+unset SETTARG_TAG2;
+unset TARG_TITLE_BAR_PAREN;
+unset _LMFILES_;
+unset _ModuleTable001_;
+unset _ModuleTable002_;
+unset _ModuleTable004_;
+unset _ModuleTable_Sz_;
+unset __Init_Default_Modules;
+--err--
+
+
+=====
+rc 0
+--out--
+unset LOADEDMODULES;
+unset _LMFILES_;
+unset _ModuleTable_Sz_;
+--err--
+
+
+=====
+rc 0
+--out--
+unset LOADEDMODULES;
+unset _LMFILES_;
+unset _ModuleTable001_;
+unset _ModuleTable002_;
+unset _ModuleTable_Sz_;
+unset __LMOD_REF_COUNT_MANPATH;
+unset __LMOD_REF_COUNT_PATH;
+--err--
+
+
+=====
+rc 0
+--out--
+unset -f clearLmod 2> /dev/null || true;
+unset -f clearMT 2> /dev/null || true;
+unset -f ml 2> /dev/null || true;
+unset -f module 2> /dev/null || true;
+unset -f xSetTitleLmod 2> /dev/null || true;
+unset LMOD_CMD;
+unset LMOD_DIR;
+unset LMOD_MODULERC;
+unset LMOD_MODULERCFILE;
+unset LOADEDMODULES;
+unset MODULEPATH;
+unset MODULEPATH_ROOT;
+unset MODULERCFILE;
+unset MODULESHOME;
+unset SETTARG_TAG1;
+unset SETTARG_TAG2;
+unset TARG_TITLE_BAR_PAREN;
+unset _LMFILES_;
+unset _ModuleTable001_;
+unset _ModuleTable002_;
+unset _ModuleTable004_;
+unset _ModuleTable_Sz_;
+unset __Init_Default_Modules;
+--err--
+Executing a module purge and removing all Lmod environment variables, aliases and shell functions
+This includes the module and ml commands!
+
+
+=====
+rc 0
+--out--
+unset -f clearLmod 2> /dev/null || true;
+unset -f clearMT 2> /dev/null || true;
+unset -f ml 2> /dev/null || true;
+unset -f module 2> /dev/null || true;
+unset -f xSetTitleLmod 2> /dev/null || true;
+unset LMOD_CMD;
+unset LMOD_DIR;
+unset LMOD_MODULERC;
+unset LMOD_MODULERCFILE;
+unset LOADEDMODULES;
+unset MODULEPATH;
+unset MODULEPATH_ROOT;
+unset MODULERCFILE;
+unset MODULESHOME;
+unset SETTARG_TAG1;
+unset SETTARG_TAG2;
+unset TARG_TITLE_BAR_PAREN;
+unset _LMFILES_;
+unset _ModuleTable001_;
+unset _ModuleTable002_;
+unset _ModuleTable004_;
+unset _ModuleTable_Sz_;
+unset __Init_Default_Modules;
+--err--
+
+
+=====
+rc 0
+--out--
+unset LOADEDMODULES;
+unset _LMFILES_;
+unset _ModuleTable_Sz_;
+--err--
+
+
+=====
+rc 0
+--out--
+unset LOADEDMODULES;
+unset _LMFILES_;
+unset _ModuleTable001_;
+unset _ModuleTable002_;
+unset _ModuleTable_Sz_;
+unset __LMOD_REF_COUNT_MANPATH;
+unset __LMOD_REF_COUNT_PATH;
+--err--
+
+
+=====
+rc 0
+--out--
+unset -f clearLmod 2> /dev/null || true;
+unset -f clearMT 2> /dev/null || true;
+unset -f ml 2> /dev/null || true;
+unset -f module 2> /dev/null || true;
+unset -f xSetTitleLmod 2> /dev/null || true;
+unset LMOD_CMD;
+unset LMOD_DIR;
+unset LMOD_MODULERC;
+unset LMOD_MODULERCFILE;
+unset LOADEDMODULES;
+unset MODULEPATH;
+unset MODULEPATH_ROOT;
+unset MODULERCFILE;
+unset MODULESHOME;
+unset SETTARG_TAG1;
+unset SETTARG_TAG2;
+unset TARG_TITLE_BAR_PAREN;
+unset _LMFILES_;
+unset _ModuleTable001_;
+unset _ModuleTable002_;
+unset _ModuleTable004_;
+unset _ModuleTable_Sz_;
+unset __Init_Default_Modules;
+--err--
+Executing a module purge and removing all Lmod environment variables, aliases and shell functions
+This includes the module and ml commands!
+
+
+=====
+rc 0
+--out--
+unset -f clearLmod 2> /dev/null || true;
+unset -f clearMT 2> /dev/null || true;
+unset -f ml 2> /dev/null || true;
+unset -f module 2> /dev/null || true;
+unset -f xSetTitleLmod 2> /dev/null || true;
+unset LMOD_CMD;
+unset LMOD_DIR;
+unset LMOD_MODULERC;
+unset LMOD_MODULERCFILE;
+unset LOADEDMODULES;
+unset MODULEPATH;
+unset MODULEPATH_ROOT;
+unset MODULERCFILE;
+unset MODULESHOME;
+unset SETTARG_TAG1;
+unset SETTARG_TAG2;
+unset TARG_TITLE_BAR_PAREN;
+unset _LMFILES_;
+unset _ModuleTable001_;
+unset _ModuleTable002_;
+unset _ModuleTable004_;
+unset _ModuleTable_Sz_;
+unset __Init_Default_Modules;
+--err--
+
+
+=====
+rc 0
+--out--
+unset LOADEDMODULES;
+unset _LMFILES_;
+unset _ModuleTable001_;
+unset _ModuleTable002_;
+unset _ModuleTable_Sz_;
+unset __LMOD_REF_COUNT_MANPATH;
+unset __LMOD_REF_COUNT_PATH;
+--err--
+
+
+=====
+rc 0
+--out--
+unsetenv LOADEDMODULES;
+unsetenv _LMFILES_;
+unsetenv _ModuleTable001_;
+unsetenv _ModuleTable002_;
+unsetenv _ModuleTable_Sz_;
+unsetenv __LMOD_REF_COUNT_MANPATH;
+unsetenv __LMOD_REF_COUNT_PATH;
+--err--
+
+
+=====
+rc 0
+--out--
+del os.environ['LMOD_CMD']
+del os.environ['LMOD_DIR']
+del os.environ['LMOD_MODULERC']
+del os.environ['LMOD_MODULERCFILE']
+del os.environ['LOADEDMODULES']
+del os.environ['MODULEPATH']
+del os.environ['MODULEPATH_ROOT']
+del os.environ['MODULERCFILE']
+del os.environ['MODULESHOME']
+del os.environ['SETTARG_TAG1']
+del os.environ['SETTARG_TAG2']
+del os.environ['TARG_TITLE_BAR_PAREN']
+del os.environ['_LMFILES_']
+del os.environ['_ModuleTable001_']
+del os.environ['_ModuleTable002_']
+del os.environ['_ModuleTable004_']
+del os.environ['_ModuleTable_Sz_']
+del os.environ['__Init_Default_Modules']
+os.environ['LMOD_CMD'] = ''
+os.environ['LMOD_DIR'] = ''
+os.environ['LMOD_MODULERC'] = ''
+os.environ['LMOD_MODULERCFILE'] = ''
+os.environ['LOADEDMODULES'] = ''
+os.environ['MODULEPATH'] = ''
+os.environ['MODULEPATH_ROOT'] = ''
+os.environ['MODULERCFILE'] = ''
+os.environ['MODULESHOME'] = ''
+os.environ['SETTARG_TAG1'] = ''
+os.environ['SETTARG_TAG2'] = ''
+os.environ['TARG_TITLE_BAR_PAREN'] = ''
+os.environ['_LMFILES_'] = ''
+os.environ['_ModuleTable001_'] = ''
+os.environ['_ModuleTable002_'] = ''
+os.environ['_ModuleTable004_'] = ''
+os.environ['_ModuleTable_Sz_'] = ''
+os.environ['__Init_Default_Modules'] = ''
+--err--
+Executing a module purge and removing all Lmod environment variables, aliases and shell functions
+This includes the module and ml commands!
+
+
+=====
+rc 0
+--out--
+unalias clearLmod;
+unalias clearMT;
+unalias ml;
+unalias module;
+unalias xSetTitleLmod;
+unsetenv LMOD_CMD;
+unsetenv LMOD_DIR;
+unsetenv LMOD_MODULERC;
+unsetenv LMOD_MODULERCFILE;
+unsetenv LOADEDMODULES;
+unsetenv MODULEPATH;
+unsetenv MODULEPATH_ROOT;
+unsetenv MODULERCFILE;
+unsetenv MODULESHOME;
+unsetenv SETTARG_TAG1;
+unsetenv SETTARG_TAG2;
+unsetenv TARG_TITLE_BAR_PAREN;
+unsetenv _LMFILES_;
+unsetenv _ModuleTable001_;
+unsetenv _ModuleTable002_;
+unsetenv _ModuleTable004_;
+unsetenv _ModuleTable_Sz_;
+unsetenv __Init_Default_Modules;
+--err--
+
+
+=====
+rc 0
+--out--
+unset -f clearLmod 2> /dev/null || true;
+unset -f clearMT 2> /dev/null || true;
+unset -f ml 2> /dev/null || true;
+unset -f module 2> /dev/null || true;
+unset -f xSetTitleLmod 2> /dev/null || true;
+unset LMOD_CMD;
+unset LMOD_DIR;
+unset LMOD_MODULERC;
+unset LMOD_MODULERCFILE;
+unset LOADEDMODULES;
+unset MODULEPATH;
+unset MODULEPATH_ROOT;
+unset MODULERCFILE;
+unset MODULESHOME;
+unset SETTARG_TAG1;
+unset SETTARG_TAG2;
+unset TARG_TITLE_BAR_PAREN;
+unset _LMFILES_;
+unset _ModuleTable001_;
+unset _ModuleTable002_;
+unset _ModuleTable004_;
+unset _ModuleTable_Sz_;
+unset __Init_Default_Modules;
+--err--
+Executing a module purge and removing all Lmod environment variables, aliases and shell functions
+This includes the module and ml commands!
+
+
+=====
+rc 0
+--out--
+unalias clearLmod;
+unalias clearMT;
+unalias ml;
+unalias module;
+unalias xSetTitleLmod;
+unsetenv LMOD_CMD;
+unsetenv LMOD_DIR;
+unsetenv LMOD_MODULERC;
+unsetenv LMOD_MODULERCFILE;
+unsetenv LOADEDMODULES;
+unsetenv MODULEPATH;
+unsetenv MODULEPATH_ROOT;
+unsetenv MODULERCFILE;
+unsetenv MODULESHOME;
+unsetenv SETTARG_TAG1;
+unsetenv SETTARG_TAG2;
+unsetenv TARG_TITLE_BAR_PAREN;
+unsetenv _LMFILES_;
+unsetenv _ModuleTable001_;
+unsetenv _ModuleTable002_;
+unsetenv _ModuleTable004_;
+unsetenv _ModuleTable_Sz_;
+unsetenv __Init_Default_Modules;
+--err--
+
+
+=====
+rc 0
+--out--
+Usage: Usage: 
+
+Options:
+  -q --quiet              
+  --simple                
+  --full                  
+  -s shell --shell=shell  
+  -h -? --help            Show this help message and exit
+  --version               Output version info and exit
+
+--err--
+
+
+=====
+rc 0
+--out--
+1.0
+
+--err--
+
+
+=====
+rc 1
+
+=====
+rc 1
+
+=====
+rc 0
+--out--
+module  list
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  load 'foo' 'bar'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  load '-foo' '-bar' 'baz' 'goo'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  load '-I'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module -I list
+
+--err--
+
+
+=====
+rc 0
+--out--
+module --terse avail
+
+--err--
+
+
+=====
+rc 0
+--out--
+module --terse avail 'gcc'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  restore
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  save
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  savelist
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  swap 'a' 'b'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  load 'r'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  load 'spider'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  spider
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  spider 'gcc'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  spider 'gcc'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  unload 'foo' 'bar' ; module  load  'baz' 'goo'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  unload 'foo'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  load  'foo'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  list
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  unload 'x' ; module  load  'y'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module -t --width 80 avail
+
+--err--
+
+
+=====
+rc 0
+--out--
+module -w 100 list
+
+--err--
+
+
+=====
+rc 0
+--out--
+module --style system avail
+
+--err--
+
+
+=====
+rc 0
+--out--
+module -s x list
+
+--err--
+
+
+=====
+rc 0
+--out--
+module --localvar A=b load 'x'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module --spider_timeout 5 spider
+
+--err--
+
+
+=====
+rc 0
+--out--
+module --width list
+
+--err--
+
+
+=====
+rc 0
+--out--
+module --version list
+
+--err--
+
+
+=====
+rc 0
+--out--
+module --version list
+
+--err--
+
+
+=====
+rc 0
+--out--
+module --version list
+
+--err--
+
+
+=====
+rc 0
+--out--
+module --version list
+
+--err--
+
+
+=====
+rc 0
+--out--
+module --version list
+
+--err--
+
+
+=====
+rc 0
+--out--
+module -D load 'x'
+
+--err--
+
+
+=====
+rc 0
+--out--
+
+--err--
+module  load 'foo'
+
+
+=====
+rc 0
+--out--
+module  load 'foo' '-bar'
+
+--err--
+module  load 'foo' '-bar'
+
+
+=====
+rc 0
+--out--
+
+--err--
+module  avail
+
+
+=====
+rc 0
+--out--
+module  avail '-t'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  load '--terse'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  avail '--bad'
+
+--err--
+
+
+=====
+rc 1
+--out--
+
+--err--
+Option: "--bad" is unknown.
+  Try ml --help for usage.
+
+
+=====
+rc 1
+--out--
+
+--err--
+Option: "-" is unknown.
+  Try ml --help for usage.
+
+
+=====
+rc 1
+--out--
+
+--err--
+Option: "-" is unknown.
+  Try ml --help for usage.
+
+
+=====
+rc 0
+--out--
+
+--err--
+   ml: A handy front end for the module command:
+
+   Simple usage:
+   -------------
+     $ ml
+                              means: module list
+     $ ml foo bar
+                              means: module load foo bar
+     $ ml -foo -bar baz goo
+                              means: module unload foo bar;
+                                     module load baz goo;
+     $ ml -- -I
+                              means unload I not --ignore_cache
+   Command usage:
+   --------------
+
+   Any module command can be given after ml:
+
+   if name is a subcommand like avail, save, load, restore, show, swap,...
+       $ ml name  arg1 arg2 ...
+
+   All options must go before the subcommand:
+       $ ml --terse avail
+
+   Then this is the same :
+       $ module name arg1 arg2 ...
+
+   Shorthand:
+   ----------
+       ml r  -> ml restore
+       ml s  -> ml save
+       ml sl -> ml savelist
+       ml sw -> ml swap
+
+   Loading Modules named "r" or "spider" or other module commands
+   --------------------------------------------------------------
+
+   Any modules named "r" or any other module commands must be loaded like this:
+
+      ml load r
+      ml load spider
+
+
+-----------------------------------------------
+  Robert McLay, TACC
+     mclay@tacc.utexas.edu
+
+
+=====
+rc 0
+--out--
+
+--err--
+   ml: A handy front end for the module command:
+
+   Simple usage:
+   -------------
+     $ ml
+                              means: module list
+     $ ml foo bar
+                              means: module load foo bar
+     $ ml -foo -bar baz goo
+                              means: module unload foo bar;
+                                     module load baz goo;
+     $ ml -- -I
+                              means unload I not --ignore_cache
+   Command usage:
+   --------------
+
+   Any module command can be given after ml:
+
+   if name is a subcommand like avail, save, load, restore, show, swap,...
+       $ ml name  arg1 arg2 ...
+
+   All options must go before the subcommand:
+       $ ml --terse avail
+
+   Then this is the same :
+       $ module name arg1 arg2 ...
+
+   Shorthand:
+   ----------
+       ml r  -> ml restore
+       ml s  -> ml save
+       ml sl -> ml savelist
+       ml sw -> ml swap
+
+   Loading Modules named "r" or "spider" or other module commands
+   --------------------------------------------------------------
+
+   Any modules named "r" or any other module commands must be loaded like this:
+
+      ml load r
+      ml load spider
+
+
+-----------------------------------------------
+  Robert McLay, TACC
+     mclay@tacc.utexas.edu
+
+
+=====
+rc 0
+--out--
+
+--err--
+   ml: A handy front end for the module command:
+
+   Simple usage:
+   -------------
+     $ ml
+                              means: module list
+     $ ml foo bar
+                              means: module load foo bar
+     $ ml -foo -bar baz goo
+                              means: module unload foo bar;
+                                     module load baz goo;
+     $ ml -- -I
+                              means unload I not --ignore_cache
+   Command usage:
+   --------------
+
+   Any module command can be given after ml:
+
+   if name is a subcommand like avail, save, load, restore, show, swap,...
+       $ ml name  arg1 arg2 ...
+
+   All options must go before the subcommand:
+       $ ml --terse avail
+
+   Then this is the same :
+       $ module name arg1 arg2 ...
+
+   Shorthand:
+   ----------
+       ml r  -> ml restore
+       ml s  -> ml save
+       ml sl -> ml savelist
+       ml sw -> ml swap
+
+   Loading Modules named "r" or "spider" or other module commands
+   --------------------------------------------------------------
+
+   Any modules named "r" or any other module commands must be loaded like this:
+
+      ml load r
+      ml load spider
+
+
+-----------------------------------------------
+  Robert McLay, TACC
+     mclay@tacc.utexas.edu
+
+
+=====
+rc 0
+--out--
+
+--err--
+   ml: A handy front end for the module command:
+
+   Simple usage:
+   -------------
+     $ ml
+                              means: module list
+     $ ml foo bar
+                              means: module load foo bar
+     $ ml -foo -bar baz goo
+                              means: module unload foo bar;
+                                     module load baz goo;
+     $ ml -- -I
+                              means unload I not --ignore_cache
+   Command usage:
+   --------------
+
+   Any module command can be given after ml:
+
+   if name is a subcommand like avail, save, load, restore, show, swap,...
+       $ ml name  arg1 arg2 ...
+
+   All options must go before the subcommand:
+       $ ml --terse avail
+
+   Then this is the same :
+       $ module name arg1 arg2 ...
+
+   Shorthand:
+   ----------
+       ml r  -> ml restore
+       ml s  -> ml save
+       ml sl -> ml savelist
+       ml sw -> ml swap
+
+   Loading Modules named "r" or "spider" or other module commands
+   --------------------------------------------------------------
+
+   Any modules named "r" or any other module commands must be loaded like this:
+
+      ml load r
+      ml load spider
+
+
+-----------------------------------------------
+  Robert McLay, TACC
+     mclay@tacc.utexas.edu
+
+
+=====
+rc 0
+--out--
+module  load '--help'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  load '--help'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  load 'load' 'x'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  use '/a b'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  load 'it's'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  is-avail 'x'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  try-load 'x'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  save 'd'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  last-error
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  keyword 'word'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module -q -f -I -r -A -T -b -d -H list
+
+--err--
+
+
+=====
+rc 0
+--out--
+module --config list
+
+--err--
+
+
+=====
+rc 0
+--out--
+module --mt list
+
+--err--
+
+
+=====
+rc 0
+--out--
+module --quiet --force purge
+
+--err--
+
+
+=====
+rc 0
+--out--
+module --pin_versions --pin-versions restore
+
+--err--
+
+
+=====
+rc 0
+--out--
+module --terse_show_extensions --timer --trace --raw --pod avail
+
+--err--
+
+
+=====
+rc 0
+--out--
+module --redirect --no_redirect --no-redirect --regexp --show_hidden --show-hidden --all avail
+
+--err--
+
+
+=====
+rc 0
+--out--
+module --expert --novice --latest --location --loc --miniConfig --gitversion --dumpversion --dumpname list
+
+--err--
+
+
+=====
+rc 0
+--out--
+module --ignore_cache --ignore-cache --initial_load --initial-load --config_json --config-json --brief --default --force list
+
+--err--
+
+
+=====
+rc 0
+--out--
+module --spider-timeout 3 -T list
+
+--err--
+
+
+=====
+rc 0
+--out--
+module -w 5 load 'x'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  load '' 'foo'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  load 'foo' ''
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  load 'a' 'load' 'b'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  load 'x'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  unload 'x'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  unload 'x'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  unload 'x'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  unuse '/p'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  update
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  whatis 'x'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  tablelist
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  swap 'a' 'b'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  purge
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  refresh
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  reset
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  overview
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  overview
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  category
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  category
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  describe
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  describe
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  disable 'c'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  getdefault
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  getdefault
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  help 'x'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  keyword 'x'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  last-error
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  list
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  listdefault
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  listdefault
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  restore
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  save
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  savelist
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  save
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  search 'x'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  show 'x'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  swap 'a' 'b'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  try-load 'x'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  try-load 'x'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  try-load 'x'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  is-loaded 'x'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  is-loaded 'x'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  is-avail 'x'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  avail
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  unload 'x'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  use 'p'
+
+--err--
+
+
+=====
+rc 0
+--out--
+module  avail
+
+--err--
+

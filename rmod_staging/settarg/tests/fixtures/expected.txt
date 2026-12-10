@@ -1,0 +1,784 @@
+=== step 1: -s bash --generic_arch dbg (rc=0)
+--- stdout
+PATH=OBJ/__generic_dbg:/proj/settarg:/usr/bin:/bin;
+export PATH;
+TARG=OBJ/__generic_dbg;
+export TARG;
+TARG_BUILD_SCENARIO=dbg;
+export TARG_BUILD_SCENARIO;
+unset TARG_COMPILER_FAMILY;
+unset TARG_EXTRA;
+TARG_HOST=@HOST@;
+export TARG_HOST;
+TARG_MACH=_generic;
+export TARG_MACH;
+TARG_MACH_DESCRIPT=generic;
+export TARG_MACH_DESCRIPT;
+unset TARG_MPI_FAMILY;
+TARG_OS=@OS@;
+export TARG_OS;
+TARG_OS_FAMILY=Linux;
+export TARG_OS_FAMILY;
+TARG_SUMMARY=_generic_dbg;
+export TARG_SUMMARY;
+TARG_TITLE_BAR=D;
+export TARG_TITLE_BAR;
+TARG_TITLE_BAR_PAREN=\(D\);
+export TARG_TITLE_BAR_PAREN;
+_SettargTable001_=X1NldHRhcmdUYWJsZV89e2J1aWxkU2NlbmFyaW9TdGF0ZT0iZGJnIixleHRyYVQ9e30sdGFyZ0E9eyJUQVJHIiwiVEFSR19CVUlMRF9TQ0VOQVJJTyIsIlRBUkdfRVhUUkEiLCJUQVJHX0hPU1QiLCJUQVJHX01BQ0giLCJUQVJHX01BQ0hfREVTQ1JJUFQiLCJUQVJHX09TIiwiVEFSR19PU19GQU1JTFkiLCJUQVJHX1NVTU1BUlkiLCJUQVJHX1RJVExFX0JBUiIsIlRBUkdfVElUTEVfQkFSX1BBUkVOIix9LHZlcnNpb249MSx9;
+export _SettargTable001_;
+_SettargTable_Sz_=1;
+export _SettargTable_Sz_;
+--- stderr
+=== step 2: -s bash --generic_arch opt (rc=0)
+--- stdout
+PATH=obj/___generic_opt:/proj/settarg:/usr/bin:/bin;
+export PATH;
+TARG=obj/___generic_opt;
+export TARG;
+TARG_BUILD_SCENARIO=opt;
+export TARG_BUILD_SCENARIO;
+unset TARG_COMPILER_FAMILY;
+unset TARG_EXTRA;
+TARG_HOST=@HOST@;
+export TARG_HOST;
+TARG_MACH=_generic;
+export TARG_MACH;
+TARG_MACH_DESCRIPT=generic;
+export TARG_MACH_DESCRIPT;
+unset TARG_MPI_FAMILY;
+TARG_OS=@OS@;
+export TARG_OS;
+TARG_OS_FAMILY=Linux;
+export TARG_OS_FAMILY;
+TARG_SUMMARY=_generic_opt;
+export TARG_SUMMARY;
+TARG_TITLE_BAR=O;
+export TARG_TITLE_BAR;
+TARG_TITLE_BAR_PAREN=\(O\);
+export TARG_TITLE_BAR_PAREN;
+_SettargTable001_=X1NldHRhcmdUYWJsZV89e2J1aWxkU2NlbmFyaW9TdGF0ZT0ib3B0IixleHRyYVQ9e30sdGFyZ0E9eyJUQVJHIiwiVEFSR19CVUlMRF9TQ0VOQVJJTyIsIlRBUkdfRVhUUkEiLCJUQVJHX0hPU1QiLCJUQVJHX01BQ0giLCJUQVJHX01BQ0hfREVTQ1JJUFQiLCJUQVJHX09TIiwiVEFSR19PU19GQU1JTFkiLCJUQVJHX1NVTU1BUlkiLCJUQVJHX1RJVExFX0JBUiIsIlRBUkdfVElUTEVfQkFSX1BBUkVOIix9LHZlcnNpb249MSx9;
+export _SettargTable001_;
+_SettargTable_Sz_=1;
+export _SettargTable_Sz_;
+--- stderr
+=== step 3: -s bash --generic_arch empty (rc=0)
+--- stdout
+PATH=obj/___generic:/proj/settarg:/usr/bin:/bin;
+export PATH;
+TARG=obj/___generic;
+export TARG;
+unset TARG_BUILD_SCENARIO;
+unset TARG_COMPILER_FAMILY;
+unset TARG_EXTRA;
+TARG_HOST=@HOST@;
+export TARG_HOST;
+TARG_MACH=_generic;
+export TARG_MACH;
+TARG_MACH_DESCRIPT=generic;
+export TARG_MACH_DESCRIPT;
+unset TARG_MPI_FAMILY;
+TARG_OS=@OS@;
+export TARG_OS;
+TARG_OS_FAMILY=Linux;
+export TARG_OS_FAMILY;
+TARG_SUMMARY=_generic;
+export TARG_SUMMARY;
+unset TARG_TITLE_BAR;
+TARG_TITLE_BAR_PAREN=\ ;
+export TARG_TITLE_BAR_PAREN;
+_SettargTable001_=X1NldHRhcmdUYWJsZV89e2J1aWxkU2NlbmFyaW9TdGF0ZT0iZW1wdHkiLGV4dHJhVD17fSx0YXJnQT17IlRBUkciLCJUQVJHX0JVSUxEX1NDRU5BUklPIiwiVEFSR19FWFRSQSIsIlRBUkdfSE9TVCIsIlRBUkdfTUFDSCIsIlRBUkdfTUFDSF9ERVNDUklQVCIsIlRBUkdfT1MiLCJUQVJHX09TX0ZBTUlMWSIsIlRBUkdfU1VNTUFSWSIsIlRBUkdfVElUTEVfQkFSIiwiVEFSR19USVRMRV9CQVJfUEFSRU4iLH0sdmVyc2lvbj0xLH0=;
+export _SettargTable001_;
+_SettargTable_Sz_=1;
+export _SettargTable_Sz_;
+--- stderr
+=== step 4: -s bash --generic_arch (rc=0)
+--- stdout
+PATH=/opt/apps/mpich/bin:obj/___generic_gcc-4.7.2_mpich-3.0.4:/proj/settarg:/usr/bin:/bin;
+export PATH;
+TARG=obj/___generic_gcc-4.7.2_mpich-3.0.4;
+export TARG;
+unset TARG_BUILD_SCENARIO;
+TARG_COMPILER=gcc/4.7.2;
+export TARG_COMPILER;
+TARG_COMPILER_FAMILY=gcc;
+export TARG_COMPILER_FAMILY;
+unset TARG_EXTRA;
+TARG_HOST=@HOST@;
+export TARG_HOST;
+TARG_MACH=_generic;
+export TARG_MACH;
+TARG_MACH_DESCRIPT=generic;
+export TARG_MACH_DESCRIPT;
+TARG_MPI=mpich/3.0.4;
+export TARG_MPI;
+TARG_MPI_FAMILY=mpich;
+export TARG_MPI_FAMILY;
+TARG_OS=@OS@;
+export TARG_OS;
+TARG_OS_FAMILY=Linux;
+export TARG_OS_FAMILY;
+TARG_SUMMARY=_generic_gcc-4.7.2_mpich-3.0.4;
+export TARG_SUMMARY;
+TARG_TITLE_BAR=G/4.7.2\ M/3.0.4;
+export TARG_TITLE_BAR;
+TARG_TITLE_BAR_PAREN=\(G/4.7.2\ M/3.0.4\);
+export TARG_TITLE_BAR_PAREN;
+_SettargTable001_=X1NldHRhcmdUYWJsZV89e2J1aWxkU2NlbmFyaW9TdGF0ZT0iZW1wdHkiLGV4dHJhVD17fSx0YXJnQT17IlRBUkciLCJUQVJHX0JVSUxEX1NDRU5BUklPIiwiVEFSR19DT01QSUxFUiIsIlRBUkdfQ09NUElMRVJfRkFNSUxZIiwiVEFSR19FWFRSQSIsIlRBUkdfSE9TVCIsIlRBUkdfTUFDSCIsIlRBUkdfTUFDSF9ERVNDUklQVCIsIlRBUkdfTVBJIiwiVEFSR19NUElfRkFNSUxZIiwiVEFSR19PUyIsIlRBUkdfT1NfRkFNSUxZIiwiVEFSR19TVU1NQVJZIiwiVEFSR19USVRMRV9CQVIiLCJUQVJHX1RJVExFX0JBUl9QQVJFTiIsfSx2ZXJzaW9uPTEsfQ==;
+export _SettargTable001_;
+_SettargTable_Sz_=1;
+export _SettargTable_Sz_;
+--- stderr
+=== step 5: -s bash --generic_arch f_f (rc=0)
+--- stdout
+PATH=/opt/apps/mpich/bin:obj/___generic_gcc-4.7.2_mpich-3.0.4_f_f:/proj/settarg:/usr/bin:/bin;
+export PATH;
+TARG=obj/___generic_gcc-4.7.2_mpich-3.0.4_f_f;
+export TARG;
+unset TARG_BUILD_SCENARIO;
+TARG_COMPILER=gcc/4.7.2;
+export TARG_COMPILER;
+TARG_COMPILER_FAMILY=gcc;
+export TARG_COMPILER_FAMILY;
+TARG_EXTRA=f_f;
+export TARG_EXTRA;
+TARG_HOST=@HOST@;
+export TARG_HOST;
+TARG_MACH=_generic;
+export TARG_MACH;
+TARG_MACH_DESCRIPT=generic;
+export TARG_MACH_DESCRIPT;
+TARG_MPI=mpich/3.0.4;
+export TARG_MPI;
+TARG_MPI_FAMILY=mpich;
+export TARG_MPI_FAMILY;
+TARG_OS=@OS@;
+export TARG_OS;
+TARG_OS_FAMILY=Linux;
+export TARG_OS_FAMILY;
+TARG_SUMMARY=_generic_gcc-4.7.2_mpich-3.0.4_f_f;
+export TARG_SUMMARY;
+TARG_TITLE_BAR=G/4.7.2\ M/3.0.4\ f_f;
+export TARG_TITLE_BAR;
+TARG_TITLE_BAR_PAREN=\(G/4.7.2\ M/3.0.4\ f_f\);
+export TARG_TITLE_BAR_PAREN;
+_SettargTable001_=X1NldHRhcmdUYWJsZV89e2J1aWxkU2NlbmFyaW9TdGF0ZT0iZW1wdHkiLGV4dHJhVD17Zl9mPXRydWUsfSx0YXJnQT17IlRBUkciLCJUQVJHX0JVSUxEX1NDRU5BUklPIiwiVEFSR19DT01QSUxFUiIsIlRBUkdfQ09NUElMRVJfRkFNSUxZIiwiVEFSR19FWFRSQSIsIlRBUkdfSE9TVCIsIlRBUkdfTUFDSCIsIlRBUkdfTUFDSF9ERVNDUklQVCIsIlRBUkdfTVBJIiwiVEFSR19NUElfRkFNSUxZIiwiVEFSR19PUyIsIlRBUkdfT1NfRkFNSUxZIiwiVEFSR19TVU1NQVJZIiwiVEFSR19USVRMRV9CQVIiLCJUQVJHX1RJVExFX0JBUl9QQVJFTiIsfSx2ZXJzaW9uPTEsfQ==;
+export _SettargTable001_;
+_SettargTable_Sz_=1;
+export _SettargTable_Sz_;
+--- stderr
+=== step 6: -s bash --generic_arch b:b (rc=0)
+--- stdout
+PATH=/opt/apps/mpich/bin:obj/___generic_gcc-4.7.2_mpich-3.0.4_b:b_f_f:/proj/settarg:/usr/bin:/bin;
+export PATH;
+TARG=obj/___generic_gcc-4.7.2_mpich-3.0.4_b:b_f_f;
+export TARG;
+unset TARG_BUILD_SCENARIO;
+TARG_COMPILER=gcc/4.7.2;
+export TARG_COMPILER;
+TARG_COMPILER_FAMILY=gcc;
+export TARG_COMPILER_FAMILY;
+TARG_EXTRA=b:b_f_f;
+export TARG_EXTRA;
+TARG_HOST=@HOST@;
+export TARG_HOST;
+TARG_MACH=_generic;
+export TARG_MACH;
+TARG_MACH_DESCRIPT=generic;
+export TARG_MACH_DESCRIPT;
+TARG_MPI=mpich/3.0.4;
+export TARG_MPI;
+TARG_MPI_FAMILY=mpich;
+export TARG_MPI_FAMILY;
+TARG_OS=@OS@;
+export TARG_OS;
+TARG_OS_FAMILY=Linux;
+export TARG_OS_FAMILY;
+TARG_SUMMARY=_generic_gcc-4.7.2_mpich-3.0.4_b:b_f_f;
+export TARG_SUMMARY;
+TARG_TITLE_BAR=G/4.7.2\ M/3.0.4\ b:b_f_f;
+export TARG_TITLE_BAR;
+TARG_TITLE_BAR_PAREN=\(G/4.7.2\ M/3.0.4\ b:b_f_f\);
+export TARG_TITLE_BAR_PAREN;
+_SettargTable001_=X1NldHRhcmdUYWJsZV89e2J1aWxkU2NlbmFyaW9TdGF0ZT0iZW1wdHkiLGV4dHJhVD17WyJiOmIiXT10cnVlLGZfZj10cnVlLH0sdGFyZ0E9eyJUQVJHIiwiVEFSR19CVUlMRF9TQ0VOQVJJTyIsIlRBUkdfQ09NUElMRVIiLCJUQVJHX0NPTVBJTEVSX0ZBTUlMWSIsIlRBUkdfRVhUUkEiLCJUQVJHX0hPU1QiLCJUQVJHX01BQ0giLCJUQVJHX01BQ0hfREVTQ1JJUFQiLCJUQVJHX01QSSIsIlRBUkdfTVBJX0ZBTUlMWSIsIlRBUkdfT1MiLCJUQVJHX09TX0ZBTUlMWSIsIlRBUkdfU1VNTUFSWSIsIlRBUkdfVElUTEVfQkFSIiwiVEFSR19USVRMRV9CQVJfUEFSRU4iLH0sdmVyc2lvbj0xLH0=;
+export _SettargTable001_;
+_SettargTable_Sz_=1;
+export _SettargTable_Sz_;
+--- stderr
+=== step 7: -s bash --generic_arch -r f_f (rc=0)
+--- stdout
+PATH=/opt/apps/mpich/bin:obj/___generic_gcc-4.7.2_mpich-3.0.4_b:b:/proj/settarg:/usr/bin:/bin;
+export PATH;
+TARG=obj/___generic_gcc-4.7.2_mpich-3.0.4_b:b;
+export TARG;
+unset TARG_BUILD_SCENARIO;
+TARG_COMPILER=gcc/4.7.2;
+export TARG_COMPILER;
+TARG_COMPILER_FAMILY=gcc;
+export TARG_COMPILER_FAMILY;
+TARG_EXTRA=b:b;
+export TARG_EXTRA;
+TARG_HOST=@HOST@;
+export TARG_HOST;
+TARG_MACH=_generic;
+export TARG_MACH;
+TARG_MACH_DESCRIPT=generic;
+export TARG_MACH_DESCRIPT;
+TARG_MPI=mpich/3.0.4;
+export TARG_MPI;
+TARG_MPI_FAMILY=mpich;
+export TARG_MPI_FAMILY;
+TARG_OS=@OS@;
+export TARG_OS;
+TARG_OS_FAMILY=Linux;
+export TARG_OS_FAMILY;
+TARG_SUMMARY=_generic_gcc-4.7.2_mpich-3.0.4_b:b;
+export TARG_SUMMARY;
+TARG_TITLE_BAR=G/4.7.2\ M/3.0.4\ b:b;
+export TARG_TITLE_BAR;
+TARG_TITLE_BAR_PAREN=\(G/4.7.2\ M/3.0.4\ b:b\);
+export TARG_TITLE_BAR_PAREN;
+_SettargTable001_=X1NldHRhcmdUYWJsZV89e2J1aWxkU2NlbmFyaW9TdGF0ZT0iZW1wdHkiLGV4dHJhVD17WyJiOmIiXT10cnVlLH0sdGFyZ0E9eyJUQVJHIiwiVEFSR19CVUlMRF9TQ0VOQVJJTyIsIlRBUkdfQ09NUElMRVIiLCJUQVJHX0NPTVBJTEVSX0ZBTUlMWSIsIlRBUkdfRVhUUkEiLCJUQVJHX0hPU1QiLCJUQVJHX01BQ0giLCJUQVJHX01BQ0hfREVTQ1JJUFQiLCJUQVJHX01QSSIsIlRBUkdfTVBJX0ZBTUlMWSIsIlRBUkdfT1MiLCJUQVJHX09TX0ZBTUlMWSIsIlRBUkdfU1VNTUFSWSIsIlRBUkdfVElUTEVfQkFSIiwiVEFSR19USVRMRV9CQVJfUEFSRU4iLH0sdmVyc2lvbj0xLH0=;
+export _SettargTable001_;
+_SettargTable_Sz_=1;
+export _SettargTable_Sz_;
+--- stderr
+=== step 8: -s bash --generic_arch -r b:b (rc=0)
+--- stdout
+PATH=/opt/apps/mpich/bin:obj/___generic_gcc-4.7.2_mpich-3.0.4:/proj/settarg:/usr/bin:/bin;
+export PATH;
+TARG=obj/___generic_gcc-4.7.2_mpich-3.0.4;
+export TARG;
+unset TARG_BUILD_SCENARIO;
+TARG_COMPILER=gcc/4.7.2;
+export TARG_COMPILER;
+TARG_COMPILER_FAMILY=gcc;
+export TARG_COMPILER_FAMILY;
+unset TARG_EXTRA;
+TARG_HOST=@HOST@;
+export TARG_HOST;
+TARG_MACH=_generic;
+export TARG_MACH;
+TARG_MACH_DESCRIPT=generic;
+export TARG_MACH_DESCRIPT;
+TARG_MPI=mpich/3.0.4;
+export TARG_MPI;
+TARG_MPI_FAMILY=mpich;
+export TARG_MPI_FAMILY;
+TARG_OS=@OS@;
+export TARG_OS;
+TARG_OS_FAMILY=Linux;
+export TARG_OS_FAMILY;
+TARG_SUMMARY=_generic_gcc-4.7.2_mpich-3.0.4;
+export TARG_SUMMARY;
+TARG_TITLE_BAR=G/4.7.2\ M/3.0.4;
+export TARG_TITLE_BAR;
+TARG_TITLE_BAR_PAREN=\(G/4.7.2\ M/3.0.4\);
+export TARG_TITLE_BAR_PAREN;
+_SettargTable001_=X1NldHRhcmdUYWJsZV89e2J1aWxkU2NlbmFyaW9TdGF0ZT0iZW1wdHkiLGV4dHJhVD17fSx0YXJnQT17IlRBUkciLCJUQVJHX0JVSUxEX1NDRU5BUklPIiwiVEFSR19DT01QSUxFUiIsIlRBUkdfQ09NUElMRVJfRkFNSUxZIiwiVEFSR19FWFRSQSIsIlRBUkdfSE9TVCIsIlRBUkdfTUFDSCIsIlRBUkdfTUFDSF9ERVNDUklQVCIsIlRBUkdfTVBJIiwiVEFSR19NUElfRkFNSUxZIiwiVEFSR19PUyIsIlRBUkdfT1NfRkFNSUxZIiwiVEFSR19TVU1NQVJZIiwiVEFSR19USVRMRV9CQVIiLCJUQVJHX1RJVExFX0JBUl9QQVJFTiIsfSx2ZXJzaW9uPTEsfQ==;
+export _SettargTable001_;
+_SettargTable_Sz_=1;
+export _SettargTable_Sz_;
+--- stderr
+=== step 9: -s bash --generic_arch f_f b:b (rc=0)
+--- stdout
+PATH=/opt/apps/mpich/bin:obj/___generic_gcc-4.7.2_mpich-3.0.4_b:b_f_f:/proj/settarg:/usr/bin:/bin;
+export PATH;
+TARG=obj/___generic_gcc-4.7.2_mpich-3.0.4_b:b_f_f;
+export TARG;
+unset TARG_BUILD_SCENARIO;
+TARG_COMPILER=gcc/4.7.2;
+export TARG_COMPILER;
+TARG_COMPILER_FAMILY=gcc;
+export TARG_COMPILER_FAMILY;
+TARG_EXTRA=b:b_f_f;
+export TARG_EXTRA;
+TARG_HOST=@HOST@;
+export TARG_HOST;
+TARG_MACH=_generic;
+export TARG_MACH;
+TARG_MACH_DESCRIPT=generic;
+export TARG_MACH_DESCRIPT;
+TARG_MPI=mpich/3.0.4;
+export TARG_MPI;
+TARG_MPI_FAMILY=mpich;
+export TARG_MPI_FAMILY;
+TARG_OS=@OS@;
+export TARG_OS;
+TARG_OS_FAMILY=Linux;
+export TARG_OS_FAMILY;
+TARG_SUMMARY=_generic_gcc-4.7.2_mpich-3.0.4_b:b_f_f;
+export TARG_SUMMARY;
+TARG_TITLE_BAR=G/4.7.2\ M/3.0.4\ b:b_f_f;
+export TARG_TITLE_BAR;
+TARG_TITLE_BAR_PAREN=\(G/4.7.2\ M/3.0.4\ b:b_f_f\);
+export TARG_TITLE_BAR_PAREN;
+_SettargTable001_=X1NldHRhcmdUYWJsZV89e2J1aWxkU2NlbmFyaW9TdGF0ZT0iZW1wdHkiLGV4dHJhVD17WyJiOmIiXT10cnVlLGZfZj10cnVlLH0sdGFyZ0E9eyJUQVJHIiwiVEFSR19CVUlMRF9TQ0VOQVJJTyIsIlRBUkdfQ09NUElMRVIiLCJUQVJHX0NPTVBJTEVSX0ZBTUlMWSIsIlRBUkdfRVhUUkEiLCJUQVJHX0hPU1QiLCJUQVJHX01BQ0giLCJUQVJHX01BQ0hfREVTQ1JJUFQiLCJUQVJHX01QSSIsIlRBUkdfTVBJX0ZBTUlMWSIsIlRBUkdfT1MiLCJUQVJHX09TX0ZBTUlMWSIsIlRBUkdfU1VNTUFSWSIsIlRBUkdfVElUTEVfQkFSIiwiVEFSR19USVRMRV9CQVJfUEFSRU4iLH0sdmVyc2lvbj0xLH0=;
+export _SettargTable001_;
+_SettargTable_Sz_=1;
+export _SettargTable_Sz_;
+--- stderr
+=== step 10: -s bash --generic_arch --stt dbg (rc=0)
+--- stdout
+PATH=/opt/apps/mpich/bin:obj/___generic_dbg_gcc-4.7.2_mpich-3.0.4_b:b_f_f:/proj/settarg:/usr/bin:/bin;
+export PATH;
+TARG=obj/___generic_dbg_gcc-4.7.2_mpich-3.0.4_b:b_f_f;
+export TARG;
+TARG_BUILD_SCENARIO=dbg;
+export TARG_BUILD_SCENARIO;
+TARG_COMPILER=gcc/4.7.2;
+export TARG_COMPILER;
+TARG_COMPILER_FAMILY=gcc;
+export TARG_COMPILER_FAMILY;
+TARG_EXTRA=b:b_f_f;
+export TARG_EXTRA;
+TARG_HOST=@HOST@;
+export TARG_HOST;
+TARG_MACH=_generic;
+export TARG_MACH;
+TARG_MACH_DESCRIPT=generic;
+export TARG_MACH_DESCRIPT;
+TARG_MPI=mpich/3.0.4;
+export TARG_MPI;
+TARG_MPI_FAMILY=mpich;
+export TARG_MPI_FAMILY;
+TARG_OS=@OS@;
+export TARG_OS;
+TARG_OS_FAMILY=Linux;
+export TARG_OS_FAMILY;
+TARG_SUMMARY=_generic_dbg_gcc-4.7.2_mpich-3.0.4_b:b_f_f;
+export TARG_SUMMARY;
+TARG_TITLE_BAR=D\ G/4.7.2\ M/3.0.4\ b:b_f_f;
+export TARG_TITLE_BAR;
+TARG_TITLE_BAR_PAREN=\(D\ G/4.7.2\ M/3.0.4\ b:b_f_f\);
+export TARG_TITLE_BAR_PAREN;
+_SettargTable001_=X1NldHRhcmdUYWJsZV89e2J1aWxkU2NlbmFyaW9TdGF0ZT0iZGJnIixleHRyYVQ9e1siYjpiIl09dHJ1ZSxmX2Y9dHJ1ZSx9LHRhcmdBPXsiVEFSRyIsIlRBUkdfQlVJTERfU0NFTkFSSU8iLCJUQVJHX0NPTVBJTEVSIiwiVEFSR19DT01QSUxFUl9GQU1JTFkiLCJUQVJHX0VYVFJBIiwiVEFSR19IT1NUIiwiVEFSR19NQUNIIiwiVEFSR19NQUNIX0RFU0NSSVBUIiwiVEFSR19NUEkiLCJUQVJHX01QSV9GQU1JTFkiLCJUQVJHX09TIiwiVEFSR19PU19GQU1JTFkiLCJUQVJHX1NVTU1BUlkiLCJUQVJHX1RJVExFX0JBUiIsIlRBUkdfVElUTEVfQkFSX1BBUkVOIix9LHZlcnNpb249MSx9;
+export _SettargTable001_;
+_SettargTable_Sz_=1;
+export _SettargTable_Sz_;
+--- stderr
+_SettargTable_ = {
+  buildScenarioState = "dbg",
+  extraT = {
+    ["b:b"] = true,
+    f_f = true,
+  },
+  targA = {
+    "TARG", "TARG_BUILD_SCENARIO", "TARG_COMPILER", "TARG_COMPILER_FAMILY", "TARG_EXTRA", "TARG_HOST", "TARG_MACH", "TARG_MACH_DESCRIPT", "TARG_MPI", "TARG_MPI_FAMILY", "TARG_OS", "TARG_OS_FAMILY", "TARG_SUMMARY", "TARG_TITLE_BAR", "TARG_TITLE_BAR_PAREN",
+  },
+  version = 1,
+}
+
+=== step 11: -s bash --generic_arch --purge (rc=0)
+--- stdout
+PATH=/opt/apps/mpich/bin:obj/___generic_dbg_gcc-4.7.2_mpich-3.0.4:/proj/settarg:/usr/bin:/bin;
+export PATH;
+TARG=obj/___generic_dbg_gcc-4.7.2_mpich-3.0.4;
+export TARG;
+TARG_BUILD_SCENARIO=dbg;
+export TARG_BUILD_SCENARIO;
+TARG_COMPILER=gcc/4.7.2;
+export TARG_COMPILER;
+TARG_COMPILER_FAMILY=gcc;
+export TARG_COMPILER_FAMILY;
+unset TARG_EXTRA;
+TARG_HOST=@HOST@;
+export TARG_HOST;
+TARG_MACH=_generic;
+export TARG_MACH;
+TARG_MACH_DESCRIPT=generic;
+export TARG_MACH_DESCRIPT;
+TARG_MPI=mpich/3.0.4;
+export TARG_MPI;
+TARG_MPI_FAMILY=mpich;
+export TARG_MPI_FAMILY;
+TARG_OS=@OS@;
+export TARG_OS;
+TARG_OS_FAMILY=Linux;
+export TARG_OS_FAMILY;
+TARG_SUMMARY=_generic_dbg_gcc-4.7.2_mpich-3.0.4;
+export TARG_SUMMARY;
+TARG_TITLE_BAR=D\ G/4.7.2\ M/3.0.4;
+export TARG_TITLE_BAR;
+TARG_TITLE_BAR_PAREN=\(D\ G/4.7.2\ M/3.0.4\);
+export TARG_TITLE_BAR_PAREN;
+_SettargTable001_=X1NldHRhcmdUYWJsZV89e2J1aWxkU2NlbmFyaW9TdGF0ZT0iZGJnIixleHRyYVQ9e30sdGFyZ0E9eyJUQVJHIiwiVEFSR19CVUlMRF9TQ0VOQVJJTyIsIlRBUkdfQ09NUElMRVIiLCJUQVJHX0NPTVBJTEVSX0ZBTUlMWSIsIlRBUkdfRVhUUkEiLCJUQVJHX0hPU1QiLCJUQVJHX01BQ0giLCJUQVJHX01BQ0hfREVTQ1JJUFQiLCJUQVJHX01QSSIsIlRBUkdfTVBJX0ZBTUlMWSIsIlRBUkdfT1MiLCJUQVJHX09TX0ZBTUlMWSIsIlRBUkdfU1VNTUFSWSIsIlRBUkdfVElUTEVfQkFSIiwiVEFSR19USVRMRV9CQVJfUEFSRU4iLH0sdmVyc2lvbj0xLH0=;
+export _SettargTable001_;
+_SettargTable_Sz_=1;
+export _SettargTable_Sz_;
+--- stderr
+=== step 12: -s bash --generic_arch (rc=0)
+--- stdout
+PATH=obj/___generic_dbg_gcc-4.7.2:/proj/settarg:/usr/bin:/bin;
+export PATH;
+TARG=obj/___generic_dbg_gcc-4.7.2;
+export TARG;
+TARG_BUILD_SCENARIO=dbg;
+export TARG_BUILD_SCENARIO;
+TARG_COMPILER=gcc/4.7.2;
+export TARG_COMPILER;
+TARG_COMPILER_FAMILY=gcc;
+export TARG_COMPILER_FAMILY;
+unset TARG_EXTRA;
+TARG_HOST=@HOST@;
+export TARG_HOST;
+TARG_MACH=_generic;
+export TARG_MACH;
+TARG_MACH_DESCRIPT=generic;
+export TARG_MACH_DESCRIPT;
+unset TARG_MPI;
+unset TARG_MPI_FAMILY;
+TARG_OS=@OS@;
+export TARG_OS;
+TARG_OS_FAMILY=Linux;
+export TARG_OS_FAMILY;
+TARG_SUMMARY=_generic_dbg_gcc-4.7.2;
+export TARG_SUMMARY;
+TARG_TITLE_BAR=D\ G/4.7.2;
+export TARG_TITLE_BAR;
+TARG_TITLE_BAR_PAREN=\(D\ G/4.7.2\);
+export TARG_TITLE_BAR_PAREN;
+_SettargTable001_=X1NldHRhcmdUYWJsZV89e2J1aWxkU2NlbmFyaW9TdGF0ZT0iZGJnIixleHRyYVQ9e30sdGFyZ0E9eyJUQVJHIiwiVEFSR19CVUlMRF9TQ0VOQVJJTyIsIlRBUkdfQ09NUElMRVIiLCJUQVJHX0NPTVBJTEVSX0ZBTUlMWSIsIlRBUkdfRVhUUkEiLCJUQVJHX0hPU1QiLCJUQVJHX01BQ0giLCJUQVJHX01BQ0hfREVTQ1JJUFQiLCJUQVJHX09TIiwiVEFSR19PU19GQU1JTFkiLCJUQVJHX1NVTU1BUlkiLCJUQVJHX1RJVExFX0JBUiIsIlRBUkdfVElUTEVfQkFSX1BBUkVOIix9LHZlcnNpb249MSx9;
+export _SettargTable001_;
+_SettargTable_Sz_=1;
+export _SettargTable_Sz_;
+--- stderr
+=== step 13: -s csh --generic_arch opt (rc=0)
+--- stdout
+setenv PATH 'obj/___generic_opt_gcc-4.7.2:/proj/settarg:/usr/bin:/bin';
+setenv TARG 'obj/___generic_opt_gcc-4.7.2';
+setenv TARG_BUILD_SCENARIO 'opt';
+setenv TARG_COMPILER 'gcc/4.7.2';
+setenv TARG_COMPILER_FAMILY 'gcc';
+unsetenv TARG_EXTRA;
+setenv TARG_HOST @HOST@;
+setenv TARG_MACH '_generic';
+setenv TARG_MACH_DESCRIPT 'generic';
+unsetenv TARG_MPI_FAMILY;
+setenv TARG_OS '@OS@';
+setenv TARG_OS_FAMILY 'Linux';
+setenv TARG_SUMMARY '_generic_opt_gcc-4.7.2';
+setenv TARG_TITLE_BAR 'O G/4.7.2';
+setenv TARG_TITLE_BAR_PAREN '(O G/4.7.2)';
+setenv _SettargTable001_ 'X1NldHRhcmdUYWJsZV89e2J1aWxkU2NlbmFyaW9TdGF0ZT0ib3B0IixleHRyYVQ9e30sdGFyZ0E9eyJUQVJHIiwiVEFSR19CVUlMRF9TQ0VOQVJJTyIsIlRBUkdfQ09NUElMRVIiLCJUQVJHX0NPTVBJTEVSX0ZBTUlMWSIsIlRBUkdfRVhUUkEiLCJUQVJHX0hPU1QiLCJUQVJHX01BQ0giLCJUQVJHX01BQ0hfREVTQ1JJUFQiLCJUQVJHX09TIiwiVEFSR19PU19GQU1JTFkiLCJUQVJHX1NVTU1BUlkiLCJUQVJHX1RJVExFX0JBUiIsIlRBUkdfVElUTEVfQkFSX1BBUkVOIix9LHZlcnNpb249MSx9';
+setenv _SettargTable_Sz_ '1';
+--- stderr
+=== step 14: -s bash --generic_arch --report (rc=0)
+--- stdout
+--- stderr
+SettargConfigFnA = {
+  "@WORK@/settarg_rc.lua", "@WORK@/.settarg.lua",
+}
+
+BuildScenarioTbl = {
+  default = "empty",
+}
+
+HostnameTbl = {
+  2,
+}
+
+ModuleTbl = {
+  acceleratings_libs = {
+    "CUDA", "cuDNN",
+  },
+  blas = {
+    "gotoblas", "mkl", "imkl", "OpenBLAS", "GotoBLAS", "GotoBLAS2", "ATLAS",
+  },
+  build_scenario = {
+    "mdbg", "dbg", "opt", "gopt", "empty",
+  },
+  compiler = {
+    "cmplr/clang",
+  },
+  file_io = {
+    "hdf5", "phdf5", "HDF5",
+  },
+  mpi = {
+    "mpich", "mpich2", "openmpi", "mvapich2", "impi", "spectrum_mpi", "MPICH", "MPICH2", "MVAPICH2", "OpenMPI", "QLogicMPI", "psmpi", "psmpi2", "cray_mpich",
+  },
+  pointer_validation = {
+    "mudflap", "mudflapth", "dmalloc",
+  },
+  profiling = {
+    "mpiP", "tau", "TAU",
+  },
+  solver = {
+    "petsc", "trilinos", "PETSc", "Trilinos",
+  },
+  toolchain = {
+    "ClangGCC", "CrayCCE", "CrayGNU", "CrayIntel", "CrayPGI", "GCCcore", "GNU", "PGI", "cgmpich", "cgmpolf", "cgmvapich2", "cgmvolf", "cgompi", "cgoolf", "dummy", "foss", "gcccuda", "gimkl", "gimpi", "gmacml", "gmpich", "gmpich2", "gmpolf", "gmvapich2", "gmvolf", "goalf", "gompi", "gompic", "goolf", "goolfc", "gpsmpi", "gpsolf", "gqacml", "iccifort", "iccifortcuda", "ictce", "iimkl", "iimpi", "iimpic", "iiqmpi", "impich", "impmkl", "intel", "intel-para", "intelcuda", "iomkl", "iompi", "ipsmpi", "iqacml", "ismkl", "pomkl", "pompi", "xlcxlf", "xlmpich", "xlmpich2", "xlmvapich2", "xlompi",
+  },
+  valgrind = {
+    "memgrind", "cachegrind",
+  },
+}
+
+TargetList = {
+  "mach", "build_scenario", "compiler", "mpi", "extra",
+}
+
+SettargDirTemplate = {
+  "$SETTARG_TAG1", "/", "$SETTARG_TAG2", "$TARG_SUMMARY",
+}
+
+TitleTbl = {
+  Clang = "C",
+  GCC = "G",
+  INTEL = "I",
+  MPICH = "M",
+  MPICH2 = "M2",
+  MVAPICH2 = "M",
+  OpenMPI = "O",
+  PGI = "P",
+  TAU = "Tau",
+  clang = "C",
+  ["cmplr/clang"] = "cmplrC",
+  cray_mpich = "M",
+  dbg = "D",
+  gcc = "G",
+  gopt = "Og",
+  hdf5 = "H5",
+  impi = "IM",
+  intel = "I",
+  mdbg = "M",
+  mpich = "M",
+  mpich2 = "M2",
+  mvapich2 = "M",
+  openmpi = "O",
+  opt = "O",
+  petsc = "Psc",
+  pgi = "P",
+  phdf5 = "H5",
+  spectrum_mpi = "SM",
+  tau = "Tau",
+  xl = "XL",
+}
+
+TargPathLoc = "first"
+=== step 15: -s bash --generic_arch --report (rc=0)
+--- stdout
+--- stderr
+SettargConfigFnA = {
+  "@WORK@/settarg_rc.lua", "@WORK@/.settarg.lua",
+}
+
+BuildScenarioTbl = {
+  default = "empty",
+}
+
+HostnameTbl = {
+  2,
+}
+
+ModuleTbl = {
+  acceleratings_libs = {
+    "CUDA", "cuDNN",
+  },
+  blas = {
+    "gotoblas", "mkl", "imkl", "OpenBLAS", "GotoBLAS", "GotoBLAS2", "ATLAS",
+  },
+  build_scenario = {
+    "mdbg", "dbg", "opt", "gopt", "empty",
+  },
+  compiler = {
+    "cmplr/clang",
+  },
+  file_io = {
+    "hdf5", "phdf5", "HDF5",
+  },
+  mpi = {
+    "mpich", "mpich2", "openmpi", "mvapich2", "impi", "spectrum_mpi", "MPICH"
+    , "MPICH2", "MVAPICH2", "OpenMPI", "QLogicMPI", "psmpi", "psmpi2", "cray_mpich",
+  },
+  pointer_validation = {
+    "mudflap", "mudflapth", "dmalloc",
+  },
+  profiling = {
+    "mpiP", "tau", "TAU",
+  },
+  solver = {
+    "petsc", "trilinos", "PETSc", "Trilinos",
+  },
+  toolchain = {
+    "ClangGCC", "CrayCCE", "CrayGNU", "CrayIntel", "CrayPGI", "GCCcore", "GNU"
+    , "PGI", "cgmpich", "cgmpolf", "cgmvapich2", "cgmvolf", "cgompi", "cgoolf"
+    , "dummy", "foss", "gcccuda", "gimkl", "gimpi", "gmacml", "gmpich"
+    , "gmpich2", "gmpolf", "gmvapich2", "gmvolf", "goalf", "gompi", "gompic"
+    , "goolf", "goolfc", "gpsmpi", "gpsolf", "gqacml", "iccifort"
+    , "iccifortcuda", "ictce", "iimkl", "iimpi", "iimpic", "iiqmpi", "impich"
+    , "impmkl", "intel", "intel-para", "intelcuda", "iomkl", "iompi", "ipsmpi"
+    , "iqacml", "ismkl", "pomkl", "pompi", "xlcxlf", "xlmpich", "xlmpich2"
+    , "xlmvapich2", "xlompi",
+  },
+  valgrind = {
+    "memgrind", "cachegrind",
+  },
+}
+
+TargetList = {
+  "mach", "build_scenario", "compiler", "mpi", "extra",
+}
+
+SettargDirTemplate = {
+  "$SETTARG_TAG1", "/", "$SETTARG_TAG2", "$TARG_SUMMARY",
+}
+
+TitleTbl = {
+  Clang = "C",
+  GCC = "G",
+  INTEL = "I",
+  MPICH = "M",
+  MPICH2 = "M2",
+  MVAPICH2 = "M",
+  OpenMPI = "O",
+  PGI = "P",
+  TAU = "Tau",
+  clang = "C",
+  ["cmplr/clang"] = "cmplrC",
+  cray_mpich = "M",
+  dbg = "D",
+  gcc = "G",
+  gopt = "Og",
+  hdf5 = "H5",
+  impi = "IM",
+  intel = "I",
+  mdbg = "M",
+  mpich = "M",
+  mpich2 = "M2",
+  mvapich2 = "M",
+  openmpi = "O",
+  opt = "O",
+  petsc = "Psc",
+  pgi = "P",
+  phdf5 = "H5",
+  spectrum_mpi = "SM",
+  tau = "Tau",
+  xl = "XL",
+}
+
+TargPathLoc = "first"
+=== step 16: --help (rc=0)
+--- stdout
+--- stderr
+Lmod settarg 9.5.1 2026-11-30 16:33 -06:00
+Usage: settarg [options] [dbg|opt|...] [anything_else]
+
+Options:
+  -h -? --help                       This help message
+  -v --version                       Print version info and quit
+  -s shell --shell=shell             
+  -D --debug                         
+  -t target --target=target          
+  -p --purge                         purge all extra fields
+  --destroy                          Obliterate all settarg environment variables
+  --report                           Report the settarg configuration table
+  --stt                              Report the settarg table in the environment
+  -r remOptions --remove=remOptions  
+  --no_cpu_model                     
+  --generic_arch                     
+  --no_grouping                      
+
+=== step 17: --help (rc=0)
+--- stdout
+--- stderr
+Lmod settarg 9.5.1 2026-11-30 16:33 -06:00
+Usage: settarg [options] [dbg|opt|...] [anything_else]
+
+Options:
+  -h -? --help                       This help message
+  -v --version                       Print version info
+                                     and quit
+  -s shell --shell=shell             
+  -D --debug                         
+  -t target --target=target          
+  -p --purge                         purge all extra
+                                     fields
+  --destroy                          Obliterate all
+                                     settarg environment
+                                     variables
+  --report                           Report the settarg
+                                     configuration table
+  --stt                              Report the settarg
+                                     table in the
+                                     environment
+  -r remOptions --remove=remOptions  
+  --no_cpu_model                     
+  --generic_arch                     
+  --no_grouping                      
+
+
+=== step 18: --version (rc=0)
+--- stdout
+--- stderr
+Lmod settarg 9.5.1 2026-11-30 16:33 -06:00
+=== step 19: --bogus (rc=1)
+--- stdout
+--- stderr
+
+settargError: Unknown Option: "bogus"
+
+=== step 20: -s bash --generic_arch a b (rc=1)
+--- stdout
+--- stderr
+Error: Argument #1 has spaces in it: "a b"
+=== step 21: -s bash --generic_arch --generic-arch dbg xyz (rc=0)
+--- stdout
+PATH=obj/___generic_dbg_cmplr-clang-9.1_xyz:/proj/settarg:/usr/bin:/bin;
+export PATH;
+TARG=obj/___generic_dbg_cmplr-clang-9.1_xyz;
+export TARG;
+TARG_BUILD_SCENARIO=dbg;
+export TARG_BUILD_SCENARIO;
+TARG_COMPILER=cmplr/clang/9.1;
+export TARG_COMPILER;
+TARG_COMPILER_FAMILY=cmplr/clang;
+export TARG_COMPILER_FAMILY;
+TARG_EXTRA=xyz;
+export TARG_EXTRA;
+TARG_HOST=@HOST@;
+export TARG_HOST;
+TARG_MACH=_generic;
+export TARG_MACH;
+TARG_MACH_DESCRIPT=generic;
+export TARG_MACH_DESCRIPT;
+unset TARG_MPI_FAMILY;
+TARG_OS=@OS@;
+export TARG_OS;
+TARG_OS_FAMILY=Linux;
+export TARG_OS_FAMILY;
+TARG_SUMMARY=_generic_dbg_cmplr-clang-9.1_xyz;
+export TARG_SUMMARY;
+TARG_TITLE_BAR=D\ cmplrC/9.1\ xyz;
+export TARG_TITLE_BAR;
+TARG_TITLE_BAR_PAREN=\(D\ cmplrC/9.1\ xyz\);
+export TARG_TITLE_BAR_PAREN;
+_SettargTable001_=X1NldHRhcmdUYWJsZV89e2J1aWxkU2NlbmFyaW9TdGF0ZT0iZGJnIixleHRyYVQ9e3h5ej10cnVlLH0sdGFyZ0E9eyJUQVJHIiwiVEFSR19CVUlMRF9TQ0VOQVJJTyIsIlRBUkdfQ09NUElMRVIiLCJUQVJHX0NPTVBJTEVSX0ZBTUlMWSIsIlRBUkdfRVhUUkEiLCJUQVJHX0hPU1QiLCJUQVJHX01BQ0giLCJUQVJHX01BQ0hfREVTQ1JJUFQiLCJUQVJHX09TIiwiVEFSR19PU19GQU1JTFkiLCJUQVJHX1NVTU1BUlkiLCJUQVJHX1RJVExFX0JBUiIsIlRBUkdfVElUTEVfQkFSX1BBUkVOIix9LHZlcnNpb249MSx9;
+export _SettargTable001_;
+_SettargTable_Sz_=1;
+export _SettargTable_Sz_;
+--- stderr
+=== step 22: -s bash --generic_arch --destroy (rc=0)
+--- stdout
+PATH=/proj/settarg:/usr/bin:/bin;
+export PATH;
+unset TARG;
+unset TARG_BUILD_SCENARIO;
+unset TARG_COMPILER;
+unset TARG_COMPILER_FAMILY;
+unset TARG_EXTRA;
+unset TARG_HOST;
+unset TARG_MACH;
+unset TARG_MACH_DESCRIPT;
+unset TARG_MPI_FAMILY;
+unset TARG_OS;
+unset TARG_OS_FAMILY;
+unset TARG_SUMMARY;
+unset TARG_TITLE_BAR;
+TARG_TITLE_BAR_PAREN=\ ;
+export TARG_TITLE_BAR_PAREN;
+_SettargTable001_=X1NldHRhcmdUYWJsZV89e2J1aWxkU2NlbmFyaW9TdGF0ZT0iZGJnIixleHRyYVQ9e3h5ej10cnVlLH0sdGFyZ0E9eyJUQVJHIiwiVEFSR19CVUlMRF9TQ0VOQVJJTyIsIlRBUkdfQ09NUElMRVIiLCJUQVJHX0NPTVBJTEVSX0ZBTUlMWSIsIlRBUkdfRVhUUkEiLCJUQVJHX0hPU1QiLCJUQVJHX01BQ0giLCJUQVJHX01BQ0hfREVTQ1JJUFQiLCJUQVJHX01QSV9GQU1JTFkiLCJUQVJHX09TIiwiVEFSR19PU19GQU1JTFkiLCJUQVJHX1NVTU1BUlkiLCJUQVJHX1RJVExFX0JBUiIsIlRBUkdfVElUTEVfQkFSX1BBUkVOIix9LHZlcnNpb249MSx9;
+export _SettargTable001_;
+_SettargTable_Sz_=1;
+export _SettargTable_Sz_;
+--- stderr

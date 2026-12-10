@@ -1,0 +1,7 @@
+[package]
+name = "rmod_configreport"
+version = "0.1.0"
+edition = "2021"
+description = "Port of Lmod src/Configuration.lua (module --config, --miniConfig, --config_json)"
+
+[dependencies]

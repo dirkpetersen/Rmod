@@ -1,0 +1,227 @@
+
+Modules based on Lua: Version 9.5.1 2026-11-30 16:33 -06:00
+    https://lmod.readthedocs.io
+
+Description                                                Value
+-----------                                                -----
+Allow root to use Lmod (LMOD_ALLOW_ROOT_USE)               yes
+Allow TCL modulefiles (LMOD_ALLOW_TCL_FILES)               yes
+Auto swapping (LMOD_AUTO_SWAP)                             yes
+Avail Style (LMOD_AVAIL_STYLE)                             <system>
+Case Independent Sorting (LMOD_CASE_INDEPENDENT_SORTING)   no
+Colorize Lmod (LMOD_COLORIZE)                              yes
+Configuration dir (LMOD_CONFIG_DIR)                        /etc/lmod
+Disable Same Name AutoSwap (LMOD_DISABLE_NAME_AUTOSWAP)    no
+Display Extension w/ avail (LMOD_AVAIL_EXTENSIONS)         yes
+Use ~/.config dir only (LMOD_USE_DOT_CONFIG_ONLY)          no
+Downstream Module Conflicts (LMOD_DOWNSTREAM_CONFLICTS)    no
+Allow duplicate paths (LMOD_DUPLICATE_PATHS)               no
+Dynamic Spider Cache (LMOD_DYNAMIC_SPIDER_CACHE)           yes
+Require Exact Match/no defaults (LMOD_EXACT_MATCH)         no
+Export the module command (LMOD_EXPORT_MODULE)             yes
+Allow extended default (LMOD_EXTENDED_DEFAULT)             yes
+Use attached TCL over system call (LMOD_FAST_TCL_INTERP)   yes
+Is fast TCL interp available (LMOD_USING_FAST_TCL_INTERP)  no
+File ignore patterns (LMOD_FILE_IGNORE_PATTERNS)           {"%.version[-._].*", "%.modulerc[-._].*"}
+Use italic instead of dim (LMOD_HIDDEN_ITALIC)             no
+KSH Support (LMOD_KSH_SUPPORT)                             no
+Language used for err/msg/warn (LMOD_LANG)                 C
+Site message file (LMOD_SITE_MSG_FILE)                     <empty>
+LD_LIBRARY_PATH at config time (LMOD_LD_LIBRARY_PATH)      <empty>
+LD_PRELOAD at config time (LMOD_LD_PRELOAD)                <empty>
+LuaFileSystem version                                      1.9.0
+Lmod version                                               9.5.1
+Lmod branch (LMOD_BRANCH)                                  main
+lmod_config.lua location (LMOD_CONFIG_LOCATION)            no
+Lua Version                                                Lua 5.1
+LUA_CPATH                                                  @sys_lua_cpath@
+LUA_PATH                                                   @sys_lua_path@
+System lua-term (LMOD_HAVE_LUA_TERM)                       no
+Active lua-term                                            true
+Modules Auto Handling (MODULES_AUTO_HANDLING)              no
+MODULERC (LMOD_MODULERC)                                   /home/dp/gh/Rmod/src/../../etc/rc -> <empty>
+avail: Include modulepath dir (LMOD_MPATH_AVAIL)           no
+MODULEPATH_INIT (LMOD_MODULEPATH_INIT)                     @PKG@/init/.modulespath -> <empty>
+MODULEPATH_ROOT (MODULEPATH_ROOT)                          
+NAG File (LMOD_ADMIN_FILE)                                 /home/dp/gh/Rmod/src/../../etc/admin.list
+number of cache dirs                                       0
+OS Name                                                    <N/A>
+Pager (LMOD_PAGER)                                         less
+Pager Options (LMOD_PAGER_OPTS)                            -XqMREF
+Path to HashSum (LMOD_HASHSUM_PATH)                        /usr/bin/sha1sum
+Path to Lua                                                lua
+Pin Versions in restore (LMOD_PIN_VERSIONS)                no
+Pkg Class name                                             Pkg
+Lmod prefix                                                @PREFIX@
+Site controlled prefix (SITE_CONTROLLED_PREFIX)            no
+Prepend order (LMOD_PREPEND_BLOCK)                         normal
+LMOD_RC (LMOD_RC)                                          <empty>
+Redirect to stdout (LMOD_REDIRECT)                         no
+Supporting Full Settarg Use (LMOD_SETTARG_FULL_SUPPORT)    no
+User shell                                                 bash
+Site Name (LMOD_SITE_NAME)                                 <empty>
+Site Pkg location                                          standard
+SitePackage_Prepend (LMOD_SITEPACKAGE_PREPEND)             <empty>
+Ignore Cache (LMOD_IGNORE_CACHE)                           no
+Cached loads (LMOD_CACHED_LOADS)                           no
+System Default Modules (LMOD_SYSTEM_DEFAULT_MODULES)       <empty>
+System Name (LMOD_SYSTEM_NAME)                             <empty>
+SYSHOST (cluster name) (LMOD_SYSHOST)                      <empty>
+TCL Version                                                8.6.17
+Terse Decorations (LMOD_TERSE_DECORATIONS)                 yes
+User cache valid time(sec) (LMOD_ANCIENT_TIME)             86400
+Write cache after (sec) (LMOD_SHORT_TIME)                  2
+Threshold (sec) (LMOD_THRESHOLD)                           1
+Tmod find first rule (LMOD_TMOD_PATH_RULE)                 no
+Tmod prepend PATH Rule (LMOD_TMOD_PATH_RULE)               no
+Tracing (LMOD_TRACING)                                     no
+uname -a                                                   Linux CX-NZLL023800 6.18.58.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026 x86_64 GNU/Linux
+User Cache Directory                                       /home/dp/gh/Rmod/rmod_staging/configreport/tests/data/help/home/.cache/lmod
+Admin file                                                 /home/dp/gh/Rmod/src/../../etc/admin.list
+
+
+Lmod Version:     9.5.1
+Lua Version:      5.1
+Luaposix Version: 36.3
+MODULEPATH:       /home/dp/gh/Rmod/rt/help/mf
+OS Name:          <N/A>
+
+
+Changes from Default Configuration
+----------------------------------
+
+Name                         Where Set  Default      Value
+----                         ---------  -------      -----
+LFS_VERSION                  D          1.6.3        1.9.0
+LMOD_LANG                    E          en           C
+LMOD_PACKAGE_PATH            D          nil          <empty>
+LMOD_SYSTEM_DEFAULT_MODULES  D          __unknown__  <empty>
+LMOD_USING_FAST_TCL_INTERP   Other      yes          no
+
+
+Where Set -> D: default, E: environment, C: configuration
+             lmod_cfg: lmod_config.lua SitePkg: SitePackage StdPkg: StandardPackage
+             S1, S2 ... from LMOD_SITEPACKAGE_PREPEND
+             Other: Set somewhere outside of normal locations
+
+Active RC file(s):
+------------------
+/home/dp/gh/Rmod/init/lmodrc.lua
+/home/dp/gh/Rmod/rmod_staging/configreport/tests/data/help/home/.lmodrc.lua
+
+
+    --------------------------------------------------------------------------
+
+ Lmod Property Table (LMOD_RC):
+    --------------------------------------------------------------------------
+
+
+
+propT = {
+  arch = {
+    displayT = {
+      gpu = {
+        color = "red",
+        doc = "built for GPU",
+        full_color = false,
+        long = "(g)",
+        short = "(g)",
+      },
+      ["gpu:mic"] = {
+        color = "red",
+        doc = "built natively for MIC and GPU",
+        full_color = false,
+        long = "(g,m)",
+        short = "(gm)",
+      },
+      ["gpu:mic:offload"] = {
+        color = "red",
+        doc = "built natively for MIC and GPU and offload to the MIC",
+        full_color = false,
+        long = "(g,m,o)",
+        short = "(@)",
+      },
+      mic = {
+        color = "blue",
+        doc = "built for host and native MIC",
+        full_color = false,
+        long = "(m)",
+        short = "(m)",
+      },
+      ["mic:offload"] = {
+        color = "blue",
+        doc = "built for host, native MIC and offload to the MIC",
+        full_color = false,
+        long = "(m,o)",
+        short = "(*)",
+      },
+      offload = {
+        color = "blue",
+        doc = "built for offload to the MIC only",
+        full_color = false,
+        long = "(o)",
+        short = "(o)",
+      },
+    },
+    validT = {
+      gpu = 1,
+      mic = 1,
+      offload = 1,
+    },
+  },
+  lmod = {
+    displayT = {
+      sticky = {
+        color = "red",
+        doc = "Module is Sticky, requires --force to unload or purge",
+        long = "(S)",
+        short = "(S)",
+      },
+    },
+    validT = {
+      sticky = 1,
+    },
+  },
+  state = {
+    displayT = {
+      experimental = {
+        color = "blue",
+        doc = "Experimental",
+        long = "(E)",
+        short = "(E)",
+      },
+      obsolete = {
+        color = "red",
+        doc = "Obsolete",
+        long = "(O)",
+        short = "(O)",
+      },
+      testing = {
+        color = "green",
+        doc = "Testing",
+        long = "(T)",
+        short = "(T)",
+      },
+    },
+    validT = {
+      experimental = 1,
+      obsolete = 1,
+      testing = 1,
+    },
+  },
+  status = {
+    displayT = {
+      active = {
+        color = "yellow",
+        doc = "Module is loaded",
+        long = "(L)",
+        short = "(L)",
+      },
+    },
+    validT = {
+      active = 1,
+    },
+  },
+}
+
+

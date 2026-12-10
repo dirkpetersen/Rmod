@@ -1,0 +1,8 @@
+[package]
+name = "rmod_markdown"
+version = "0.1.0"
+edition = "2021"
+description = "Rust port of Lmod MarkdownDetector.lua and MarkdownProcessor.lua"
+license = "MIT"
+
+[dependencies]

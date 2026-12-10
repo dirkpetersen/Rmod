@@ -1,0 +1,234 @@
+=== step 1: ProjectDIR/rt/sh_to_mf/tstScript.sh
+append_path("LD_LIBRARY_PATH","/abc/def")
+append_path("LD_LIBRARY_PATH","/def/qrst")
+setenv("MY_NAME","tstScript.sh")
+setenv("PTH","ProjectDIR/rt/sh_to_mf/bin:/usr/bin:/bin:ProjectDIR/rt/sh_to_mf/sbin")
+setenv("TST_SCRIPT","1")
+set_alias("fooAlias","foobin -q -l")
+set_shell_function("banner"," \
+    local str=\"$1\";\
+    local RED='[1;31m';\
+    local NONE='[0m';\
+    echo \"${RED}${str}${NONE}\"\
+","")
+set_shell_function("fooFunc"," \
+    echo \"arg1: $1\"\
+","")
+set_shell_function("junk"," \
+    if [ -n \"${ZSH_VERSION:-}\" ]; then\
+        \\echo \"junk\";\
+    fi\
+","")
+set_shell_function("my_help"," \
+    echo \"do not forget \\\"foo\\\"\"\
+","")
+set_shell_function("save_args"," \
+    for arg in \"$@\";\
+    do\
+        printf \"%s\\n\" \"$arg\" | sed -e \"s/'/'\\\\\\\\''/g\" -e \"1s/^/'/\" -e \"\\$s/\\$/' \\\\\\\\/\";\
+    done;\
+    echo \" \"\
+","")
+complete("bash","XyZ123","-F _xyz123")
+rc=0
+=== step 2: --to TCL ProjectDIR/rt/sh_to_mf/tstScript.sh
+#%Module
+append-path LD_LIBRARY_PATH {/abc/def}
+append-path LD_LIBRARY_PATH {/def/qrst}
+setenv MY_NAME {tstScript.sh}
+setenv PTH {ProjectDIR/rt/sh_to_mf/bin:/usr/bin:/bin:ProjectDIR/rt/sh_to_mf/sbin}
+setenv TST_SCRIPT {1}
+set-alias fooAlias {foobin -q -l}
+set-function banner { 
+    local str="$1";
+    local RED='[1;31m';
+    local NONE='[0m';
+    echo "${RED}${str}${NONE}"
+}
+set-function fooFunc { 
+    echo "arg1: $1"
+}
+set-function junk { 
+    if [ -n "${ZSH_VERSION:-}" ]; then
+        \echo "junk";
+    fi
+}
+set-function my_help { 
+    echo "do not forget \"foo\""
+}
+set-function save_args { 
+    for arg in "$@";
+    do
+        printf "%s\n" "$arg" | sed -e "s/'/'\\\\''/g" -e "1s/^/'/" -e "\$s/\$/' \\\\/";
+    done;
+    echo " "
+}
+complete bash XyZ123 {-F _xyz123}
+rc=0
+=== step 3: ProjectDIR/rt/sh_to_mf/path_both_ends.sh
+prepend_path("PATH","/scratch1/projects/compilers/intel20u0/debugger_2020/gdb/intel64/bin")
+prepend_path("PATH","/scratch1/projects/compilers/intel20u0/compilers_and_libraries_2020.0.166/linux/mpi/intel64/bin")
+prepend_path("PATH","/scratch1/projects/compilers/intel20u0/compilers_and_libraries_2020.0.166/linux/mpi/intel64/libfabric/bin")
+prepend_path("PATH","/scratch1/projects/compilers/intel20u0/compilers_and_libraries_2020.0.166/linux/bin")
+prepend_path("PATH","/scratch1/projects/compilers/intel20u0/compilers_and_libraries_2020.0.166/linux/bin/intel64")
+prepend_path("PATH","/scratch1/projects/compilers/intel20u0/parallel_studio_xe_2020.0.088/bin/intel64")
+prepend_path("PATH","/scratch1/projects/compilers/intel20u0/itac/2020.0.015/intel64/bin")
+prepend_path("PATH","/scratch1/projects/compilers/intel20u0/itac/2020.0.015/intel64/bin")
+prepend_path("PATH","/scratch1/projects/compilers/intel20u0/parallel_studio_xe_2020/bin64")
+prepend_path("PATH","/scratch1/projects/compilers/intel20u0/parallel_studio_xe_2020/bin64")
+prepend_path("PATH","/scratch1/projects/compilers/intel20u0/parallel_studio_xe_2020/bin64")
+prepend_path("PATH","/scratch1/projects/compilers/intel20u0/intelpython3/condabin")
+prepend_path("PATH","/scratch1/projects/compilers/intel20u0/intelpython3/bin")
+append_path("PATH","/scratch1/projects/compilers/intel20u0/parallel_studio_xe_2020.0.088/bin")
+rc=0
+=== step 4: --from csh ProjectDIR/rt/sh_to_mf/cshScript.csh
+setenv("FOO_BAR","1")
+setenv("TST_SCRIPT","tst_script")
+set_alias("fB","ls -aFC")
+set_alias("fooBar","ls -aFC")
+rc=0
+=== step 5: ProjectDIR/rt/sh_to_mf/broken.sh
+rc=1
+=== step 6: ProjectDIR/rt/sh_to_mf/unalias.sh
+rc=1
+=== step 7: ProjectDIR/rt/sh_to_mf/spack_foo.sh
+set_shell_function("_some_spack_func"," \
+    echo \"_some_spack_func\"\
+","")
+export_shell_function("_some_spack_func")
+rc=0
+=== step 8: ProjectDIR/rt/sh_to_mf/tst2.sh
+prepend_path("LD_LIBRARY_PATH","foo")
+rc=0
+=== step 9: -o OutDIR/A_1.0 --to TCL ProjectDIR/rt/sh_to_mf/tstScript.sh
+rc=0
+#%Module
+append-path LD_LIBRARY_PATH {/abc/def}
+append-path LD_LIBRARY_PATH {/def/qrst}
+setenv MY_NAME {tstScript.sh}
+setenv PTH {ProjectDIR/rt/sh_to_mf/bin:/usr/bin:/bin:ProjectDIR/rt/sh_to_mf/sbin}
+setenv TST_SCRIPT {1}
+set-alias fooAlias {foobin -q -l}
+set-function banner { 
+    local str="$1";
+    local RED='[1;31m';
+    local NONE='[0m';
+    echo "${RED}${str}${NONE}"
+}
+set-function fooFunc { 
+    echo "arg1: $1"
+}
+set-function junk { 
+    if [ -n "${ZSH_VERSION:-}" ]; then
+        \echo "junk";
+    fi
+}
+set-function my_help { 
+    echo "do not forget \"foo\""
+}
+set-function save_args { 
+    for arg in "$@";
+    do
+        printf "%s\n" "$arg" | sed -e "s/'/'\\\\''/g" -e "1s/^/'/" -e "\$s/\$/' \\\\/";
+    done;
+    echo " "
+}
+complete bash XyZ123 {-F _xyz123}
+=== step 10: --cleanEnv ProjectDIR/rt/sh_to_mf/tst2.sh
+prepend_path("LD_LIBRARY_PATH","foo")
+rc=0
+=== step 11: ProjectDIR/rt/sh_to_mf/second.sh arg1 arg 2
+setenv("SECOND","FOO_BAR")
+rc=0
+=== step 12: --to=tcl ProjectDIR/rt/sh_to_mf/tst2.sh
+#%Module
+prepend-path LD_LIBRARY_PATH {foo}
+rc=0
+=== step 13: --help
+Usage: Usage: $LMOD_DIR/sh_to_modulefile [options] bash_shell_script [script_options]
+
+Options:
+  -D                       Program tracing written to stderr
+  --saveEnv=saveEnvFn      Internal use only
+  --cleanEnv               Create a sterile user environment before analyzing
+  -o outFn --output=outFn  output modulefile
+  --to=style               Output style: either TCL or Lua. (default: Lua)
+  --from=inStyle           Input style: either bash or csh. (default: bash)
+  -h -? --help             Show this help message and exit
+  --version                Output version info and exit
+rc=0
+=== step 14: --version
+0.0
+rc=0
+=== step 15: --bogus ProjectDIR/rt/sh_to_mf/second.sh
+setenv("SECOND","FOO_BAR")
+rc=0
+=== step 16: --to
+rc=1
+=== step 17: ProjectDIR/rt/sh_to_mf/second.sh
+rc=1
+=== step 18: ProjectDIR/rmod_staging/sh2mf/tests/scripts/edge.sh
+setenv("BRK","a[b]c \"q\" \\d")
+setenv("CR_VAL","x\
+y")
+setenv("EMPTY","")
+setenv("NL_START","starts with a newline")
+prepend_path("PATH","/opt/a/b/c")
+append_path("PATH","")
+append_path("PATH","/opt/z")
+set_alias("it","echo it'\\''s")
+set_alias("plain","ls")
+set_shell_function("fn2"," \
+    echo two\
+","")
+set_shell_function("my-func"," \
+    echo dash\
+","")
+complete("bash","bar","-o default -F _foo foo-")
+complete("bash","baz","-W 'a b'")
+export_shell_function("fn2")
+rc=0
+=== step 19: --to TCL ProjectDIR/rmod_staging/sh2mf/tests/scripts/edge.sh
+#%Module
+setenv BRK {a[b]c "q" \d}
+setenv CR_VAL {x
+y}
+setenv EMPTY {}
+setenv NL_START {starts with a newline}
+prepend-path PATH {/opt/a/b/c}
+append-path PATH {}
+append-path PATH {/opt/z}
+set-alias it {echo it'\''s}
+set-alias plain {ls}
+set-function fn2 { 
+    echo two
+}
+set-function my-func { 
+    echo dash
+}
+complete bash bar {-o default -F _foo foo-}
+complete bash baz {-W 'a b'}
+
+rc=0
+=== step 20: --from tcsh ProjectDIR/rmod_staging/sh2mf/tests/scripts/edge.csh
+setenv("P2","/x:/usr/bin:/bin:/y")
+set_alias("pp","cd /tmp; ls")
+set_alias("q","echo \"x\"")
+rc=0
+=== step 21: --from ksh ProjectDIR/rt/ksh_to_mf/script.ksh
+prepend_path("PATH","ProjectDIR/rt/ksh_to_mf/sbin")
+prepend_path("PATH","ProjectDIR/rt/ksh_to_mf/bin")
+setenv("_AST_FEATURES","UNIVERSE - ucb")
+set_alias("fooAlias","echo foobin -q -l")
+set_shell_function("fooFunc","\
+  echo \"arg1: $1\"\
+","")
+rc=0
+=== step 22: --from zsh ProjectDIR/rt/zsh_to_mf/tstScript.zsh
+prepend_path("PATH","ProjectDIR/rt/zsh_to_mf/bin")
+append_path("PATH","ProjectDIR/rt/zsh_to_mf/sbin")
+set_alias("fooAlias","foobin -q -l")
+set_shell_function("fooFunc","\
+	echo \"arg1: $1\"\
+","")
+rc=0

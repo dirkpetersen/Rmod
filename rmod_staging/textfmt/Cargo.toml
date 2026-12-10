@@ -1,0 +1,7 @@
+[package]
+name = "rmod_textfmt"
+version = "0.1.0"
+edition = "2021"
+description = "Lmod text output helpers (ColumnTable, BeautifulTbl, TermWidth, colorize, pager, Banner) ported to Rust"
+
+[dependencies]

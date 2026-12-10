@@ -1,0 +1,55 @@
+=== step 1: ProjectDIR/rt/sh_to_mf/tstScript.sh
+=== step 2: --to TCL ProjectDIR/rt/sh_to_mf/tstScript.sh
+=== step 3: ProjectDIR/rt/sh_to_mf/path_both_ends.sh
+=== step 4: --from csh ProjectDIR/rt/sh_to_mf/cshScript.csh
+=== step 5: ProjectDIR/rt/sh_to_mf/broken.sh
+Error found in sourcing script "ProjectDIR/rt/sh_to_mf/broken.sh": 
+ProjectDIR/rt/sh_to_mf/broken.sh: line 3: fooBar: command not found
+
+If this is a bash script please try:
+  $ set -exv; . ProjectDIR/rt/sh_to_mf/broken.sh
+See https://lmod.readthedocs.io/en/latest/260_sh_to_modulefile.html for details.
+
+=== step 6: ProjectDIR/rt/sh_to_mf/unalias.sh
+Error found in sourcing script "ProjectDIR/rt/sh_to_mf/unalias.sh": 
+
+If this is a bash script please try:
+  $ set -exv; . ProjectDIR/rt/sh_to_mf/unalias.sh
+See https://lmod.readthedocs.io/en/latest/260_sh_to_modulefile.html for details.
+
+=== step 7: ProjectDIR/rt/sh_to_mf/spack_foo.sh
+=== step 8: ProjectDIR/rt/sh_to_mf/tst2.sh
+=== step 9: -o OutDIR/A_1.0 --to TCL ProjectDIR/rt/sh_to_mf/tstScript.sh
+=== step 10: --cleanEnv ProjectDIR/rt/sh_to_mf/tst2.sh
+=== step 11: ProjectDIR/rt/sh_to_mf/second.sh arg1 arg 2
+=== step 12: --to=tcl ProjectDIR/rt/sh_to_mf/tst2.sh
+=== step 13: --help
+=== step 14: --version
+=== step 15: --bogus ProjectDIR/rt/sh_to_mf/second.sh
+Unknown Option: "bogus"
+
+Usage: $LMOD_DIR/sh_to_modulefile [options] bash_shell_script [script_options]
+=== step 16: --to
+No value given for option: "to"
+
+Usage: $LMOD_DIR/sh_to_modulefile [options] bash_shell_script [script_options]
+Error found in sourcing script "": 
+/usr/bin/bash: line 1: .: filename argument required
+.: usage: . [-p path] filename [arguments]
+
+If this is a bash script please try:
+  $ set -exv; . 
+See https://lmod.readthedocs.io/en/latest/260_sh_to_modulefile.html for details.
+
+=== step 17: ProjectDIR/rt/sh_to_mf/second.sh
+sh: 1: unknown_path_for_bash: not found
+Error found in sourcing script "ProjectDIR/rt/sh_to_mf/second.sh": nil
+If this is a bash script please try:
+  $ set -exv; . ProjectDIR/rt/sh_to_mf/second.sh
+See https://lmod.readthedocs.io/en/latest/260_sh_to_modulefile.html for details.
+
+=== step 18: ProjectDIR/rmod_staging/sh2mf/tests/scripts/edge.sh
+=== step 19: --to TCL ProjectDIR/rmod_staging/sh2mf/tests/scripts/edge.sh
+=== step 20: --from tcsh ProjectDIR/rmod_staging/sh2mf/tests/scripts/edge.csh
+=== step 21: --from ksh ProjectDIR/rt/ksh_to_mf/script.ksh
+=== step 22: --from zsh ProjectDIR/rt/zsh_to_mf/tstScript.zsh

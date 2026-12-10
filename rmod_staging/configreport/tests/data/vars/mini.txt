@@ -1,0 +1,44 @@
+
+Modules based on Lua: Version 9.5.1 2026-11-30 16:33 -06:00
+    https://lmod.readthedocs.io
+
+Lmod Version:     9.5.1
+Lua Version:      5.1
+Luaposix Version: 36.3
+MODULEPATH:       /a:/b
+OS Name:          <N/A>
+
+
+Changes from Default Configuration
+----------------------------------
+
+Name                           Where Set  Default                                             Value
+----                           ---------  -------                                             -----
+LFS_VERSION                    D          1.6.3                                               1.9.0
+LMOD_ADMIN_FILE                E          /home/dp/gh/Rmod/src/../../etc/admin.list           /no/admin
+LMOD_ALLOW_TCL_MFILES          E          yes                                                 no
+LMOD_ANCIENT_TIME              E          86400                                               3600.5
+LMOD_AVAIL_STYLE               E          <system>                                            grouped:system
+LMOD_CASE_INDEPENDENT_SORTING  E          no                                                  yes
+LMOD_COLORIZE                  E          yes                                                 no
+LMOD_FILE_IGNORE_PATTERNS      E          {[=[%.version[-._].*]=], [=[%.modulerc[-._].*]=],}  {"%.foo", [=[[x]bar]=],}
+LMOD_LANG                      E          en                                                  C
+LMOD_LD_LIBRARY_PATH           E          false                                               /opt/lib
+LMOD_MODULERC                  E          /home/dp/gh/Rmod/src/../../etc/rc                   /no/such/rc
+LMOD_PACKAGE_PATH              D          nil                                                 <empty>
+LMOD_PAGER                     E          less                                                none
+LMOD_RC                        E                                                              /home/dp/gh/Rmod/rmod_staging/configreport/tests/data/sc_lmodrc.lua
+LMOD_SHORT_TIME                E          2                                                   5
+LMOD_SITE_MSG_FILE             E          false                                               /m.lua
+LMOD_SITE_NAME                 E          false                                               TACC
+LMOD_SYSHOST                   E          false                                               frontera
+LMOD_SYSTEM_DEFAULT_MODULES    E          __unknown__                                         StdEnv
+LMOD_SYSTEM_NAME               E          false                                               sys1
+LMOD_TCLSH                     E          tclsh                                               /bin/false
+LMOD_USING_FAST_TCL_INTERP     Other      yes                                                 no
+
+
+Where Set -> D: default, E: environment, C: configuration
+             lmod_cfg: lmod_config.lua SitePkg: SitePackage StdPkg: StandardPackage
+             S1, S2 ... from LMOD_SITEPACKAGE_PREPEND
+             Other: Set somewhere outside of normal locations
