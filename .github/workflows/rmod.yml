@@ -36,6 +36,7 @@ jobs:
       - name: show output of failed tests
         if: ${{ failure() }}
         run: |
+          set +e  # diff exits 1 when the files differ
           for f in rt/*/t1/*/test.failed; do
             [ -e "$f" ] || continue
             d=`dirname $f`
