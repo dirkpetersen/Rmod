@@ -153,8 +153,7 @@ fn gather() -> ConfigInput {
                 name: k.clone(),
                 kind: e.kind.clone(),
                 value: Some(e.value.clone().unwrap_or(LVal::Bool(false))),
-                // shortcut: Rust Cosmic stores nil and false both as None; "false" is shown, Lua may show "nil".
-                default: Some(e.default.clone().unwrap_or(LVal::Bool(false))),
+                default: if e.default_nil { None } else { Some(e.default.clone().unwrap_or(LVal::Bool(false))) },
                 is_num: e.is_num,
             })
             .collect()

@@ -251,12 +251,13 @@ fn l_load_me(entry_t: EntryT, full_name: &str, vv: &mut LTbl, mt: &mut MT, m_lis
         report_err: false,
         forbidden_t: LTbl::new(),
     });
-    *vv = master_tbl().borrow_mut().module_stack.last_mut().map(|e| std::mem::take(&mut e.module_t)).unwrap_or_default();
     let mut t = LTbl::new();
     t.insert("fn".into(), fn_.into());
     t.insert("modFullName".into(), full_name.into());
     t.insert("sn".into(), sn.clone().into());
     hook::apply("load_spider", &[lua_tbl(&t)]);
+    // Lua shares moduleT with the stack entry, so the hook's add_property lands in vv too.
+    *vv = master_tbl().borrow_mut().module_stack.last_mut().map(|e| std::mem::take(&mut e.module_t)).unwrap_or_default();
     mt.set_status(&sn, "active");
     reset_env();
 }

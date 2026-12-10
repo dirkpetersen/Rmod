@@ -162,6 +162,11 @@ runCoreBase ()
 # runs as lmod through that link. Other Lua scripts (proj_mgmt/chkJson)
 # still run under Lua. The step headers still show the Lua command, so the
 # gold files stay the same. Unset: run "$@" unchanged.
+#
+# Init files that a tdesc points at Lmod (python, perl, cmake) run
+# "lua .../src/lmod.in.lua"; rt/rmod_shim/lua sends these to RMOD_BIN.
+# Cleanup.lua removes this dir from paths in the output.
+[ -n "${RMOD_BIN:-}" ] && pathmunge $projectDir/rt/rmod_shim
 rmodRun ()
 {
    if [ -n "${RMOD_BIN:-}" ] && { [ "$1" = "$LUA_EXEC" ] || [ "$1" = lua ]; }; then
@@ -171,6 +176,11 @@ rmodRun ()
          [ "$sub" = ml_cmd ] && sub=ml
          shift 2
          "$RMOD_BIN" $sub "$@"
+         return
+      elif [ "$sub" = testFileOps.lua ]; then
+         # proj_mgmt/testFileOps.lua tests tools/fileOps.lua; rmod has a port
+         shift 2
+         "$RMOD_BIN" testFileOps "$@"
          return
       elif [ "$2" -ef "$RMOD_BIN" ]; then
          local link=$2

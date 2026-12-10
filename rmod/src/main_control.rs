@@ -1434,12 +1434,9 @@ pub fn register_admin_msg(_mc: &dyn MainControl, m_a: &[MRef]) {
 }
 
 /// MainControl.loaded_modules.
-pub fn loaded_modules(_mc: &dyn MainControl) -> Vec<String> {
+pub fn loaded_modules(_mc: &dyn MainControl) -> Vec<crate::mt::ListEntry> {
     dbg::start(&["MainControl::loaded_modules()"]);
-    let a = match frame_mt().borrow().list("fullName", "active") {
-        ListResult::Names(a) => a,
-        ListResult::Entries(e) => e.into_iter().map(|e| e.full_name).collect(),
-    };
+    let a = crate::hub::entries(frame_mt().borrow().list("fullName", "active"));
     dbg::fini("MainControl::loaded_modules");
     a
 }
