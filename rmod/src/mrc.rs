@@ -916,7 +916,10 @@ impl MRC {
         dbg::fini("MRC:applyWeights");
     }
     /// MRC:set_display_mode(kind)
+    /// Every Lua caller does `MRC:singleton():set_display_mode(..)`, so build the
+    /// singleton here (reads the rc files, sets s_Show_HiddenT).
     pub fn set_display_mode(kind: &str) {
+        Self::singleton();
         S_DISPLAY_MODE.with(|m| *m.borrow_mut() = Some(kind.to_string()));
     }
     /// MRC:sane_show_hidden(): set of show-hidden modes.
@@ -986,7 +989,7 @@ pub(crate) fn test_setup(show_hidden: &str, mode: &str) {
     S_EPOCH.with(|e| *e.borrow_mut() = Some(1_700_000_000));
     let t = BTreeMap::from([(show_hidden.to_string(), true)]);
     S_SHOW_HIDDEN_T.with(|s| *s.borrow_mut() = Some(t));
-    MRC::set_display_mode(mode);
+    S_DISPLAY_MODE.with(|m| *m.borrow_mut() = Some(mode.to_string()));
 }
 
 #[cfg(test)]
