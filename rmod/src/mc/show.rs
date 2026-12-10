@@ -32,8 +32,7 @@ fn s(v: &str) -> Option<LVal> {
 
 /// `A[#A+1] = ShowCmdA(name, mA)`
 pub(crate) fn show_a(name: &str, m_a: &[MRef]) -> Vec<bool> {
-    let copies: Vec<_> = m_a.iter().map(|m| m.borrow().clone()).collect();
-    show_results_push(show_cmd_a(name, &copies));
+    show_results_push(show_cmd_a(name, m_a));
     Vec::new()
 }
 

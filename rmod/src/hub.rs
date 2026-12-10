@@ -431,16 +431,18 @@ fn l_avail_row_from_entry(
     let result_a = if is_virtual {
         vec![full_name.clone()]
     } else {
-        let mut mod_t = LTbl::new();
-        mod_t.insert("sn".into(), sn.into());
-        mod_t.insert("fullName".into(), full_name.clone().into());
-        mod_t.insert("fn".into(), fn_.into());
-        mod_t.insert("mpath".into(), mpath.into());
+        let mod_t = crate::mrc::ModT {
+            full_name: full_name.clone(),
+            sn: sn.to_string(),
+            fn_: Some(fn_.to_string()),
+            mpath: Some(mpath.to_string()),
+            ..Default::default()
+        };
         let prop_t = entry.get(&"propT".into()).and_then(|v| v.as_tbl()).cloned();
-        let forb = entry.get(&"forbiddenT".into()).and_then(|v| v.as_tbl()).cloned();
+        let forb = entry.get(&"forbiddenT".into()).and_then(|v| v.as_tbl()).map(crate::mt::forbidden_t_from);
         let mt_b = mt.borrow();
         let mrc_b = mrc.borrow();
-        utils::colorize_prop_a("short", &mt_b, &mod_t, &mrc_b, prop_t.as_ref(), legend_t, forb.as_ref())
+        utils::colorize_prop_a("short", &mt_b, &mod_t, None, &mrc_b, prop_t.as_ref(), legend_t, forb.as_ref())
     };
     let mut c = vec!["  ".to_string()];
     c.extend(result_a);

@@ -1317,7 +1317,7 @@ pub fn unload(_mc: &dyn MainControl, m_a: &[MRef]) -> Vec<bool> {
     unregister_user_loads(m_a, false);
     let aa = Hub::singleton().borrow().unload(m_a);
     dbg::fini("MainControl:unload");
-    aa.iter().map(Option::is_some).collect()
+    aa
 }
 
 /// MainControl.build_unload (None never: returns build("unload")).

@@ -188,7 +188,7 @@ fn module_kind_t_to(m: &ModuleKindT) -> LTbl {
     }
     t
 }
-fn forbidden_t_from(t: &LTbl) -> ForbiddenT {
+pub fn forbidden_t_from(t: &LTbl) -> ForbiddenT {
     ForbiddenT {
         forbidden_state: t_str(t, "forbiddenState").unwrap_or_default(),
         message: t_str(t, "message"),
@@ -900,16 +900,22 @@ impl MT {
             lmod_error(&[("msg", "e_No_Mod_Entry"), ("routine", "MT:list_w_property()"), ("name", sn)]);
             return Vec::new();
         };
-        let mut mod_t = LTbl::new();
-        put(&mut mod_t, "fullName", entry.full_name.as_str());
-        if let Some(o) = &entry.orig_user_name {
-            put(&mut mod_t, "origUserName", o.as_str());
-        }
-        put(&mut mod_t, "sn", sn);
-        put(&mut mod_t, "fn", entry.fn_.as_str());
-        let forbidden_t = entry.forbidden_t.as_ref().map(forbidden_t_to);
-        let mut result_a =
-            crate::utils::colorize_prop_a(style, self, &mod_t, &mrc.borrow(), Some(&entry.prop_t), legend_t, forbidden_t.as_ref());
+        let mod_t = crate::mrc::ModT {
+            full_name: entry.full_name.clone(),
+            sn: sn.to_string(),
+            fn_: Some(entry.fn_.clone()),
+            ..Default::default()
+        };
+        let mut result_a = crate::utils::colorize_prop_a(
+            style,
+            self,
+            &mod_t,
+            entry.orig_user_name.as_deref(),
+            &mrc.borrow(),
+            Some(&entry.prop_t),
+            legend_t,
+            entry.forbidden_t.as_ref(),
+        );
         dbg::print(&[
             "resultA: ",
             result_a.first().map_or("nil", |s| s.as_str()),
