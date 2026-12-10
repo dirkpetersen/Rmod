@@ -57,6 +57,17 @@ fn spider_setenv_bool_leaves_mcp_spider() {
     assert!(!out.contains("false"), "{out}");
 }
 
+/// Finding 14: the setenv error ends the modulefile, so a later extensions("a")
+/// is not seen: spider lists only a/1.
+#[test]
+fn spider_stops_at_setenv_bool() {
+    let d = tree("ext", &[("mf/x/1.0.lua", "setenv(\"X\", true) extensions(\"a\")\n"), ("mf/y/1.0.lua", "extensions(\"a/1\")\n")]);
+    let mp = d.join("mf");
+    let (_, err, rc) = lmod(&d, &[("MODULEPATH", mp.to_str().unwrap())], &["spider"]);
+    assert_eq!(rc, 0, "{err}");
+    assert!(err.contains("  a: a/1 (E)\n"), "{err}");
+}
+
 /// Finding 7: computeHashSum makes its temp file like os.tmpname (O_EXCL), quotes
 /// its path for the shell, and removes it.
 #[test]
