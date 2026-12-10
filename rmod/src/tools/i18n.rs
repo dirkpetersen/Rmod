@@ -29,7 +29,7 @@ pub fn msg_args(kv: &[(&str, LVal)]) -> LTbl {
 /// `i18n.loadFile(path)`: run the file and merge its table.
 pub fn load_file(path: &str) -> Result<(), String> {
     let lua = crate::lua::host::new_lua();
-    let src = std::fs::read(path).map_err(|e| format!("{path}: {e}"))?;
+    let src = crate::utils::read_lua_file(path).map_err(|e| format!("{path}: {e}"))?;
     let v: omnilua::Value = lua.load(src).set_name(format!("@{path}")).eval().map_err(|e| e.to_string())?;
     let Some(LVal::Tbl(t)) = crate::lua::bridge::to_lval(&v) else { return Err(format!("{path}: no table")) };
     STORE.with(|s| {

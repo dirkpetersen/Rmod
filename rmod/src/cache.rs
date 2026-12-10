@@ -205,7 +205,7 @@ fn l_new(t: CacheOpts) -> Cache {
 
 /// Run one cache file; Err for a file that does not load (Lua loadfile nil).
 fn read_lua_cache_file(path: &str) -> Result<(Option<LTbl>, Option<LTbl>, Option<LTbl>), String> {
-    let code = std::fs::read(path).map_err(|e| e.to_string())?;
+    let code = crate::utils::read_lua_file(path).map_err(|e| e.to_string())?;
     with_lua(|lua| {
         let env = lua.create_table().map_err(|e| e.to_string())?;
         lua.load(code).set_name(format!("@{path}")).set_environment(env.clone()).exec().map_err(|e| e.to_string())?;
