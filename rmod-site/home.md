@@ -1,5 +1,7 @@
 # Rmod: environment modules in Rust
 
+![Rmod: Lmod environment modules, ported to Rust](assets/banner.svg)
+
 Rmod is a port of [Lmod](https://github.com/TACC/Lmod) to Rust. Rmod
 0.9.5.1 follows Lmod 9.5.1. It is a drop-in replacement for Lmod:
 

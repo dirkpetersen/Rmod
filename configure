@@ -5748,7 +5748,7 @@ fi
 
 
 if test -z "$RMOD_BIN" ; then
-  # Extract the first word of "cargo", so it can be a program name with args.
+    # Extract the first word of "cargo", so it can be a program name with args.
 set dummy cargo; ac_word=$2
 { printf "%s\n" "$as_me:${as_lineno-$LINENO}: checking for $ac_word" >&5
 printf %s "checking for $ac_word... " >&6; }
@@ -5762,7 +5762,8 @@ else case e in #(
   ;;
   *)
   as_save_IFS=$IFS; IFS=$PATH_SEPARATOR
-for as_dir in $PATH
+as_dummy="$PATH:$HOME/.cargo/bin"
+for as_dir in $as_dummy
 do
   IFS=$as_save_IFS
   case $as_dir in #(((

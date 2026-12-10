@@ -958,7 +958,8 @@ AC_ARG_WITH(rmodBin,
 
 AC_SUBST(PATH_TO_CARGO)
 if test -z "$RMOD_BIN" ; then
-  AC_PATH_PROG(PATH_TO_CARGO, cargo, "")
+  dnl rustup puts cargo in ~/.cargo/bin, which is often not in PATH (sudo, tm)
+  AC_PATH_PROG(PATH_TO_CARGO, cargo, "", [$PATH:$HOME/.cargo/bin])
   if test -z "$PATH_TO_CARGO" ; then
     echo 'The program "cargo" (Rust) must be in your path, or use --with-rmodBin=<path>'
     rm -f makefile

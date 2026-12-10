@@ -1,5 +1,18 @@
 # Rmod
 
+<p align="center">
+  <img src="rmod-site/assets/banner.svg" alt="Rmod: Lmod environment modules, ported to Rust" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/dirkpetersen/Rmod/releases/latest"><img alt="Release" src="https://img.shields.io/github/v/release/dirkpetersen/Rmod?color=d4572a"></a>
+  <a href="https://github.com/dirkpetersen/Rmod/actions/workflows/rmod.yml"><img alt="Tests" src="https://github.com/dirkpetersen/Rmod/actions/workflows/rmod.yml/badge.svg?branch=Rmod"></a>
+  <a href="https://dirkpetersen.github.io/Rmod/"><img alt="Documentation" src="https://img.shields.io/badge/docs-dirkpetersen.github.io%2FRmod-556273"></a>
+  <a href="License"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-3b4656"></a>
+</p>
+
+**Documentation:** <https://dirkpetersen.github.io/Rmod/>
+
 Rmod is Lmod written in Rust. Rmod 0.9.5.1 tracks the behavior of
 Lmod 9.5.1. Rmod is a drop-in replacement for Lmod:
 

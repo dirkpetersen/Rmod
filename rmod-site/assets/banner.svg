@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-labelledby="t d">
+  <title id="t">Rmod</title>
+  <desc id="d">Rmod: Lmod environment modules, ported to Rust. One binary, no Lua needed.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#14181f"/>
+      <stop offset="0.6" stop-color="#1d2430"/>
+      <stop offset="1" stop-color="#2a1a14"/>
+    </linearGradient>
+    <linearGradient id="rust" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f5a15b"/>
+      <stop offset="1" stop-color="#d4572a"/>
+    </linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#ffffff" stroke-opacity="0.04"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="300" rx="18" fill="url(#bg)"/>
+  <rect width="1200" height="300" rx="18" fill="url(#grid)"/>
+  <!-- module stack: layers being loaded -->
+  <g transform="translate(90 62)">
+    <rect x="0" y="128" width="190" height="40" rx="9" fill="#3b4656"/>
+    <rect x="0" y="80" width="190" height="40" rx="9" fill="#556273"/>
+    <rect x="0" y="32" width="190" height="40" rx="9" fill="url(#rust)"/>
+    <rect x="24" y="-16" width="142" height="40" rx="9" fill="none" stroke="#f5a15b" stroke-width="3" stroke-dasharray="8 7"/>
+    <path d="M95 -50v24m-10 -10l10 10l10 -10" fill="none" stroke="#f5a15b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="17" fill="#e8ecf1">
+      <text x="16" y="58">gcc/14</text>
+      <text x="16" y="106">openmpi/5</text>
+      <text x="16" y="154">python/3.13</text>
+    </g>
+  </g>
+  <g font-family="Inter, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="350" y="138" font-size="92" font-weight="800" fill="#f4f6f8" letter-spacing="-2">R<tspan fill="url(#rust)">mod</tspan></text>
+    <text x="354" y="184" font-size="28" fill="#c9d1db">Lmod environment modules, ported to Rust</text>
+    <g font-size="17" fill="#e8ecf1">
+      <rect x="354" y="210" width="128" height="34" rx="17" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.15"/>
+      <text x="418" y="232" text-anchor="middle">drop-in</text>
+      <rect x="494" y="210" width="140" height="34" rx="17" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.15"/>
+      <text x="564" y="232" text-anchor="middle">one binary</text>
+      <rect x="646" y="210" width="160" height="34" rx="17" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.15"/>
+      <text x="726" y="232" text-anchor="middle">no Lua needed</text>
+      <rect x="818" y="210" width="196" height="34" rx="17" fill="#ffffff" fill-opacity="0.08" stroke="#ffffff" stroke-opacity="0.15"/>
+      <text x="916" y="232" text-anchor="middle">Lua + TCL modulefiles</text>
+    </g>
+  </g>
+  <text x="1150" y="276" text-anchor="end" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="15" fill="#8792a2">$ module load gcc openmpi python</text>
+</svg>

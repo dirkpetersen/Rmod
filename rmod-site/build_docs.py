@@ -161,8 +161,10 @@ def main():
     (OUT / "index.md").write_text(home.replace("@OVERVIEW@", index_overview(index_text, labels, titles)), encoding="utf-8")
     readme = (HERE.parent / "README.md").read_text(encoding="utf-8")
     readme = readme.split("\n## License", 1)[0].replace("# Rmod\n", "# About Rmod\n", 1)
+    readme = readme.replace('src="rmod-site/assets/', 'src="assets/').replace('href="License"', 'href="https://github.com/dirkpetersen/Rmod/blob/Rmod/License"')
     (OUT / "rmod.md").write_text(readme, encoding="utf-8")
     shutil.copytree(SRC / "_static", OUT / "_static")
+    shutil.copytree(HERE / "assets", OUT / "assets")
 
     # pandoc drops a label that sits on a page title: link to the page then
     ids = {p.name: set(re.findall(r'id="([^"]+)"', p.read_text(encoding="utf-8"))) for p in OUT.glob("*.md")}
