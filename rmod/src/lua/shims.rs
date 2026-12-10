@@ -84,6 +84,12 @@ pub fn install(lua: &Lua) -> Result<()> {
         Some(p) => one(s(lua, &p.to_string_lossy())?),
         None => none(),
     })?)?;
+    g.set("extractVersion", func(lua, |lua, a| {
+        match crate::utils::extract_version(&arg_str(&a, 0).unwrap_or_default(), &arg_str(&a, 1).unwrap_or_default()) {
+            Some(v) => one(s(lua, &v)?),
+            None => none(),
+        }
+    })?)?;
     g.set("isDefined", func(lua, |lua, a| {
         let v: Value = lua.globals().raw_get(arg_str(&a, 0).unwrap_or_default())?;
         one(Value::Boolean(!matches!(v, Value::Nil)))
