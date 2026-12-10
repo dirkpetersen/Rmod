@@ -17,11 +17,18 @@ jobs:
           echo "/tmp/Hermes/bin" >> $GITHUB_PATH
       - name: cargo test
         working-directory: rmod
-        run: cargo test && cargo build --release
+        run: cargo test
+      - name: build the static (musl) binary that the release ships
+        working-directory: rmod
+        run: |
+          sudo apt-get install -y --no-install-recommends musl-tools
+          rustup target add x86_64-unknown-linux-musl
+          cargo build --release --locked --target x86_64-unknown-linux-musl
+          file target/x86_64-unknown-linux-musl/release/rmod | grep -q 'static'
       - name: run rt tests against rmod
         # tm drops most env vars but keeps BASH_ENV (see CLAUDE.md).
         run: |
-          echo "export RMOD_BIN=$PWD/rmod/target/release/rmod" > /tmp/rmod.env
+          echo "export RMOD_BIN=$PWD/rmod/target/x86_64-unknown-linux-musl/release/rmod" > /tmp/rmod.env
           BASH_ENV=/tmp/rmod.env tm
       - name: show output of failed tests
         if: ${{ failure() }}

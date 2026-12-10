@@ -202,10 +202,15 @@ rmod_build:
 	  cd $(srcdir)/rmod && $(PATH_TO_CARGO) build --release --locked
         endif
 
+# install needs only the file, so "sudo make install" after "make" does not
+# run cargo as root (a rustup cargo has no toolchain there).
+$(RMOD_EXE):
+	cd $(srcdir)/rmod && $(PATH_TO_CARGO) build --release --locked
+
 # One rmod binary plus tiny wrappers. RMOD_ROOT tells rmod where its data
 # files are. RMOD_CMD_DIR is the wrapper's dir, as cmdDir() is in Lmod.
 # Without it rmod's cmdDir is $$RMOD_ROOT/src, so src links to libexec.
-rmod_install: rmod_build $(DESTDIR)$(LIBEXEC) $(DESTDIR)$(SETTARG)
+rmod_install: $(RMOD_EXE) $(DESTDIR)$(LIBEXEC) $(DESTDIR)$(SETTARG)
 	install -m $(MODE_X) $(RMOD_EXE) $(DESTDIR)$(LIBEXEC)/rmod
 	ln -sfn libexec $(DESTDIR)$(MY_PACKAGE)/src
 	for i in $(RMOD_CMDS) ../settarg/settarg_cmd:settarg_cmd; do                    \
@@ -245,14 +250,13 @@ echo:
 	@echo GIT_VERSION: '$(GIT_VERSION)'
 	@echo GIT_BRANCH:  '$(GIT_BRANCH)'
 
-# shortcut: a failed man page does not stop the install while the rmod port is incomplete.
 man_pages: $(DESTDIR)$(MAN_PAGES) $(DESTDIR)$(MAN_PAGES_CAT) rmod_install messageFns libexec
         ifeq ($(PATH_TO_POD2MAN), UNKNOWN_POD2MAN)
-	   -$(RMOD_INST) lmod bash --help 2> $(DESTDIR)$(MAN_PAGES_CAT)/module.1
+	   $(RMOD_INST) lmod bash --help 2> $(DESTDIR)$(MAN_PAGES_CAT)/module.1
 	    chmod $(MODE_R) $(DESTDIR)$(MAN_PAGES_CAT)/module.1
         else
-	   -$(RMOD_INST) lmod bash --pod 2> $(DESTDIR)$(MAN_PAGES)/module.pod
-	   -$(PATH_TO_POD2MAN) $(DESTDIR)$(MAN_PAGES)/module.pod   > $(DESTDIR)$(MAN_PAGES)/module.1
+	   $(RMOD_INST) lmod bash --pod 2> $(DESTDIR)$(MAN_PAGES)/module.pod
+	   $(PATH_TO_POD2MAN) $(DESTDIR)$(MAN_PAGES)/module.pod   > $(DESTDIR)$(MAN_PAGES)/module.1
 	   $(RM) $(DESTDIR)$(MAN_PAGES)/module.pod
 	   chmod $(MODE_R) $(DESTDIR)$(MAN_PAGES)/module.1
         endif
@@ -368,9 +372,8 @@ startup: $(STARTUP)
 other_tools: $(STANDALONE_PRGM)
 	$(MAKE) FILELIST="$^" DIRLOC=$(DESTDIR)$(LIBEXEC) GIT_VERSION=$(GIT_VERSION) __installMe
 
-# shortcut: errors are ignored while the rmod port is incomplete (Optiks todo); remove the "-" when spiderCacheSupport works.
 spiderCacheSupport: rmod_install lmodrc_init messageFns libexec
-	-$(RMOD_INST) spiderCacheSupport --cacheDirs "$(SPIDER_CACHE_DIRS)"  \
+	$(RMOD_INST) spiderCacheSupport --cacheDirs "$(SPIDER_CACHE_DIRS)"  \
 	                         --updateFn  "$(UPDATE_SYSTEM_FN)"           \
                                  --descriptFn "$(SPIDER_CACHE_DESCRIPT_FN)"  \
                                  >> $(DESTDIR)$(INIT)/lmodrc.lua;

@@ -20,7 +20,7 @@ pub fn dispatch(argv: Vec<String>) -> i32 {
     if exe == "ml_cmd" {
         exe = "ml".into();
     }
-    let (sub, args): (String, Vec<String>) = if exe != "rmod" && !exe.is_empty() {
+    let (sub, args): (String, Vec<String>) = if !exe.starts_with("rmod") && !exe.is_empty() {
         // Any other link name (myModuleCmd, lmod, ...) runs lmod.
         (if SUBCMDS.contains(&exe.as_str()) { exe } else { "lmod".into() }, argv[1..].to_vec())
     } else if argv.len() > 1 {

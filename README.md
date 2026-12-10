@@ -48,12 +48,12 @@ you to set `RMOD_ROOT`. To use TCL modulefiles, install `tclsh`.
 ### From a release
 
 The release page (https://github.com/dirkpetersen/Rmod/releases/tag/0.9.5.1)
-has a Linux binary (linked to glibc) for x86_64 and aarch64
+has a static Linux binary (musl, runs on any Linux) for x86_64 and aarch64
 (`rmod-0.9.5.1-<target>`) and the source tree (`Lmod-0.9.5.1.tar.bz2`).
 The binary needs the data tree from the source tree:
 
     tar xf Lmod-0.9.5.1.tar.bz2 -C /opt
-    cp rmod-0.9.5.1-x86_64-unknown-linux-gnu /opt/Lmod-0.9.5.1/rmod-bin
+    cp rmod-0.9.5.1-x86_64-unknown-linux-musl /opt/Lmod-0.9.5.1/rmod-bin
     chmod +x /opt/Lmod-0.9.5.1/rmod-bin
     export RMOD_ROOT=/opt/Lmod-0.9.5.1
     $RMOD_ROOT/rmod-bin --version      # prints: rmod 0.9.5.1

@@ -1,22 +1,29 @@
 name: rmod release
 on:
   push:
-    tags: ["[0-9]*"]
+    # only Rmod tags (0.x); upstream Lmod tags (8.x, 9.x) must not release
+    tags: ["0.*"]
 
 jobs:
   build:
     strategy:
       matrix:
         include:
-          - { os: ubuntu-latest,    target: x86_64-unknown-linux-gnu }
-          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu }
+          # musl: a static binary runs on any Linux (a gnu build needs the runner's glibc)
+          - { os: ubuntu-latest,    target: x86_64-unknown-linux-musl }
+          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl }
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - working-directory: rmod
         run: |
-          cargo build --release --locked
-          cp target/release/rmod ../rmod-${{ github.ref_name }}-${{ matrix.target }}
+          sudo apt-get update -y && sudo apt-get install -y --no-install-recommends musl-tools
+          rustup target add ${{ matrix.target }}
+          cargo build --release --locked --target ${{ matrix.target }}
+          b=target/${{ matrix.target }}/release/rmod
+          file $b | grep -q 'static'
+          $b --version | grep -qx 'rmod ${{ github.ref_name }}'
+          cp $b ../rmod-${{ github.ref_name }}-${{ matrix.target }}
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.target }}
