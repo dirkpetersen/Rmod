@@ -48,7 +48,7 @@ fn file_loader(f: &[u8]) -> Result<Vec<u8>, LuaError> {
 }
 
 /// Lua 5.4 os.tmpname uses mkstemp: the file exists afterwards.
-fn temp_name() -> Result<Vec<u8>, LuaError> {
+pub fn temp_name() -> Result<Vec<u8>, LuaError> {
     use std::sync::atomic::{AtomicU32, Ordering};
     static N: AtomicU32 = AtomicU32::new(0);
     loop {

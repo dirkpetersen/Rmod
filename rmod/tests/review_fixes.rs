@@ -43,3 +43,22 @@ fn bad_regex_pattern_is_lmod_error() {
         assert!(!err.contains("panicked"), "{cmd}: {err}");
     }
 }
+
+/// Finding 7: computeHashSum makes its temp file like os.tmpname (O_EXCL), quotes
+/// its path for the shell, and removes it.
+#[test]
+fn compute_hash_sum_temp_file() {
+    let d = tree("hash", &[("mf/a/1.lua", "setenv(\"A\",\"1\")\n")]);
+    let tmp = d.join("t d'x");
+    std::fs::create_dir_all(&tmp).unwrap();
+    let o = Command::new(env!("CARGO_BIN_EXE_rmod"))
+        .env("TMPDIR", &tmp)
+        .env("RMOD_ROOT", concat!(env!("CARGO_MANIFEST_DIR"), "/.."))
+        .args(["computeHashSum", "--fullName", "a/1", "--sn", "a"])
+        .arg(d.join("mf/a/1.lua"))
+        .output()
+        .unwrap();
+    let out = String::from_utf8_lossy(&o.stdout);
+    assert!(o.status.success() && out.trim().len() >= 32 && out.trim().bytes().all(|b| b.is_ascii_hexdigit()), "{out:?} {o:?}");
+    assert_eq!(std::fs::read_dir(&tmp).unwrap().count(), 0);
+}
