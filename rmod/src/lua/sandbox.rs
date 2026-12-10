@@ -61,7 +61,12 @@ fn build_sandbox_env(lua: &Lua) -> Result<Table> {
     env.set("unpack", unpack)?;
     env.set(
         "dofile",
-        lua.create_function(|_, _: Variadic<Value>| -> Result<()> { Err(lua_error("dofile is not supported in modulefiles")) })?,
+        // dofile_not_supported() in modfuncs.lua
+        lua.create_function(|_, _: Variadic<Value>| -> Result<()> {
+            let mc = crate::main_control::mcp();
+            mc.report(&crate::main_control::msg_tbl(&[("msg", "e_Dofile_not_supported".into())]));
+            Ok(())
+        })?,
     )?;
     env.set(
         "string",
