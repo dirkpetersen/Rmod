@@ -198,63 +198,7 @@ pub fn sandbox_run(lua: &Lua, code: &[u8]) -> Result<Variadic<Value>> {
     }
     // Lua names a chunk loaded from a string after the string itself
     // ([string "first line..."]); omnilua's default name is "chunk".
-    lua.load(guard_hash_lines(code)).set_name(code).set_environment(sandbox_env(lua)).eval()
-}
-
-/// omnilua's lexer skips any line that starts with '#' as a comment; PUC Lua
-/// (load of a string) does not ("unexpected symbol near '#'"). Put a blank
-/// before such a '#' in code, but never inside strings or comments, so line
-/// numbers and string contents stay the same.
-pub fn guard_hash_lines(code: &[u8]) -> Vec<u8> {
-    // `]=*]` closer of a long bracket that starts at code[i] ('['), if any.
-    fn long_open(code: &[u8], i: usize) -> Option<Vec<u8>> {
-        let mut j = i + 1;
-        while code.get(j) == Some(&b'=') {
-            j += 1;
-        }
-        (code.get(j) == Some(&b'[')).then(|| {
-            let mut close = vec![b']'];
-            close.extend(std::iter::repeat_n(b'=', j - i - 1));
-            close.push(b']');
-            close
-        })
-    }
-    let mut out = Vec::with_capacity(code.len() + 8);
-    let mut i = 0;
-    let n = code.len();
-    while i < n {
-        let c = code[i];
-        if c == b'#' && i > 0 && matches!(code[i - 1], b'\n' | b'\r') {
-            out.push(b' ');
-        }
-        // end of the token, string or comment that starts at i
-        let end = if c == b'-' && code.get(i + 1) == Some(&b'-') {
-            match (code.get(i + 2) == Some(&b'[')).then(|| long_open(code, i + 2)).flatten() {
-                Some(close) => find(code, i + 2, &close).map_or(n, |k| k + close.len()),
-                None => code[i..].iter().position(|&b| b == b'\n' || b == b'\r').map_or(n, |k| i + k),
-            }
-        } else if c == b'[' {
-            match long_open(code, i) {
-                Some(close) => find(code, i, &close).map_or(n, |k| k + close.len()),
-                None => i + 1,
-            }
-        } else if c == b'"' || c == b'\'' {
-            let mut k = i + 1;
-            while k < n && code[k] != c && code[k] != b'\n' {
-                k += if code[k] == b'\\' { 2 } else { 1 };
-            }
-            (k + 1).min(n)
-        } else {
-            i + 1
-        };
-        out.extend_from_slice(&code[i..end]);
-        i = end;
-    }
-    out
-}
-
-fn find(hay: &[u8], from: usize, needle: &[u8]) -> Option<usize> {
-    hay[from..].windows(needle.len()).position(|w| w == needle).map(|k| from + k)
+    lua.load(code).set_name(code).set_environment(sandbox_env(lua)).eval()
 }
 
 #[cfg(test)]
@@ -267,8 +211,6 @@ mod tests {
             let e = sandbox_run(lua, b"x = 1\n# bad comment\n").unwrap_err().to_string();
             assert!(e.contains("unexpected symbol near '#'"), "{e}");
         });
-        let src = b"x = [[\n#keep]] -- c\n#t\ny = '#' --[==[\n#k]==]\n";
-        assert_eq!(guard_hash_lines(src), b"x = [[\n#keep]] -- c\n #t\ny = '#' --[==[\n#k]==]\n");
     }
 
     #[test]
