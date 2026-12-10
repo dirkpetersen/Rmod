@@ -383,7 +383,7 @@ pub fn list(args: &[String]) {
 
     let mut b: Vec<String> = vec!["\n".into(), msg, msg2.clone(), "\n".into()];
     let mut kk = 0usize;
-    let mut legend_t = LTbl::new();
+    let mut legend_t: std::collections::BTreeMap<String, String> = Default::default();
     let show_hidden = MRC::show_hidden();
     let mut have_hidden_l = false;
     let mut a: Vec<Vec<String>> = Vec::new();
@@ -417,7 +417,7 @@ pub fn list(args: &[String]) {
     if !legend_t.is_empty() {
         b.push(i18n0("Where"));
         let rows: Vec<Vec<String>> =
-            legend_t.iter().map(|(k, v)| vec![format!("   {}:", k_str(k)), v.to_lua_string()]).collect();
+            legend_t.iter().map(|(k, v)| vec![format!("   {}:", k), v.clone()]).collect();
         let bt = BeautifulTbl::new(BeautifulTblArgs { tbl: rows, column: term_width() - 1, ..Default::default() });
         b.push(bt.build_tbl());
         b.push("\n".into());
