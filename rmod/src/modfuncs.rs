@@ -304,6 +304,8 @@ fn l_build_arg_table(cmd_name: &str, args: &Args) -> (ArgT, MNameSlots) {
             let n = t.len().unwrap_or(0) as i64;
             (1..=n).map(|i| t.raw_get::<_, Value>(i).unwrap_or(Value::Nil)).collect()
         }
+        // pack(first_elem, ...) counts first_elem even when nil: n is at least 1.
+        _ if args.is_empty() => vec![Value::Nil],
         _ => args.iter().cloned().collect(),
     };
     let is_tbl = matches!(first, Value::Table(_)) || as_mname(&first).is_some();
