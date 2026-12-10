@@ -59,6 +59,11 @@ fn is_own_source_tree(d: &std::path::Path) -> bool {
     ours(d) && ours(&d.join("src/lmod.in.lua")) && d.join("rmod/Cargo.toml").is_file()
 }
 
+/// True when running from an install tree (not the source tree / rt tests).
+pub fn installed() -> bool {
+    std::env::var_os("RMOD_ROOT").is_none() && install_exe_dir().is_some()
+}
+
 /// Dir of the running binary (symlinks resolved) when it sits in an install tree.
 fn install_exe_dir() -> Option<PathBuf> {
     let d = std::env::current_exe().ok()?.canonicalize().ok()?.parent()?.to_path_buf();

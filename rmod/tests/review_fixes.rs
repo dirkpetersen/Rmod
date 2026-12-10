@@ -118,6 +118,22 @@ fn cache_without_mrc_mpath_t() {
     assert!(!err.contains("Lmod has detected") && err.contains("Using Cache file") && err.contains("a/1.0"), "{err}");
 }
 
+/// Second review 9: an installed rmod reports the embedded Lua in --config.
+#[test]
+fn installed_config_reports_embedded_lua() {
+    let d = tree("inst", &[]);
+    let root = Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/.."));
+    std::fs::create_dir_all(d.join("libexec")).unwrap();
+    std::fs::copy(env!("CARGO_BIN_EXE_rmod"), d.join("libexec/rmod")).unwrap();
+    std::os::unix::fs::symlink(root.join("messageDir"), d.join("messageDir")).unwrap();
+    std::os::unix::fs::symlink(root.join("src/SitePackage.lua"), d.join("libexec/SitePackage.lua")).unwrap();
+    let o = Command::new(d.join("libexec/rmod")).env_clear().env("HOME", &d).env("PATH", "/usr/bin:/bin").args(["lmod", "bash", "--config"]).output().unwrap();
+    let err = String::from_utf8_lossy(&o.stderr);
+    for want in ["Lua 5.4 (omnilua, embedded)", "LUA_PATH                                                   none (embedded Lua)", "Path to Lua                                                none (embedded Lua)"] {
+        assert!(err.contains(want), "{want}\n{err}");
+    }
+}
+
 /// Finding 7: computeHashSum makes its temp file like os.tmpname (O_EXCL), quotes
 /// its path for the shell, and removes it.
 #[test]
