@@ -30,7 +30,7 @@ pub fn dispatch(argv: Vec<String>) -> i32 {
         return 1;
     };
     match sub.as_str() {
-        "lmod" => lmod::main(args),
+        "lmod" => lmod_catch_panic(args),
         "spider" => spider::main(args),
         "sh_to_modulefile" => sh_to_modulefile::main(args),
         "settarg_cmd" => settarg_cmd::main(args),
@@ -51,6 +51,31 @@ pub fn dispatch(argv: Vec<String>) -> i32 {
             1
         }
     }
+}
+
+/// `lmod::main` with a panic (an rmod bug, or a Lua error Lmod does not catch, such
+/// as a bad `-r` pattern) turned into LmodError: message, `false` for the shell, exit 1.
+fn lmod_catch_panic(args: Vec<String>) -> i32 {
+    use crate::lval::{LKey, LTbl, LVal};
+    use std::panic::{catch_unwind, resume_unwind, set_hook, take_hook};
+    let default_hook = take_hook();
+    set_hook(Box::new(move |info| {
+        if std::env::var_os("RUST_BACKTRACE").is_some() {
+            default_hook(info);
+        }
+    }));
+    let e = match catch_unwind(|| lmod::main(args)) {
+        Ok(rc) => return rc,
+        Err(e) => e,
+    };
+    let msg = match e.downcast_ref::<&str>().map(|m| m.to_string()).or_else(|| e.downcast_ref::<String>().cloned()) {
+        Some(m) => m,
+        None => resume_unwind(e), // typed payloads (omnilua os.exit) keep their meaning
+    };
+    let mut t = LTbl::new();
+    t.insert(LKey::Int(1), LVal::Str(msg));
+    crate::main_control::lmod_error(t);
+    1
 }
 
 pub const SUBCMDS: &[&str] = &[
