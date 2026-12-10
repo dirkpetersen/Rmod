@@ -157,10 +157,26 @@ runCoreBase ()
    NUM=`printf "%03d" $numStep`
 }
 
+# When RMOD_BIN is set, "$LUA_EXEC <dir>/<name>.in.lua args" runs as
+# "$RMOD_BIN <name> args" instead. The step headers still show the Lua
+# command, so the gold files stay the same. Unset: run "$@" unchanged.
+rmodRun ()
+{
+   if [ -n "${RMOD_BIN:-}" ] && [ "$1" = "$LUA_EXEC" ]; then
+      local sub=${2##*/}
+      sub=${sub%.in.lua}
+      [ "$sub" = ml_cmd ] && sub=ml
+      shift 2
+      "$RMOD_BIN" $sub "$@"
+   else
+      "$@"
+   fi
+}
+
 runBase ()
 {
    runCoreBase "$@"
-   "$@" > _stdout.$NUM 2>> _stderr.$NUM
+   rmodRun "$@" > _stdout.$NUM 2>> _stderr.$NUM
 }
 
 printErr ()
@@ -202,7 +218,7 @@ runLmod ()
 runLmodProtectedVars ()
 {
    runCoreBase "$@"
-   __LMOD_PROTECTED_LD_LIBRARY_PATH=/def/abc:/qrtst/def LD_LIBRARY_PATH= $LUA_EXEC $projectDir/src/lmod.in.lua shell --regression_testing --protected_vars "$@" > _stdout.$NUM 2>> _stderr.$NUM
+   __LMOD_PROTECTED_LD_LIBRARY_PATH=/def/abc:/qrtst/def LD_LIBRARY_PATH= rmodRun $LUA_EXEC $projectDir/src/lmod.in.lua shell --regression_testing --protected_vars "$@" > _stdout.$NUM 2>> _stderr.$NUM
    eval "`cat _stdout.$NUM`"
 }
 
@@ -218,12 +234,12 @@ runSh2MF ()
 
 buildSh2MF ()
 {
-  $LUA_EXEC $projectDir/src/sh_to_modulefile.in.lua "$@"
+  rmodRun $LUA_EXEC $projectDir/src/sh_to_modulefile.in.lua "$@"
 }
 
 runSpiderCmd ()
 {
-   $LUA_EXEC $projectDir/src/spider.in.lua --regression_testing "$@"
+   rmodRun $LUA_EXEC $projectDir/src/spider.in.lua --regression_testing "$@"
 }
 
 runCkMTSyntax ()
@@ -268,7 +284,7 @@ buildNewDB()
    local RESULT_C=$DIR/$file.luac_$LmodV
 
    rm -f $OLD $NEW
-   $LUA_EXEC $projectDir/src/spider.in.lua --timestampFn $tsfn -o $option $BASE_MODULE_PATH > $NEW
+   rmodRun $LUA_EXEC $projectDir/src/spider.in.lua --timestampFn $tsfn -o $option $BASE_MODULE_PATH > $NEW
    if [ "$?" = 0 ]; then
       chmod 644 $NEW
       if [ -f $RESULT ]; then
@@ -288,7 +304,7 @@ buildNewDB()
 
 EPOCH()
 {
-   $LUA_EXEC $projectDir/proj_mgmt/epoch.in.lua
+   rmodRun $LUA_EXEC $projectDir/proj_mgmt/epoch.in.lua
 }
 
 initStdEnvVars()
@@ -383,7 +399,7 @@ initStdEnvVars()
 userCacheDir ()
 {
   name='User Cache Directory *'
-  dir=$($LUA_EXEC $projectDir/src/lmod.in.lua shell --config 2>&1 | grep "$name")
+  dir=$(rmodRun $LUA_EXEC $projectDir/src/lmod.in.lua shell --config 2>&1 | grep "$name")
   dir=$(echo $dir | sed -e "s/$name//")
   echo $dir
 }
