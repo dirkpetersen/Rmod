@@ -751,7 +751,7 @@ pub fn loaded_modules(lua: &Lua, _args: Args) -> Result<Args> {
     dbg::start(&["loaded_modules()"]);
     let a = main_control::loaded_modules(&*mcp());
     dbg::fini("loaded_modules");
-    one(Value::Table(ltbl_to_table(lua, &array(a.into_iter().map(LVal::Str)))?))
+    one(Value::Table(ltbl_to_table(lua, &array(a.iter().map(|e| LVal::Tbl(e.to_ltbl()))))?))
 }
 
 pub fn inherit(_lua: &Lua, args: Args) -> Result<Args> {
