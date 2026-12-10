@@ -9,6 +9,7 @@ pub mod settarg_cmd;
 pub mod sh_to_modulefile;
 pub mod spider;
 pub mod spider_cache_support;
+pub mod test_file_ops;
 
 /// Multicall entry: `rmod <subcommand> args...`. The subcommand is the old
 /// script name without `.in.lua` (see rt/common_funcs.sh rmodRun).
@@ -36,6 +37,7 @@ pub fn dispatch(argv: Vec<String>) -> i32 {
         "computeHashSum" => compute_hash_sum::main(args),
         "addto" => addto::main(args),
         "ml" => ml::main(args),
+        "testFileOps" => test_file_ops::main(args),
         "--version" | "-v" => {
             println!("rmod {}", crate::version::RMOD_VERSION);
             0
@@ -50,5 +52,5 @@ pub fn dispatch(argv: Vec<String>) -> i32 {
 pub const SUBCMDS: &[&str] = &[
     "lmod", "spider", "sh_to_modulefile", "settarg_cmd", "clearLMOD_cmd",
     "check_module_tree_syntax", "spiderCacheSupport", "epoch", "computeHashSum",
-    "addto", "ml",
+    "addto", "ml", "testFileOps",
 ];
