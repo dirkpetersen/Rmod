@@ -683,6 +683,14 @@ fn env_call(args: &Args, name: &str, r: &Rules, f: fn(&dyn MainControl, &ArgT)) 
         dbg::fini(name);
         return none();
     };
+    // Lua MC_Spider:setenv/pushenv call posix.setenv(name, value), which raises for a
+    // boolean value between mcpStack:push and :pop. The pop is skipped, so mcp stays
+    // MC_Spider (later reports become warnings, as in Lmod).
+    if matches!(a.pos.get(1), Some(Some(LVal::Bool(_)))) && l_chose_mcp(&a).name() == "MC_Spider" {
+        mcp_stack_push(mcp());
+        set_mcp(l_chose_mcp(&a));
+        return Err(crate::lua::bridge::lua_error("bad argument #2 to 'setenv' (string expected, got boolean)"));
+    }
     with_chosen(&a, |mc| f(mc, &a));
     dbg::fini(name);
     none()

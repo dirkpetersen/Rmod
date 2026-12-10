@@ -12,7 +12,6 @@ use crate::tools::{cosmic, dbg};
 use crate::utils::{accept_fn, extract_full_name};
 use std::fs::Metadata;
 use std::os::unix::fs::{MetadataExt, PermissionsExt};
-use std::sync::OnceLock;
 
 /// One dirA element: {mpath, dirT, brokenA}.
 #[derive(Debug, Clone, Default)]
@@ -40,10 +39,8 @@ impl DirTree {
 }
 
 /// `user_id` (posix.getuid()).
-/// shortcut: owner of /proc/self (Linux only); elsewhere we act as non-root.
 fn user_id() -> u32 {
-    static UID: OnceLock<u32> = OnceLock::new();
-    *UID.get_or_init(|| std::fs::metadata("/proc/self").map(|m| m.uid()).unwrap_or(u32::MAX))
+    crate::tools::ctime::uid()
 }
 
 /// s_defaultFnT

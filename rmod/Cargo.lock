@@ -29,8 +29,6 @@ dependencies = [
 [[package]]
 name = "lua-parse"
 version = "0.7.6"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b486c85b41fa1bd0d8fca48c0594d8e1a08705cea56667b6b3334edc154aad60"
 dependencies = [
  "lua-code",
  "lua-lex",

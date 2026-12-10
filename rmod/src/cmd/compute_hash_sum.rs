@@ -73,7 +73,8 @@ pub fn main(args: Vec<String>) -> i32 {
     if get("verbose").is_some() {
         eprint!("{s}");
     }
-    let tmpfn = std::env::temp_dir().join(format!("lua_{}_{}", std::process::id(), crate::utils::epoch() as u64));
+    // os.tmpname(): created with O_EXCL, so the write below cannot follow a planted link.
+    let Ok(tmpfn) = crate::lua::host::temp_name().map(|b| String::from_utf8_lossy(&b).into_owned()) else { return 1 };
     if std::fs::write(&tmpfn, &s).is_err() {
         return 1;
     }
@@ -81,7 +82,7 @@ pub fn main(args: Vec<String>) -> i32 {
         main_control::error(&*main_control::mcp(), &crate::tools::i18n::msg_args(&[("msg", "e_Failed_Hashsum".into())]));
         return 1;
     };
-    let result = crate::tools::capture::capture(&format!("{hash_sum} {}", tmpfn.display()), None).0;
+    let result = crate::tools::capture::capture(&format!("{hash_sum} '{}'", tmpfn.replace('\'', r"'\''")), None).0;
     let _ = std::fs::remove_file(&tmpfn);
     let hash = result.split(' ').next().unwrap_or_default();
     dbg::print(&["hash value: ", hash, "\n"]);

@@ -4,6 +4,7 @@ pub mod beautiful_tbl;
 pub mod capture;
 pub mod column_table;
 pub mod cosmic;
+pub mod ctime;
 pub mod dbg;
 pub mod file_ops;
 pub mod i18n;

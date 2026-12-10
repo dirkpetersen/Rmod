@@ -27,7 +27,11 @@ pub fn new_lua() -> Lua {
         })
         .file_rename(|a, b| std::fs::rename(path(a), path(b)))
         .os_execute(os_execute);
-    Lua::with_hooks(hooks).expect("Lua runtime should initialize")
+    // LuaRuntime, not Lua::with_hooks: os.date/os.time use local time only with
+    // local_offset_hook, and HostHooks has no setter for it.
+    let mut rt = omnilua::LuaRuntime::with_hooks(hooks).expect("Lua runtime should initialize");
+    rt.state_mut().global_mut().local_offset_hook = Some(crate::tools::ctime::local_offset);
+    rt.into_lua()
 }
 
 fn path(b: &[u8]) -> &std::path::Path {
@@ -44,7 +48,7 @@ fn file_loader(f: &[u8]) -> Result<Vec<u8>, LuaError> {
 }
 
 /// Lua 5.4 os.tmpname uses mkstemp: the file exists afterwards.
-fn temp_name() -> Result<Vec<u8>, LuaError> {
+pub fn temp_name() -> Result<Vec<u8>, LuaError> {
     use std::sync::atomic::{AtomicU32, Ordering};
     static N: AtomicU32 = AtomicU32::new(0);
     loop {
