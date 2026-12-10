@@ -603,8 +603,45 @@ fn insert_func(mut vv: PathEntry, idx: i64, is_prepend: bool, nodups: bool, prio
     vv
 }
 
+thread_local! {
+    static DEFER_DEPTH: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
+    static PENDING: RefCell<Vec<(String, Option<String>, Option<String>, String)>> = const { RefCell::new(Vec::new()) };
+}
+
+/// Run `f` (which may hold a borrow of varT) and only then process the
+/// MODULEPATH/modulerc changes it made: ModuleA:update reads varT, so it must
+/// run after the caller's borrow is released. Lua runs them inline, in the same order.
+pub fn defer_dynamic<R>(f: impl FnOnce() -> R) -> R {
+    DEFER_DEPTH.with(|d| d.set(d.get() + 1));
+    let r = f();
+    let depth = DEFER_DEPTH.with(|d| {
+        d.set(d.get() - 1);
+        d.get()
+    });
+    if depth == 0 {
+        loop {
+            let next = PENDING.with(|p| {
+                let mut p = p.borrow_mut();
+                if p.is_empty() { None } else { Some(p.remove(0)) }
+            });
+            let Some((name, value, total, action)) = next else { break };
+            run_dynamic_vars(&name, value.as_deref(), total.as_deref(), &action);
+        }
+    }
+    r
+}
+
 /// `l_processDynamicVars`: MODULEPATH and modulerc changes notify Lmod.
 fn process_dynamic_vars(name: &str, value: Option<&str>, total_value: Option<&str>, action: &str) {
+    if DEFER_DEPTH.with(|d| d.get()) > 0 {
+        let item = (name.to_string(), value.map(str::to_string), total_value.map(str::to_string), action.to_string());
+        PENDING.with(|p| p.borrow_mut().push(item));
+        return;
+    }
+    run_dynamic_vars(name, value, total_value, action);
+}
+
+fn run_dynamic_vars(name: &str, value: Option<&str>, total_value: Option<&str>, action: &str) {
     match name {
         MODULE_PATH => dynamic_mp(value, total_value, action),
         "LMOD_MODULERC" | "LMOD_MODULERCFILE" | "MODULERCFILE" => dynamic_mrc(total_value),

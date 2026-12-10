@@ -390,9 +390,11 @@ fn frame_var_t() -> crate::frame_stk::VarT {
 /// `varT[name] = varT[name] or Var:new(name, value, nodups, delim)`, then `f(var)`.
 fn with_var(name: &str, value: Option<&str>, nodups: bool, delim: Option<&str>, f: impl FnOnce(&mut Var)) {
     let var_t = frame_var_t();
-    let mut var_t = var_t.borrow_mut();
-    let v = var_t.entry(name.to_string()).or_insert_with(|| Var::new(name, value, nodups, delim));
-    f(v);
+    crate::var::defer_dynamic(|| {
+        let mut var_t = var_t.borrow_mut();
+        let v = var_t.entry(name.to_string()).or_insert_with(|| Var::new(name, value, nodups, delim));
+        f(v);
+    });
 }
 fn named_str(a: &ArgT, key: &str) -> Option<String> {
     a.get(key).map(|v| v.to_lua_string())
@@ -1124,7 +1126,11 @@ pub fn forgo_any(_mc: &dyn MainControl, m_a: &[MRef]) -> Vec<bool> {
 pub fn set_original_user_request(_mc: &dyn MainControl, m_a: &[MRef]) {
     let entries: Vec<RequestedEntry> = m_a
         .iter()
-        .map(|m| RequestedEntry { user_name: m.borrow().user_name(), show_name: m.borrow_mut().show(), mname: m.clone() })
+        .map(|m| {
+            let user_name = m.borrow().user_name();
+            let show_name = m.borrow_mut().show();
+            RequestedEntry { user_name, show_name, mname: m.clone() }
+        })
         .collect();
     g(|g| g.all_requested = entries);
 }
