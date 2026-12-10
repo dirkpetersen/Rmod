@@ -1,5 +1,5 @@
 //! Compare the Rust ports with fixtures recorded from the Lua originals.
-//! Cases: tests/fixtures/cases.tsv, one per line, tab separated:
+//! Cases: tests/fixtures/smalltools/cases.tsv, one per line, tab separated:
 //!   [flag]tool  ENV=VAL ...  --  arg ...
 //! flag "!" = compare exit code only (the Lua original crashes there), "~" = sort stdout lines
 //! (env iteration order differs between Lua and Rust), "^" = skip stderr (Dbg trace not ported).
@@ -20,7 +20,7 @@ fn dir(p: &str) -> PathBuf {
 }
 
 fn cases() -> Vec<Case> {
-    let s = std::fs::read_to_string(dir("tests/fixtures/cases.tsv")).unwrap();
+    let s = std::fs::read_to_string(dir("tests/fixtures/smalltools/cases.tsv")).unwrap();
     s.lines()
         .map(|l| {
             let mut f = l.split('\t');
@@ -42,7 +42,7 @@ fn cases() -> Vec<Case> {
 
 /// Run in a fixed cwd that holds a directory "2" (addto --exist tests the index as a path).
 fn run(mut cmd: Command, c: &Case) -> Output {
-    let cwd = dir("target/smalltools_cwd");
+    let cwd = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("smalltools_cwd");
     std::fs::create_dir_all(cwd.join("2")).unwrap();
     cmd.env_clear().current_dir(cwd);
     for k in ["PATH", "HOME", "LUA_PATH", "LUA_CPATH"] {
@@ -69,7 +69,7 @@ fn record(c: &Case, o: &Output) -> String {
 }
 
 fn split_expected() -> Vec<String> {
-    let s = std::fs::read_to_string(dir("tests/fixtures/expected.txt")).unwrap();
+    let s = std::fs::read_to_string(dir("tests/fixtures/smalltools/expected.txt")).unwrap();
     s.split("\n=====\n").map(String::from).collect()
 }
 
@@ -80,8 +80,8 @@ fn rust_matches_lua_fixtures() {
     assert_eq!(exp.len(), cs.len(), "expected.txt is stale, regenerate it");
     let mut bad = 0;
     for (c, e) in cs.iter().zip(&exp) {
-        let mut cmd = Command::new(env!("CARGO_BIN_EXE_smalltools"));
-        cmd.arg(&c.tool);
+        let mut cmd = Command::new(env!("CARGO_BIN_EXE_rmod"));
+        cmd.arg(if c.tool == "ml_cmd" { "ml" } else { &c.tool });
         let got = record(c, &run(cmd, c));
         if &got != e {
             bad += 1;
@@ -93,7 +93,7 @@ fn rust_matches_lua_fixtures() {
 
 #[test]
 fn epoch_matches_lua_format() {
-    let o = Command::new(env!("CARGO_BIN_EXE_smalltools")).arg("epoch").output().unwrap();
+    let o = Command::new(env!("CARGO_BIN_EXE_rmod")).arg("epoch").output().unwrap();
     let s = String::from_utf8(o.stdout).unwrap();
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs_f64();
     let v: f64 = s.trim().parse().unwrap();
@@ -103,7 +103,7 @@ fn epoch_matches_lua_format() {
 #[test]
 #[ignore]
 fn regen() {
-    let root = std::env::var("LMOD_SRC").map(PathBuf::from).unwrap_or_else(|_| dir("../.."));
+    let root = std::env::var("LMOD_SRC").map(PathBuf::from).unwrap_or_else(|_| dir(".."));
     let recs: Vec<String> = cases()
         .iter()
         .map(|c| {
@@ -116,5 +116,5 @@ fn regen() {
             record(c, &run(cmd, c))
         })
         .collect();
-    std::fs::write(dir("tests/fixtures/expected.txt"), recs.join("\n=====\n")).unwrap();
+    std::fs::write(dir("tests/fixtures/smalltools/expected.txt"), recs.join("\n=====\n")).unwrap();
 }
