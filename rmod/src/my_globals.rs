@@ -24,7 +24,19 @@ pub fn project_dir() -> PathBuf {
     if let Some(r) = std::env::var_os("RMOD_ROOT") {
         return PathBuf::from(r);
     }
-    install_exe_dir().map(|d| d.join("..")).unwrap_or_else(|| PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/..")))
+    install_exe_dir().map(|d| d.join("..")).unwrap_or_else(build_tree)
+}
+
+/// The source tree this binary was built in. Used only when it is still a
+/// source tree owned by us or root, so a copied binary cannot run another
+/// user's SitePackage.lua found at the build path.
+fn build_tree() -> PathBuf {
+    let d = PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/.."));
+    if is_own_source_tree(&d) {
+        return d;
+    }
+    eprintln!("rmod: cannot find the Lmod install tree (no <exe dir>/../messageDir) or the source tree {}; set RMOD_ROOT", d.display());
+    crate::utils::os_exit(1)
 }
 
 /// `cmdDir()`: the directory of the Lmod programs (`<root>/src`, or the
@@ -39,6 +51,12 @@ pub fn cmd_dir() -> String {
         _ => project_dir().join("src"),
     };
     path_regularize(&d.to_string_lossy(), true)
+}
+
+fn is_own_source_tree(d: &std::path::Path) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    let ours = |p: &std::path::Path| std::fs::metadata(p).is_ok_and(|m| m.uid() == 0 || m.uid() == crate::tools::ctime::uid());
+    ours(d) && ours(&d.join("src/lmod.in.lua")) && d.join("rmod/Cargo.toml").is_file()
 }
 
 /// Dir of the running binary (symlinks resolved) when it sits in an install tree.
@@ -344,6 +362,14 @@ pub fn set_reload_all_cntr(v: i64) {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn build_tree_fallback_needs_source_tree() {
+        let d = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/.."));
+        assert!(super::is_own_source_tree(d));
+        assert!(!super::is_own_source_tree(&d.join("rmod/src")));
+        assert!(!super::is_own_source_tree(std::path::Path::new("/nonexistent/rmod_tree")));
+    }
+
     #[test]
     fn sed_values_of_source_tree_are_placeholders() {
         let m = super::sed_values();
