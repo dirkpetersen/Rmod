@@ -82,7 +82,7 @@ thread_local! {
     /// s_indentString of ShowCmdStr & co (s_indentLevel*2 blanks).
     static S_INDENT_LEVEL: Cell<i64> = const { Cell::new(0) };
     /// s_haveWarnings
-    static S_HAVE_WARNINGS: Cell<bool> = const { Cell::new(false) };
+    static S_HAVE_WARNINGS: Cell<bool> = const { Cell::new(true) }; // myGlobals: s_haveWarnings = true
     /// s_status
     static S_STATUS: Cell<bool> = const { Cell::new(false) };
     /// s_checkSyntaxMode

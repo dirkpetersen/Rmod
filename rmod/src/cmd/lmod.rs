@@ -287,6 +287,7 @@ pub fn main(args: Vec<String>) -> i32 {
 
     let cmd_line_usage = "module [options] sub-command [args ...]";
     let description = "This tool allow a user to control their environment by load and unloading modulefiles.  See https://lmod.readthedocs.org for more details.";
+    crate::options::set_usage_fn(usage);
     crate::options::singleton("module", cmd_line_usage, description, &args);
     let user_cmd = {
         let o = master_tbl();
