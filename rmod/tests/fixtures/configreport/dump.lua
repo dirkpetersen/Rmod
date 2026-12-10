@@ -82,7 +82,7 @@ require = function(name)
       for i = 1, #rcFileA do real[i] = realpath(rcFileA[i]) end
       local sc = {}
       for _, e in ipairs(readLmodRC:scDescriptT()) do
-         sc[#sc+1] = "ScDescript { dir: " .. rs(e.dir) .. ".into(), timestamp: " .. rs(e.timestamp) .. ".into() }"
+         sc[#sc+1] = "ScDescript { dir: " .. rs(e.dir) .. ".into(), timestamp: Some(" .. rs(e.timestamp) .. ".into()) }"
       end
       local ce = {}
       for _, e in ipairs(snap) do

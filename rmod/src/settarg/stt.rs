@@ -87,10 +87,6 @@ impl STT {
     pub fn get_build_scenario(&self) -> Option<String> {
         self.build_scenario_state.clone().filter(|s| s != "empty")
     }
-    /// STT:getBuildScenarioState()
-    pub fn get_build_scenario_state(&self) -> Option<&str> {
-        self.build_scenario_state.as_deref()
-    }
     /// STT:setBuildScenarioState()
     pub fn set_build_scenario_state(&mut self, scenario: &str) {
         self.build_scenario_state = Some(scenario.to_string());
