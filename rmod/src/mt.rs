@@ -1231,15 +1231,12 @@ impl MT {
     /// MT:setHashSum()
     pub fn set_hash_sum(&mut self) {
         dbg::start(&["MT:setHashSum()"]);
-        let cmd_sum = ["computeHashSum", "computeHashSum.in.lua"]
-            .iter()
-            .map(|c| crate::tools::file_ops::path_join(&[&crate::my_globals::cmd_dir(), c]))
-            .find(|c| crate::tools::file_ops::is_file(c));
-        let Some(cmd_sum) = cmd_sum else {
+        // Lmod runs `lua <cmdDir>/computeHashSum`; rmod runs its own subcommand.
+        let Ok(exe) = std::env::current_exe() else {
             lmod_error(&[("msg", "e_Failed_2_Find"), ("name", "computeHashSum")]);
             return;
         };
-        let mut cmd_a = vec![crate::utils::find_lua_prog(), cmd_sum];
+        let mut cmd_a = vec![exe.to_string_lossy().into_owned(), "computeHashSum".to_string()];
         if dbg::active() {
             cmd_a.push("--indentLevel".into());
             cmd_a.push((dbg::indent_level() + 1).to_string());
