@@ -1,0 +1,14 @@
+pub mod bare;
+pub mod base_shell;
+pub mod bash;
+pub mod cmake;
+pub mod csh;
+pub mod fish;
+pub mod json_shell;
+pub mod lisp;
+pub mod nushell;
+pub mod perl;
+pub mod python;
+pub mod r;
+pub mod rc;
+pub mod ruby;

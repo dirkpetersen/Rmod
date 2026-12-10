@@ -1,0 +1,16 @@
+[package]
+name = "rmod"
+version = "0.9.5"
+edition = "2021"
+description = "Rust port of Lmod"
+license = "MIT"
+
+[[bin]]
+name = "rmod"
+path = "src/main.rs"
+
+[dependencies]
+omnilua = "=0.7.6"
+
+[profile.release]
+debug = false

@@ -1,0 +1,259 @@
+//! Port of src/myGlobals.lua: cosmic defaults and global constants.
+//! `@...@` values are configure-time substitutions; Rmod runs unconfigured
+//! (like the Lmod source tree), so every sedV is "@" and the default wins.
+
+use crate::lval::{array, LVal};
+use crate::tools::cosmic::{self, Init};
+use crate::tools::file_ops::{path_join, path_regularize};
+use std::path::PathBuf;
+
+pub const MODULE_PATH: &str = "MODULEPATH";
+pub const LMOD_CACHE_VERSION: i64 = 5;
+pub const LMOD_COLUMN_TABLE_WIDTH: usize = 80;
+/// `LuaV` in Lmod: the Lua version of the interpreter (omnilua is 5.4).
+pub const LUA_V: &str = "5.4";
+
+/// Repo/install root: `$RMOD_ROOT`, else the repo this binary was built in.
+pub fn project_dir() -> PathBuf {
+    std::env::var_os("RMOD_ROOT")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/..")))
+}
+
+/// `cmdDir()`: the directory of the Lmod programs (`<root>/src`).
+pub fn cmd_dir() -> String {
+    path_regularize(&path_join(&[&project_dir().to_string_lossy(), "src"]), true)
+}
+
+fn getenv(n: &str) -> Option<String> {
+    std::env::var(n).ok()
+}
+
+fn s(v: &str) -> Option<Option<LVal>> {
+    Some(Some(LVal::Str(v.into())))
+}
+
+fn yn(name: &'static str, dflt: &'static str) -> Init<'static> {
+    Init { name, yn: Some(dflt), ..Default::default() }
+}
+
+fn dflt(name: &'static str, d: Option<&str>) -> Init<'static> {
+    Init { name, default: Some(d.map(|v| LVal::Str(v.into()))), ..Default::default() }
+}
+
+/// Like Lua `name = env or computed`; `assign_v = nil` when both are absent.
+fn opt(v: Option<String>) -> Option<Option<LVal>> {
+    v.map(|v| Some(LVal::Str(v)))
+}
+
+/// `findInPath(exe)`: first executable on PATH.
+fn find_in_path(exe: &str) -> Option<String> {
+    let path = getenv("PATH")?;
+    path.split(':').filter(|d| !d.is_empty()).map(|d| format!("{d}/{exe}")).find(|p| {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::metadata(p).is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0)
+    })
+}
+
+/// Run all `cosmic:init{...}` of myGlobals.lua, in the same order.
+/// Safe to call more than once (later calls re-read the env).
+pub fn init_cosmic() {
+    let mpath_init = getenv("LMOD_MODULEPATH_INIT").or_else(|| {
+        let g = "/etc/lmod/.modulespath";
+        Some(if std::path::Path::new(g).exists() { g.into() } else { "@PKG@/init/.modulespath".into() })
+    });
+    let rcfiles = getenv("LMOD_RC");
+    let name_autoswap = getenv("LMOD_DISABLE_NAME_AUTOSWAP").or_else(|| getenv("LMOD_DISABLE_SAME_NAME_AUTOSWAP"));
+    let default_modules = getenv("LMOD_SYSTEM_DEFAULT_MODULES");
+    let pkg_root = getenv("LMOD_ROOT").unwrap_or_else(|| path_join(&[&cmd_dir(), "../.."]));
+    let etc_dir = path_join(&[&pkg_root, "etc"]);
+    let mut rc_dflt = path_join(&[&etc_dir, "rc.lua"]);
+    if !std::path::Path::new(&rc_dflt).is_file() {
+        rc_dflt = path_join(&[&etc_dir, "rc"]);
+    }
+    let rc = getenv("LMOD_MODULERC").or_else(|| getenv("LMOD_MODULERCFILE")).or_else(|| getenv("MODULERCFILE"));
+    let show_hidden = getenv("LMOD_SHOW_HIDDEN");
+    let nag = getenv("LMOD_ADMIN_FILE");
+    let style = getenv("LMOD_AVAIL_STYLE");
+    let ld_lib_path = getenv("LD_LIBRARY_PATH").filter(|v| !v.is_empty());
+    let ld_preload = getenv("LD_PRELOAD").filter(|v| !v.is_empty());
+
+    let num = |env: &str, d: i64| -> (Option<String>, Option<Option<LVal>>, Option<Option<LVal>>) {
+        let e = getenv(env);
+        let assign = e.as_deref().and_then(|v| v.trim().parse::<f64>().ok()).map(|n| Some(LVal::Num(n)));
+        (e, assign, Some(Some(LVal::Int(d))))
+    };
+
+    let mut inits: Vec<Init> = vec![
+        Init { name: "LMOD_BRANCH", default: s("main"), assign_v: s(crate::version::branch()), ..Default::default() },
+        dflt("LMOD_SITEPACKAGE_PREPEND", None),
+        Init { name: "LMOD_MODULEPATH_INIT", default: s("@PKG@/init/.modulespath"), assign_v: opt(mpath_init), ..Default::default() },
+        Init { name: "SITE_CONTROLLED_PREFIX", no_env: true, ..dflt("SITE_CONTROLLED_PREFIX", Some("no")) },
+        dflt("LMOD_USE_DOT_CONFIG_ONLY", Some("no")),
+        yn("LMOD_TRACING", "no"),
+        yn("LMOD_DYNAMIC_SPIDER_CACHE", "yes"),
+        yn("LMOD_CASE_INDEPENDENT_SORTING", "no"),
+        yn("LMOD_KSH_SUPPORT", "no"),
+        yn("LMOD_REDIRECT", "no"),
+        Init { name: "LMOD_DOWNSTREAM_CONFLICTS", default: s("no"), assign_v: s("no"), ..Default::default() },
+        Init { name: "LMOD_RC", default: s(""), env_v: rcfiles.clone(), assign_v: opt(rcfiles), ..Default::default() },
+        yn("LMOD_FAST_TCL_INTERP", "yes"),
+        Init { name: "LMOD_USING_FAST_TCL_INTERP", yn: Some("yes"), default: s("yes"), ..Default::default() },
+        dflt("LMOD_SITEPACKAGE_LOCATION", Some("<srctree>")),
+        dflt("LMOD_CONFIG_LOCATION", Some("no")),
+        dflt("LMOD_SITE_NAME", None),
+        dflt("LMOD_CONFIG_DIR", Some("/etc/lmod")),
+        dflt("LMOD_TERSE_DECORATIONS", Some("yes")),
+    ];
+    // cosmic:assign("LMOD_PACKAGE_PATH", ...) comes between these inits.
+    let rest_a: Vec<Init> = vec![
+        dflt("LMOD_SYSHOST", None),
+        dflt("LMOD_SYSTEM_NAME", None),
+        yn("LMOD_TMOD_FIND_FIRST", "no"),
+        Init { name: "LMOD_DISABLE_NAME_AUTOSWAP", yn: Some("no"), env_v: name_autoswap.clone(), assign_v: opt(name_autoswap), ..Default::default() },
+        yn("LMOD_PIN_VERSIONS", "no"),
+        yn("LMOD_AUTO_SWAP", "yes"),
+        yn("LMOD_AVAIL_EXTENSIONS", "yes"),
+        yn("LMOD_EXACT_MATCH", "no"),
+        yn("LMOD_EXPORT_MODULE", "yes"),
+        yn("LMOD_MPATH_AVAIL", "no"),
+        yn("LMOD_ALLOW_TCL_MFILES", "yes"),
+        yn("LMOD_TMOD_PATH_RULE", "no"),
+        yn("LMOD_DUPLICATE_PATHS", "no"),
+        yn("LMOD_IGNORE_CACHE", "no"),
+        yn("LMOD_CACHED_LOADS", "no"),
+        dflt("LMOD_PAGER", Some("less")),
+        dflt("LMOD_PAGER_OPTS", Some("-XqMREF")),
+        Init {
+            name: "LMOD_SYSTEM_DEFAULT_MODULES",
+            env_v: default_modules.clone(),
+            assign_v: s(&default_modules.unwrap_or_default()),
+            default: s("__unknown__"),
+            ..Default::default()
+        },
+        Init { name: "LMOD_MODULERC", default: s(&rc_dflt), env_v: rc.clone(), assign_v: opt(rc), kind: Some("file"), ..Default::default() },
+        yn("LMOD_EXTENDED_DEFAULT", "yes"),
+        yn("LMOD_DOT_HIDDEN_LOAD_ALIAS", "no"),
+        Init { name: "LMOD_SHOW_HIDDEN", default: s("no"), env_v: show_hidden.clone(), assign_v: opt(show_hidden), ..Default::default() },
+        Init {
+            name: "LMOD_ADMIN_FILE",
+            default: s(&path_join(&[&etc_dir, "admin.list"])),
+            env_v: nag.clone(),
+            assign_v: opt(nag),
+            ..Default::default()
+        },
+        Init { name: "LMOD_AVAIL_STYLE", default: s("<system>"), env_v: style.clone(), assign_v: opt(style), ..Default::default() },
+        Init { name: "LFS_VERSION", default: s("1.6.3"), kind: Some("D"), assign_v: s("1.8.0"), ..Default::default() },
+        Init { name: "LMOD_COLORIZE", lower: true, ..dflt("LMOD_COLORIZE", Some("yes")) },
+        dflt("LMOD_TCLSH", Some("tclsh")),
+        Init {
+            name: "LMOD_LD_LIBRARY_PATH",
+            default: Some(None),
+            env_v: ld_lib_path.clone(),
+            assign_v: Some(ld_lib_path.map(LVal::Str)),
+            ..Default::default()
+        },
+        Init {
+            name: "LMOD_LD_PRELOAD",
+            default: Some(None),
+            env_v: ld_preload.clone(),
+            assign_v: ld_preload.map(|v| Some(LVal::Str(v))),
+            ..Default::default()
+        },
+        dflt("LMOD_SITE_MSG_FILE", None),
+        dflt("LMOD_OVERRIDE_LANG", None),
+    ];
+    inits.extend(rest_a);
+    cosmic::with(|c| {
+        let mut it = inits.into_iter();
+        for t in it.by_ref().take(19) {
+            c.init(t);
+        }
+        c.assign("LMOD_PACKAGE_PATH", Some(LVal::Str(getenv("LMOD_PACKAGE_PATH").unwrap_or_default())));
+        for t in it {
+            c.init(t);
+        }
+    });
+
+    let lang_env = getenv("LMOD_LANG").or_else(|| getenv("LANG")).map(|l| l.split('_').next().unwrap_or("").to_string());
+    let lang = cosmic::value("LMOD_OVERRIDE_LANG").or(lang_env.clone());
+    let (nfd_env, nfd, nfd_d) = num("LMOD_NEARLY_FORBIDDEN_DAYS", 14);
+    let (anc_env, anc, anc_d) = num("LMOD_ANCIENT_TIME", 86400);
+    let (st_env, st, st_d) = num("LMOD_SHORT_TIME", 2);
+    let (th_env, th, th_d) = num("LMOD_THRESHOLD", 1);
+    let hashsum = ["gsha1sum", "sha1sum", "shasum", "md5sum", "md5"].iter().find_map(|e| find_in_path(e));
+
+    let pattern_a = LVal::Tbl(array(["%.version[-._].*".into(), "%.modulerc[-._].*".into()]));
+    let ignore_env = getenv("LMOD_FILE_IGNORE_PATTERNS");
+    let ignore_v = ignore_env.as_deref().map(eval_lua_value);
+
+    let inits2: Vec<Init> = vec![
+        Init { name: "LMOD_LANG", default: s("en"), env_v: lang_env, assign_v: opt(lang), ..Default::default() },
+        yn("LMOD_SETTARG_FULL_SUPPORT", "no"),
+        Init { name: "LMOD_NEARLY_FORBIDDEN_DAYS", is_num: true, default: nfd_d, env_v: nfd_env, assign_v: nfd, ..Default::default() },
+        Init { name: "LMOD_ANCIENT_TIME", is_num: true, default: anc_d, env_v: anc_env, assign_v: anc, ..Default::default() },
+        Init { name: "LMOD_SHORT_TIME", is_num: true, default: st_d, env_v: st_env, assign_v: st, ..Default::default() },
+        Init { name: "LMOD_THRESHOLD", is_num: true, default: th_d, env_v: th_env, assign_v: th, ..Default::default() },
+        yn("LMOD_ALLOW_ROOT_USE", "yes"),
+        yn("LMOD_HAVE_LUA_TERM", "no"),
+        dflt("MODULEPATH_ROOT", Some("")),
+        Init { name: "LMOD_HASHSUM_PATH", default: Some(hashsum.map(LVal::Str)), ..Default::default() },
+        dflt("MODULES_AUTO_HANDLING", Some("no")),
+        dflt("PATH_TO_LUA", Some("lua")),
+        Init { name: "LMOD_PREPEND_BLOCK", lower: true, ..dflt("LMOD_PREPEND_BLOCK", Some("normal")) },
+        Init { name: "LMOD_MAXDEPTH", is_num: true, ..dflt("LMOD_MAXDEPTH", Some("")) },
+        yn("LMOD_HIDDEN_ITALIC", "no"),
+        Init {
+            name: "LMOD_FILE_IGNORE_PATTERNS",
+            assign_v: Some(Some(pattern_a.clone())),
+            env_v: None,
+            default: Some(Some(pattern_a)),
+            ..Default::default()
+        },
+    ];
+    cosmic::with(|c| {
+        for t in inits2 {
+            c.init(t);
+        }
+        // envV for LMOD_FILE_IGNORE_PATTERNS is a Lua table, not a string.
+        if let Some(Some(v)) = ignore_v {
+            let e = c.entry("LMOD_FILE_IGNORE_PATTERNS").cloned().unwrap();
+            c.set_entry("LMOD_FILE_IGNORE_PATTERNS", crate::tools::cosmic::Entry { value: Some(v), kind: "E".into(), ..e });
+        }
+    });
+}
+
+/// `load("X = " .. env)`: evaluate a Lua expression from an env var.
+fn eval_lua_value(src: &str) -> Option<LVal> {
+    let lua = omnilua::Lua::new();
+    match lua.load(format!("return {src}")).eval::<omnilua::Value>() {
+        Ok(v) => crate::lua::bridge::to_lval(&v),
+        Err(e) => {
+            eprintln!("{e}");
+            crate::utils::os_exit(1)
+        }
+    }
+}
+
+/// `usrCacheDir`: `$HOME/.cache/lmod`.
+pub fn usr_cache_dir() -> String {
+    path_join(&[&getenv("HOME").unwrap_or_default(), ".cache/lmod"])
+}
+
+/// `shortLifeCache = ancient/12`.
+pub fn short_life_cache() -> f64 {
+    cosmic::value_num("LMOD_ANCIENT_TIME").unwrap_or(86400.0) / 12.0
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn defaults() {
+        std::env::remove_var("LMOD_PAGER");
+        super::init_cosmic();
+        assert_eq!(crate::tools::cosmic::value("LMOD_PAGER").as_deref(), Some("less"));
+        assert_eq!(crate::tools::cosmic::value("LMOD_SITE_NAME"), None);
+        assert_eq!(crate::tools::cosmic::value_num("LMOD_ANCIENT_TIME"), Some(86400.0));
+        assert!(super::cmd_dir().ends_with("/src"));
+    }
+}
