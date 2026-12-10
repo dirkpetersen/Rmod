@@ -145,7 +145,7 @@ that call unported modules panic with `todo!` until those land):
   `Dbg` (`dbg:start/print/fini/active/printT`, via `require("Dbg"):dbg()`),
   `Cosmic` (`Cosmic:singleton():assign/value/get`),
   `FrameStk` (`FrameStk:singleton():mt()`, `:sn()`, `:fullName()`),
-  `MT` (`MT:mt():getStatus()`, `list`, `exists`), `MName`
+  `MName`
   (`MName:new("mt",name)` with `:version`, `:sn`, `:userName`, `:fullName`,
   `:defaultKind`, `:isVisible`), `posix` and `lfs` minimal subset (`dir`,
   `attributes`, `getenv`, `setenv`, `uname`, `stat`), `fileOps` functions,
@@ -154,6 +154,41 @@ that call unported modules panic with `todo!` until those land):
   `sandbox_registration{}`, `LmodError`/`LmodMessage`/..., `pathJoin`.
 - Not provided because Lmod has no such API: `MT:mt()`/`mt:getStatus()`
   (rt/pecos/SitePackage.lua only reaches it on a path the test never runs).
+
+### Site Lua API (`lua/site_api.rs`)
+
+What a SitePackage.lua / hook file / lmodrc can use beyond the list above
+(test: `tests/site_api.rs` runs every contrib/*/SitePackage.lua):
+
+- globals: `ExitHookA.register(fn)` (run at exit like Lmod, `.` or `:`),
+  `epoch`, `parseVersion`, `pairsByKeys`, `deepcopy`, `inheritsFrom`,
+  `TermWidth`, `haveTermSupport`, `connected2Term`, `optionTbl`, `quiet`,
+  `expert`, `cmdDir`, `usrCacheDir`, `getMT` (the MT string), `LmodErrorExit`,
+  `length`, `build_fullName`, `path2pathA`, `loadModuleFile{file=,...}`,
+  `Hub` (unported table), `posix`, `lfs`.
+- `mcp`, `MCP`: context queries only (`name`, `mode`, `tcl_mode`,
+  `myFileName`, `myModuleName`, `myModuleFullName`, `myModuleUsrName`,
+  `myModuleVersion`, `myShellName`, `myShellType`). Other methods raise an
+  error that names the modulefile function to call instead.
+- `Shell`: `name`, `type`, `real_shell`, `isActive`.
+- `FrameStk`: also `count`, `atTop`, `empty`, `fn`. `MT` (`MT:singleton()`,
+  `frameStk:mt()`): `status`, `fullName`, `userName`, `exists`, `have`,
+  `haveProperty`, `version`, `fn`, `stackDepth`, `empty`, `getfamily`,
+  `list(kind, status)`. `MName` (and `t.mname` in hooks): also `fn`,
+  `isloaded`, `valid`, `stackDepth`.
+- `require`: `MT`, `json` (`encode` only), `BeautifulTbl`, `ColumnTable`
+  (`:new{...}:build_tbl()`), `Banner` (`singleton():width/border/bannerStr`),
+  `PkgBase`, `posix.unistd`, `posix.sys.stat`, `posix.syslog`. Every other
+  Lmod module name (src/, tools/, shells/) loads as `true` (global-only
+  files) or as a table that errors on use (`Cache`, `ModuleA`, `MRC`,
+  `Spider`, `Var`, ...), never as Lmod's Lua source from `src/`.
+- `posix`: also `getpid`, `getuid`, `geteuid`, `getgid`, `getppid`,
+  `getcwd`, `readlink`, `stat` (luaposix 36 legacy form), `openlog`,
+  `closelog`, `syslog` (table: `openlog/syslog/closelog/LOG_*`, libc).
+  `lfs`: also `symlinkattributes`, `touch`, `rmdir`, `chdir`.
+- Differs from Lua Lmod: `posix` is a global (luaposix < 34 set it; the
+  contrib files need it). Modulefiles see only sandbox.lua's `posix`/`lfs`
+  subsets.
 
 ## omnilua gaps
 

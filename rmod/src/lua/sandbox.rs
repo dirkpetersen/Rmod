@@ -131,10 +131,10 @@ fn build_sandbox_env(lua: &Lua) -> Result<Table> {
     env.set("abspath", realpath)?;
     let dbg: Table = lua.load("return require('Dbg'):dbg()").eval()?;
     env.set("dbg", dbg)?;
-    let lfs: Value = lua.load("return require('lfs')").eval()?;
-    env.set("lfs", lfs)?;
-    let posix: Value = lua.load("return require('posix')").eval()?;
-    env.set("posix", posix)?;
+    // The lfs and posix subsets of sandbox.lua (lua/site_api.rs set these globals).
+    let lfs_names = ["attributes", "chdir", "lock_dir", "currentdir", "dir", "lock", "mkdir", "rmdir", "setmode", "symlinkattributes", "touch", "unlock"];
+    env.set("lfs", subset(lua, "lfs", &lfs_names)?)?;
+    env.set("posix", subset(lua, "posix", &["uname", "setenv", "hostid", "open", "openlog", "closelog", "syslog"])?)?;
     Ok(env)
 }
 
