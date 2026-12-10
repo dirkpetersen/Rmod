@@ -52,10 +52,8 @@ pub fn set_locale(locale: &str) {
 }
 
 /// `build_i18n_messages()`: load en, then LMOD_LANG, then the site file.
+/// Lua reloads on every call, so a later LMOD_SITE_MSG_FILE (lmod_config.lua) is seen.
 pub fn build_i18n_messages() {
-    if STORE.with(|s| s.borrow().loaded) {
-        return;
-    }
     let dir = format!("{}/messageDir", crate::my_globals::project_dir().display());
     let en = format!("{dir}/en.lua");
     if !std::path::Path::new(&en).is_file() {
@@ -120,7 +118,10 @@ pub fn interpolate(pattern: &str, data: &LTbl) -> String {
 
 /// `i18n(key, data)`: the translated, interpolated text, or `data.default`.
 pub fn i18n(key: &str, data: &LTbl) -> Option<String> {
-    build_i18n_messages();
+    // Rmod has no explicit load before the first message, so load lazily.
+    if !STORE.with(|s| s.borrow().loaded) {
+        build_i18n_messages();
+    }
     let text = STORE.with(|s| {
         let s = s.borrow();
         let locale = data.get(&"locale".into()).and_then(|v| v.as_str()).unwrap_or(&s.locale).to_string();
