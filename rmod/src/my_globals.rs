@@ -225,7 +225,7 @@ pub fn init_cosmic() {
 
 /// `load("X = " .. env)`: evaluate a Lua expression from an env var.
 fn eval_lua_value(src: &str) -> Option<LVal> {
-    let lua = omnilua::Lua::new();
+    let lua = crate::lua::host::new_lua();
     match lua.load(format!("return {src}")).eval::<omnilua::Value>() {
         Ok(v) => crate::lua::bridge::to_lval(&v),
         Err(e) => {

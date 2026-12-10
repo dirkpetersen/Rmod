@@ -304,10 +304,8 @@ fn data_files_match_lua51() {
 
 /// Site Lua reads files: SitePackage/hook files via require (rt/hook,
 /// rt/genesis commonEnv), loadfile (rt/modulerc/loop_modulerc_d.lua), io.open
-/// (rt/uitSitePkg). omnilua's Lua::new() has no HostHooks, so all of these
-/// fail in the Rmod VM ("no file_loader_hook registered").
+/// (rt/uitSitePkg). These need the host hooks of lua/host.rs.
 #[test]
-#[ignore = "fails until lua/sandbox.rs builds the VM with omnilua HostHooks (file_loader, file_open, popen, os_execute)"]
 fn sandbox_vm_has_file_hooks() {
     let d = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("hooks");
     std::fs::create_dir_all(&d).unwrap();

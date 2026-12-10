@@ -254,7 +254,7 @@ fn l_read_dot_files() {
         }
     }
 
-    let lua = omnilua::Lua::new();
+    let lua = crate::lua::host::new_lua();
     let g = lua.globals();
     let seed = "BuildScenarioTbl={} TitleTbl={} ModuleTbl={} TargetList={} NoFamilyList={} HostnameTbl={} TargPathLoc='first'";
     lua.load(seed).exec().expect("settarg seed");

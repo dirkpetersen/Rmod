@@ -32,7 +32,7 @@ pub fn get_stt() -> Option<String> {
 
 /// Run a chunk that assigns global `name` (e.g. "_ModuleTable_={...}") and return that global.
 pub fn load_global(code: &str, name: &str) -> Result<LVal, String> {
-    let lua = omnilua::Lua::new();
+    let lua = crate::lua::host::new_lua();
     lua.load(code).exec().map_err(|e| e.to_string())?;
     let v: omnilua::Value = lua.globals().get(name).map_err(|e| e.to_string())?;
     Ok(crate::lua::bridge::to_lval(&v).unwrap_or(LVal::Tbl(Default::default())))

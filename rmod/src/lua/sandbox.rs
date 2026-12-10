@@ -22,7 +22,7 @@ pub fn with_lua<R>(f: impl FnOnce(&Lua) -> R) -> R {
 }
 
 fn new_vm() -> Lua {
-    let lua = Lua::new();
+    let lua = crate::lua::host::new_lua();
     crate::lua::shims::install(&lua).expect("install Lua shims");
     let env = build_sandbox_env(&lua).expect("build sandbox_env");
     lua.set_named_registry_value(ENV_KEY, env).expect("store sandbox_env");
