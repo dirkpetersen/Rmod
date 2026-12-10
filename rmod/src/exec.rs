@@ -1,6 +1,8 @@
 //! Port of src/Exec.lua.
 
+use crate::tools::lua_pattern::gsub;
 use std::cell::RefCell;
+use std::io::Write;
 use std::rc::Rc;
 
 /// Exec singleton: shell commands to run after the module command.
@@ -21,12 +23,15 @@ impl Exec {
     }
 
     /// Exec:register(...): store command strings (Lua skips nil/false args).
-    pub fn register(&mut self, _args: &[String]) {
-        todo!("Exec.lua:register")
+    pub fn register(&mut self, args: &[String]) {
+        self.a.extend(args.iter().cloned());
     }
 
     /// Exec:expand(): write each command to stdout with ";\n".
     pub fn expand(&self) {
-        todo!("Exec.lua:expand")
+        let mut out = std::io::stdout();
+        for v in &self.a {
+            let _ = write!(out, "{};\n", gsub(v, ";%s*$", ""));
+        }
     }
 }

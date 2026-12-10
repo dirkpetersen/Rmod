@@ -147,6 +147,11 @@ pub fn shell() -> Rc<dyn BaseShell> {
     SHELL.with(|s| s.borrow().clone().expect("Shell not built"))
 }
 
+/// Global `Shell`, or None before it is built (Lua `_G.Shell` is nil).
+pub fn shell_opt() -> Option<Rc<dyn BaseShell>> {
+    SHELL.with(|s| s.borrow().clone())
+}
+
 /// `Shell = BaseShell:build(..)`
 pub fn set_shell(s: Rc<dyn BaseShell>) {
     SHELL.with(|c| *c.borrow_mut() = Some(s));

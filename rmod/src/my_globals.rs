@@ -245,6 +245,62 @@ pub fn short_life_cache() -> f64 {
     cosmic::value_num("LMOD_ANCIENT_TIME").unwrap_or(86400.0) / 12.0
 }
 
+// ---- runtime globals of myGlobals.lua (thread-local cells) ----
+
+thread_local! {
+    static SHOW_RESULTS_A: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+    static STACK_TRACE_BACK_A: std::cell::RefCell<Vec<String>> = const { std::cell::RefCell::new(Vec::new()) };
+    static MODULE_FN: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };
+    static FULL_NAME: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };
+    static TRACE_COUNTER: std::cell::Cell<i64> = const { std::cell::Cell::new(0) };
+    static RELOAD_ALL_CNTR: std::cell::Cell<i64> = const { std::cell::Cell::new(0) };
+}
+
+/// `ShowResultsA[#ShowResultsA+1] = s`
+pub fn show_results_push(s: &str) {
+    SHOW_RESULTS_A.with(|a| a.borrow_mut().push(s.to_string()));
+}
+/// `ShowResultsA` (a copy).
+pub fn show_results_a() -> Vec<String> {
+    SHOW_RESULTS_A.with(|a| a.borrow().clone())
+}
+/// `stackTraceBackA[#stackTraceBackA+1] = s`
+pub fn stack_trace_back_push(s: String) {
+    STACK_TRACE_BACK_A.with(|a| a.borrow_mut().push(s));
+}
+/// `stackTraceBackA` (a copy).
+pub fn stack_trace_back_a() -> Vec<String> {
+    STACK_TRACE_BACK_A.with(|a| a.borrow().clone())
+}
+/// `ModuleFn`
+pub fn module_fn() -> Option<String> {
+    MODULE_FN.with(|v| v.borrow().clone())
+}
+pub fn set_module_fn(v: Option<String>) {
+    MODULE_FN.with(|c| *c.borrow_mut() = v);
+}
+/// `FullName`
+pub fn full_name() -> Option<String> {
+    FULL_NAME.with(|v| v.borrow().clone())
+}
+pub fn set_full_name(v: Option<String>) {
+    FULL_NAME.with(|c| *c.borrow_mut() = v);
+}
+/// `TraceCounter = TraceCounter + 1`; returns the new value.
+pub fn trace_counter_incr() -> i64 {
+    TRACE_COUNTER.with(|c| {
+        c.set(c.get() + 1);
+        c.get()
+    })
+}
+/// `ReloadAllCntr`
+pub fn reload_all_cntr() -> i64 {
+    RELOAD_ALL_CNTR.with(|c| c.get())
+}
+pub fn set_reload_all_cntr(v: i64) {
+    RELOAD_ALL_CNTR.with(|c| c.set(v));
+}
+
 #[cfg(test)]
 mod tests {
     #[test]
