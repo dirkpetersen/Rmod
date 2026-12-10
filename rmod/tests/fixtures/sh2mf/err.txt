@@ -48,8 +48,8 @@ If this is a bash script please try:
   $ set -exv; . ProjectDIR/rt/sh_to_mf/second.sh
 See https://lmod.readthedocs.io/en/latest/260_sh_to_modulefile.html for details.
 
-=== step 18: ProjectDIR/rmod_staging/sh2mf/tests/scripts/edge.sh
-=== step 19: --to TCL ProjectDIR/rmod_staging/sh2mf/tests/scripts/edge.sh
-=== step 20: --from tcsh ProjectDIR/rmod_staging/sh2mf/tests/scripts/edge.csh
+=== step 18: ProjectDIR/rmod/tests/fixtures/sh2mf/scripts/edge.sh
+=== step 19: --to TCL ProjectDIR/rmod/tests/fixtures/sh2mf/scripts/edge.sh
+=== step 20: --from tcsh ProjectDIR/rmod/tests/fixtures/sh2mf/scripts/edge.csh
 === step 21: --from ksh ProjectDIR/rt/ksh_to_mf/script.ksh
 === step 22: --from zsh ProjectDIR/rt/zsh_to_mf/tstScript.zsh

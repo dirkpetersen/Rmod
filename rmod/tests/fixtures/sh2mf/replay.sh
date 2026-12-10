@@ -6,7 +6,7 @@
 set -u
 out=$(cd "$1" && pwd); shift
 PROG=("$@")
-projectDir=$(cd "$(dirname "$0")/../../.." && pwd)
+projectDir=$(cd "$(dirname "$0")/../../../.." && pwd)
 export HOME=$out PATH=/usr/bin:/bin
 cd "$out" || exit 1
 rm -f _out _err
@@ -47,7 +47,7 @@ step --to
 mkdir -p onlybin && ln -sf /usr/bin/lua onlybin/lua && ln -sf /usr/bin/env onlybin/env
 PATH=$out/onlybin step $testDir/second.sh
 
-edge=$projectDir/rmod_staging/sh2mf/tests/scripts
+edge=$projectDir/rmod/tests/fixtures/sh2mf/scripts
 step $edge/edge.sh
 step --to TCL $edge/edge.sh
 step --from tcsh $edge/edge.csh

@@ -167,7 +167,7 @@ rc=0
 rc=1
 === step 17: ProjectDIR/rt/sh_to_mf/second.sh
 rc=1
-=== step 18: ProjectDIR/rmod_staging/sh2mf/tests/scripts/edge.sh
+=== step 18: ProjectDIR/rmod/tests/fixtures/sh2mf/scripts/edge.sh
 setenv("BRK","a[b]c \"q\" \\d")
 setenv("CR_VAL","x\
 y")
@@ -188,7 +188,7 @@ complete("bash","bar","-o default -F _foo foo-")
 complete("bash","baz","-W 'a b'")
 export_shell_function("fn2")
 rc=0
-=== step 19: --to TCL ProjectDIR/rmod_staging/sh2mf/tests/scripts/edge.sh
+=== step 19: --to TCL ProjectDIR/rmod/tests/fixtures/sh2mf/scripts/edge.sh
 #%Module
 setenv BRK {a[b]c "q" \d}
 setenv CR_VAL {x
@@ -210,7 +210,7 @@ complete bash bar {-o default -F _foo foo-}
 complete bash baz {-W 'a b'}
 
 rc=0
-=== step 20: --from tcsh ProjectDIR/rmod_staging/sh2mf/tests/scripts/edge.csh
+=== step 20: --from tcsh ProjectDIR/rmod/tests/fixtures/sh2mf/scripts/edge.csh
 setenv("P2","/x:/usr/bin:/bin:/y")
 set_alias("pp","cd /tmp; ls")
 set_alias("q","echo \"x\"")
