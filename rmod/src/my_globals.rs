@@ -1,11 +1,15 @@
 //! Port of src/myGlobals.lua: cosmic defaults and global constants.
-//! `@...@` values are configure-time substitutions; Rmod runs unconfigured
-//! (like the Lmod source tree), so every sedV is "@" and the default wins.
+//! `@...@` values are configure-time substitutions: an install reads them
+//! from its configured copy of myGlobals.lua (`sed_values`); in the source
+//! tree every sedV is "@" and the default wins.
 
 use crate::lval::{array, LVal};
 use crate::tools::cosmic::{self, Init};
 use crate::tools::file_ops::{path_join, path_regularize};
+use crate::tools::lua_pattern::gmatch;
+use std::collections::BTreeMap;
 use std::path::PathBuf;
+use std::sync::OnceLock;
 
 pub const MODULE_PATH: &str = "MODULEPATH";
 pub const LMOD_CACHE_VERSION: i64 = 5;
@@ -13,16 +17,53 @@ pub const LMOD_COLUMN_TABLE_WIDTH: usize = 80;
 /// `LuaV` in Lmod: the Lua version of the interpreter (omnilua is 5.4).
 pub const LUA_V: &str = "5.4";
 
-/// Repo/install root: `$RMOD_ROOT`, else the repo this binary was built in.
+/// Repo/install root: `$RMOD_ROOT`, else the install tree of the running
+/// binary (`<root>/libexec/rmod`, found by `<exe_dir>/../messageDir`), else
+/// the repo this binary was built in.
 pub fn project_dir() -> PathBuf {
-    std::env::var_os("RMOD_ROOT")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/..")))
+    if let Some(r) = std::env::var_os("RMOD_ROOT") {
+        return PathBuf::from(r);
+    }
+    install_exe_dir().map(|d| d.join("..")).unwrap_or_else(|| PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/..")))
 }
 
-/// `cmdDir()`: the directory of the Lmod programs (`<root>/src`).
+/// `cmdDir()`: the directory of the Lmod programs (`<root>/src`, or the
+/// binary's own dir in an install). The install wrappers set `RMOD_CMD_DIR`
+/// to their own dir (Lua: dirname of arg[0]).
 pub fn cmd_dir() -> String {
-    path_regularize(&path_join(&[&project_dir().to_string_lossy(), "src"]), true)
+    if let Ok(d) = std::env::var("RMOD_CMD_DIR") {
+        return d;
+    }
+    let d = match (std::env::var_os("RMOD_ROOT"), install_exe_dir()) {
+        (None, Some(d)) => d,
+        _ => project_dir().join("src"),
+    };
+    path_regularize(&d.to_string_lossy(), true)
+}
+
+/// Dir of the running binary (symlinks resolved) when it sits in an install tree.
+fn install_exe_dir() -> Option<PathBuf> {
+    let d = std::env::current_exe().ok()?.canonicalize().ok()?.parent()?.to_path_buf();
+    d.join("../messageDir").is_dir().then_some(d)
+}
+
+/// Configure-time `sedV` values by cosmic name. The install puts a copy of
+/// src/myGlobals.lua with the `@...@` placeholders replaced in cmdDir
+/// (Makefile.in `libexec` target); in the source tree they stay `@...@`.
+fn sed_values() -> &'static BTreeMap<String, String> {
+    static M: OnceLock<BTreeMap<String, String>> = OnceLock::new();
+    M.get_or_init(|| {
+        let whole = std::fs::read_to_string(path_join(&[&cmd_dir(), "myGlobals.lua"])).unwrap_or_default();
+        gmatch(&whole, r#"name%s*=%s*"([%w_]+)"%s*,[^}]-sedV%s*=%s*"([^"]*)""#).into_iter().map(|c| (c[0].as_str(), c[1].as_str())).collect()
+    })
+}
+
+/// `cosmic:init(t)` with the configured sedV of `t.name`, if any.
+fn with_sed(mut t: Init<'_>) -> Init<'_> {
+    if t.sed_v.is_none() {
+        t.sed_v = sed_values().get(t.name).map(String::as_str);
+    }
+    t
 }
 
 fn getenv(n: &str) -> Option<String> {
@@ -167,11 +208,11 @@ pub fn init_cosmic() {
     cosmic::with(|c| {
         let mut it = inits.into_iter();
         for t in it.by_ref().take(19) {
-            c.init(t);
+            c.init(with_sed(t));
         }
         c.assign("LMOD_PACKAGE_PATH", Some(LVal::Str(getenv("LMOD_PACKAGE_PATH").unwrap_or_default())));
         for t in it {
-            c.init(t);
+            c.init(with_sed(t));
         }
     });
 
@@ -213,7 +254,7 @@ pub fn init_cosmic() {
     ];
     cosmic::with(|c| {
         for t in inits2 {
-            c.init(t);
+            c.init(with_sed(t));
         }
         // envV for LMOD_FILE_IGNORE_PATTERNS is a Lua table, not a string.
         if let Some(Some(v)) = ignore_v {
@@ -303,6 +344,13 @@ pub fn set_reload_all_cntr(v: i64) {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn sed_values_of_source_tree_are_placeholders() {
+        let m = super::sed_values();
+        assert_eq!(m.get("LMOD_SITE_NAME").map(String::as_str), Some("@site_name@"));
+        assert!(m.len() > 30, "{}", m.len());
+    }
+
     #[test]
     fn defaults() {
         std::env::remove_var("LMOD_PAGER");

@@ -14,3 +14,8 @@ omnilua = "=0.7.6"
 
 [profile.release]
 debug = false
+
+# lua-lex 0.7.6 with one fix: a '#' at a line start is not a comment (as in
+# reference Lua). shortcut: drop this patch when upstream omnilua fixes it.
+[patch.crates-io]
+lua-lex = { path = "vendor/lua-lex" }

@@ -751,7 +751,7 @@ pub fn loaded_modules(lua: &Lua, _args: Args) -> Result<Args> {
     dbg::start(&["loaded_modules()"]);
     let a = main_control::loaded_modules(&*mcp());
     dbg::fini("loaded_modules");
-    one(Value::Table(ltbl_to_table(lua, &array(a.into_iter().map(LVal::Str)))?))
+    one(Value::Table(ltbl_to_table(lua, &array(a.iter().map(|e| LVal::Tbl(e.to_ltbl()))))?))
 }
 
 pub fn inherit(_lua: &Lua, args: Args) -> Result<Args> {
@@ -842,7 +842,11 @@ pub fn my_module_full_name_and_alias(lua: &Lua, _args: Args) -> Result<Args> {
 }
 
 pub fn my_module_version(lua: &Lua, _args: Args) -> Result<Args> {
-    one(opt_str(lua, mcp().my_module_version())?)
+    // FrameStk:version() returns false (not nil) when there is no version.
+    match mcp().my_module_version() {
+        Some(v) => one(lstr(lua, &v)?),
+        None => one(Value::Boolean(false)),
+    }
 }
 
 pub fn is_pending(_lua: &Lua, args: Args) -> Result<Args> {
