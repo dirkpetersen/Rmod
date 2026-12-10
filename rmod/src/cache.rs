@@ -203,9 +203,24 @@ fn l_new(t: CacheOpts) -> Cache {
     o
 }
 
-/// Run one cache file; Err for a file that does not load (Lua loadfile nil).
-fn read_lua_cache_file(path: &str) -> Result<(Option<LTbl>, Option<LTbl>, Option<LTbl>), String> {
+type CacheTriple = (Option<LTbl>, Option<LTbl>, Option<LTbl>);
+
+/// Read one cache file; Err for a file that does not load (Lua loadfile nil).
+/// Text as serializeTbl writes it is parsed directly (the Lua VM is about
+/// 10x slower on large caches); any other text runs in the VM.
+fn read_lua_cache_file(path: &str) -> Result<CacheTriple, String> {
     let code = crate::utils::read_lua_file(path).map_err(|e| e.to_string())?;
+    if let Some(mut g) = parse_serialized(&code) {
+        let mut get = |n: &str| match g.remove(n) {
+            Some(LVal::Tbl(t)) => Some(t),
+            _ => None,
+        };
+        return Ok((get("spiderT"), get("mpathMapT"), get("mrcMpathT")));
+    }
+    run_lua_cache_code(path, code)
+}
+
+fn run_lua_cache_code(path: &str, code: Vec<u8>) -> Result<CacheTriple, String> {
     with_lua(|lua| {
         let env = lua.create_table().map_err(|e| e.to_string())?;
         lua.load(code).set_name(format!("@{path}")).set_environment(env.clone()).exec().map_err(|e| e.to_string())?;
@@ -306,6 +321,207 @@ fn l_read_cache_file(this: &Rc<RefCell<Cache>>, mpath_a: &[String], spider_t_fn_
     }
     dbg::fini("Cache l_readCacheFile");
     dirs_read
+}
+
+/// Parse `name = value` statements as tools/serializeTbl.lua writes them:
+/// nested tables with bare or `["..."]` string keys and positional items,
+/// strings ("..." with `\\` escapes, or long brackets), numbers, booleans and
+/// `--` line comments. None for anything else (the caller then uses the VM).
+fn parse_serialized(src: &[u8]) -> Option<BTreeMap<String, LVal>> {
+    let mut p = TblParser { s: src, i: 0 };
+    let mut g = BTreeMap::new();
+    loop {
+        p.ws()?;
+        if p.i >= p.s.len() {
+            return Some(g);
+        }
+        let name = p.ident()?;
+        p.ws()?;
+        p.eat(b'=')?;
+        let v = p.value()?;
+        g.insert(name, v);
+        p.ws()?;
+        if p.peek() == Some(b';') {
+            p.i += 1;
+        }
+    }
+}
+
+struct TblParser<'a> {
+    s: &'a [u8],
+    i: usize,
+}
+
+impl TblParser<'_> {
+    fn peek(&self) -> Option<u8> {
+        self.s.get(self.i).copied()
+    }
+    fn rest(&self) -> &[u8] {
+        &self.s[self.i..]
+    }
+    fn eat(&mut self, c: u8) -> Option<()> {
+        (self.peek() == Some(c)).then(|| self.i += 1)
+    }
+    fn word_char(c: Option<u8>) -> bool {
+        c.is_some_and(|c| c.is_ascii_alphanumeric() || c == b'_')
+    }
+    /// Skip white space and `--` line comments (`--[` may open a long comment: reject).
+    fn ws(&mut self) -> Option<()> {
+        while let Some(c) = self.peek() {
+            if matches!(c, b' ' | b'\t' | b'\n' | b'\r') {
+                self.i += 1;
+            } else if self.rest().starts_with(b"--") {
+                if self.s.get(self.i + 2) == Some(&b'[') {
+                    return None;
+                }
+                self.i = self.rest().iter().position(|&c| c == b'\n').map_or(self.s.len(), |n| self.i + n);
+            } else {
+                break;
+            }
+        }
+        Some(())
+    }
+    /// A name that is not a Lua keyword. On None the position is unchanged.
+    fn ident(&mut self) -> Option<String> {
+        if !self.peek().is_some_and(|c| c.is_ascii_alphabetic() || c == b'_') {
+            return None;
+        }
+        let n = self.rest().iter().take_while(|&&c| Self::word_char(Some(c))).count();
+        let s = self.s;
+        let w = std::str::from_utf8(&s[self.i..self.i + n]).ok()?;
+        const KW: [&str; 22] = [
+            "and", "break", "do", "else", "elseif", "end", "false", "for", "function", "goto", "if", "in", "local", "nil", "not", "or",
+            "repeat", "return", "then", "true", "until", "while",
+        ];
+        if KW.contains(&w) {
+            return None;
+        }
+        self.i += n;
+        Some(w.to_string())
+    }
+    fn value(&mut self) -> Option<LVal> {
+        self.ws()?;
+        match self.peek()? {
+            b'{' => self.table().map(LVal::Tbl),
+            b'"' | b'[' => self.string().map(LVal::Str),
+            b'-' | b'0'..=b'9' => self.number(),
+            _ => {
+                let b = if self.rest().starts_with(b"true") { true } else if self.rest().starts_with(b"false") { false } else { return None };
+                self.i += if b { 4 } else { 5 };
+                (!Self::word_char(self.peek())).then_some(LVal::Bool(b))
+            }
+        }
+    }
+    fn table(&mut self) -> Option<LTbl> {
+        self.eat(b'{')?;
+        let mut t = LTbl::new();
+        let mut n = 0;
+        loop {
+            self.ws()?;
+            if self.eat(b'}').is_some() {
+                return Some(t);
+            }
+            if self.peek() == Some(b'[') && self.s.get(self.i + 1) == Some(&b'"') {
+                self.i += 1;
+                let k = self.string()?;
+                self.ws()?;
+                self.eat(b']')?;
+                self.ws()?;
+                self.eat(b'=')?;
+                t.insert(k.into(), self.value()?);
+            } else if let Some(k) = self.ident() {
+                self.ws()?;
+                self.eat(b'=')?;
+                if self.peek() == Some(b'=') {
+                    return None;
+                }
+                t.insert(k.into(), self.value()?);
+            } else {
+                n += 1;
+                t.insert(crate::lval::LKey::Int(n), self.value()?);
+            }
+            self.ws()?;
+            match self.peek()? {
+                b',' | b';' => self.i += 1,
+                b'}' => {}
+                _ => return None,
+            }
+        }
+    }
+    /// "..." with only `\\` and `\"` escapes, or a long bracket string.
+    fn string(&mut self) -> Option<String> {
+        let mut out = Vec::new();
+        if self.eat(b'"').is_some() {
+            loop {
+                match self.peek()? {
+                    b'"' => break,
+                    b'\n' | b'\r' => return None,
+                    b'\\' => {
+                        self.i += 1;
+                        match self.peek()? {
+                            c @ (b'\\' | b'"') => out.push(c),
+                            _ => return None,
+                        }
+                    }
+                    c => out.push(c),
+                }
+                self.i += 1;
+            }
+            self.i += 1;
+        } else {
+            self.eat(b'[')?;
+            let lvl = self.rest().iter().take_while(|&&c| c == b'=').count();
+            self.i += lvl;
+            self.eat(b'[')?;
+            // Lua drops one newline right after the opening bracket.
+            self.eat(b'\n');
+            let close = [b"]".as_slice(), &b"=".repeat(lvl), b"]"].concat();
+            let n = self.rest().windows(close.len()).position(|w| w == close)?;
+            out.extend_from_slice(&self.rest()[..n]);
+            // Lua rewrites \r and \r\n in long strings: leave those to the VM.
+            if out.contains(&b'\r') {
+                return None;
+            }
+            self.i += n + close.len();
+        }
+        Some(String::from_utf8(out).unwrap_or_else(|e| String::from_utf8_lossy(e.as_bytes()).into_owned()))
+    }
+    /// Decimal numeral with an optional leading minus, typed like the Lua 5.4 lexer does.
+    fn number(&mut self) -> Option<LVal> {
+        let neg = self.eat(b'-').is_some();
+        let start = self.i;
+        let digits = |p: &mut Self| {
+            let n = p.rest().iter().take_while(|c| c.is_ascii_digit()).count();
+            p.i += n;
+            n > 0
+        };
+        let mut int = digits(self);
+        if self.eat(b'.').is_some() {
+            int = false;
+            digits(self);
+        }
+        if matches!(self.peek(), Some(b'e' | b'E')) {
+            int = false;
+            self.i += 1;
+            if matches!(self.peek(), Some(b'+' | b'-')) {
+                self.i += 1;
+            }
+            if !digits(self) {
+                return None;
+            }
+        }
+        if Self::word_char(self.peek()) || self.peek() == Some(b'.') {
+            return None;
+        }
+        let txt = std::str::from_utf8(&self.s[start..self.i]).ok()?;
+        if int {
+            if let Ok(i) = txt.parse::<i64>() {
+                return Some(LVal::Int(if neg { i.wrapping_neg() } else { i }));
+            }
+        }
+        let f: f64 = txt.parse().ok()?;
+        Some(LVal::Num(if neg { -f } else { f }))
+    }
 }
 
 fn key_str(k: &crate::lval::LKey) -> String {
@@ -585,6 +801,57 @@ mod tests {
         std::fs::write(&f, "spiderT = {").unwrap();
         assert!(read_lua_cache_file(f.to_str().unwrap()).is_err());
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    fn vm_read(src: &str) -> BTreeMap<String, LVal> {
+        with_lua(|lua| {
+            let env = lua.create_table().unwrap();
+            lua.load(src).set_environment(env.clone()).exec().unwrap();
+            env.raw_pairs().unwrap().into_iter().filter_map(|(k, v)| Some((to_string_opt(&k)?, crate::lua::bridge::to_lval(&v)?))).collect()
+        })
+    }
+
+    #[test]
+    fn fast_reader_matches_vm() {
+        let src = "-- -*- lua -*-\n-- Date: x\nancient = 86400\nneg = -3\nf = 1.5e+20; big = 9223372036854775808\n\
+            t = {\n  [\"/a b\"] = { \"x\", \"y\", false, 7 },\n  [\"1\"] = [[\nfoo \"q\"\n]],\n  k = [=[a]]b]=],\n  \
+            e = \"c:\\\\d\", m = { 1, nm = true, 2, },\n  _u9 = {},\n}\n";
+        assert_eq!(parse_serialized(src.as_bytes()), Some(vm_read(src)));
+        for bad in ["x = {", "x = nil", "x = 0x10", "x = \"a\\n\"", "x = { [1] = 2 }", "--[[ c ]] x = 1", "x = y", "x = 3a", "true = 1", "x = {a == 1}"] {
+            assert_eq!(parse_serialized(bad.as_bytes()), None, "{bad}");
+        }
+    }
+
+    /// Both readers agree on every cache file under rt/ (t1 dirs hold the
+    /// caches the regression tests build) and in $RMOD_CACHE_CMP (more paths).
+    #[test]
+    fn fast_reader_matches_vm_on_cache_files() {
+        fn walk(d: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+            for e in std::fs::read_dir(d).into_iter().flatten().flatten() {
+                let p = e.path();
+                let n = e.file_name().to_string_lossy().into_owned();
+                if p.is_dir() {
+                    walk(&p, out);
+                } else if n.starts_with("spiderT") && n.ends_with(".lua") || n.contains("cache") && n.ends_with(".lua") {
+                    out.push(p);
+                }
+            }
+        }
+        let mut files = Vec::new();
+        walk(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../rt"), &mut files);
+        files.extend(std::env::var("RMOD_CACHE_CMP").unwrap_or_default().split(':').filter(|s| !s.is_empty()).map(Into::into));
+        assert!(!files.is_empty());
+        let mut fast = 0;
+        for f in &files {
+            let path = f.to_str().unwrap();
+            let code = crate::utils::read_lua_file(path).unwrap();
+            let vm = run_lua_cache_code(path, code.clone());
+            if parse_serialized(&code).is_some() {
+                fast += 1;
+            }
+            assert_eq!(read_lua_cache_file(path), vm, "{path}");
+        }
+        assert!(fast > 0);
     }
 
     #[test]
