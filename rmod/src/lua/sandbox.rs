@@ -132,6 +132,59 @@ pub fn sandbox_set_os_exit(lua: &Lua, func: Value) -> Result<()> {
     os.set("exit", func)
 }
 
+extern "C" {
+    fn dup(fd: i32) -> i32;
+    fn dup2(oldfd: i32, newfd: i32) -> i32;
+}
+
+thread_local! {
+    /// Saved stdout/stderr while turn_off_stdio is active.
+    static SAVED_STDIO: std::cell::RefCell<Option<(std::fs::File, std::fs::File)>> = const { std::cell::RefCell::new(None) };
+}
+
+/// `turn_off_stdio()`: drop all writes to stdout and stderr (spider walks).
+// Lua silences io.stdout/io.stderr:write; Rmod points fd 1 and 2 at /dev/null.
+pub fn turn_off_stdio() {
+    use std::io::Write;
+    use std::os::fd::{AsRawFd, FromRawFd};
+    let _ = std::io::stdout().flush();
+    let _ = std::io::stderr().flush();
+    let Ok(null) = std::fs::OpenOptions::new().write(true).open("/dev/null") else { return };
+    SAVED_STDIO.with(|s| {
+        let mut s = s.borrow_mut();
+        if s.is_some() {
+            return;
+        }
+        // SAFETY: plain fd syscalls; the dup'ed fds are owned by the Files.
+        unsafe {
+            let (o, e) = (dup(1), dup(2));
+            if o < 0 || e < 0 {
+                return;
+            }
+            dup2(null.as_raw_fd(), 1);
+            dup2(null.as_raw_fd(), 2);
+            *s = Some((std::fs::File::from_raw_fd(o), std::fs::File::from_raw_fd(e)));
+        }
+    });
+}
+
+/// `turn_on_stdio()`: undo turn_off_stdio.
+pub fn turn_on_stdio() {
+    use std::io::Write;
+    use std::os::fd::AsRawFd;
+    let _ = std::io::stdout().flush();
+    let _ = std::io::stderr().flush();
+    SAVED_STDIO.with(|s| {
+        if let Some((o, e)) = s.borrow_mut().take() {
+            // SAFETY: restores the fds saved by turn_off_stdio.
+            unsafe {
+                dup2(o.as_raw_fd(), 1);
+                dup2(e.as_raw_fd(), 2);
+            }
+        }
+    });
+}
+
 /// `sandbox_run(code)`: run modulefile text in sandbox_env. `Err` is the
 /// Lua error (pcall false). Binary chunks are refused like Lmod does.
 pub fn sandbox_run(lua: &Lua, code: &[u8]) -> Result<Variadic<Value>> {
