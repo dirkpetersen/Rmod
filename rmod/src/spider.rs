@@ -274,7 +274,7 @@ fn l_find_modules(mpath: &str, mt: &mut MT, m_list: &str, sn: &str, v: &mut LTbl
             let version = extract_version(&full_name, sn);
             match &version {
                 Some(ver) => vv.insert("Version".into(), ver.clone().into()),
-                None => vv.remove(&"Version".into()),
+                None => vv.insert("Version".into(), LVal::Bool(false)), // extractVersion gives false
             };
             let entry_t = EntryT {
                 sn: sn.into(),
