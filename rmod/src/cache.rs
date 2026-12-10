@@ -87,6 +87,20 @@ fn shared() -> SharedTbl {
     Rc::new(RefCell::new(LTbl::new()))
 }
 
+/// l_resetSpiderT(self): new tables in self; Cache:build keeps the old ones
+/// it already holds. Lua's build reads spiderDirT after the system cache
+/// read, so only that reset (`system`) reaches its dir list.
+fn l_reset_spider_t(this: &Rc<RefCell<Cache>>, system: bool) {
+    let mut c = this.borrow_mut();
+    c.m_d_t.clear();
+    c.tbls.spider_t = shared();
+    c.tbls.broken_t = shared();
+    c.tbls.mpath_map_t = shared();
+    if system {
+        c.spider_dir_t.clear();
+    }
+}
+
 fn num(name: &str) -> f64 {
     cosmic::value_num(name).unwrap_or(0.0)
 }
@@ -203,44 +217,55 @@ fn l_new(t: CacheOpts) -> Cache {
     o
 }
 
-type CacheTriple = (Option<LTbl>, Option<LTbl>, Option<LTbl>);
+/// Globals of one cache file: (spiderT, mpathMapT, mrcMpathT). A None
+/// mrcMpathT is nil; for a non-table value only "not a table" matters.
+type CacheGlobals = (Option<LTbl>, Option<LTbl>, Option<LVal>);
 
-/// Read one cache file; Err for a file that does not load (Lua loadfile nil).
+/// Read one cache file. Ok(None): the file does not compile (Lua loadfile nil);
+/// Err: it fails at run time (Lua: the error goes to the pcall in Cache:build).
 /// Text as serializeTbl writes it is parsed directly (the Lua VM is about
 /// 10x slower on large caches); any other text runs in the VM.
-fn read_lua_cache_file(path: &str) -> Result<CacheTriple, String> {
-    let code = crate::utils::read_lua_file(path).map_err(|e| e.to_string())?;
+fn read_lua_cache_file(path: &str) -> Result<Option<CacheGlobals>, String> {
+    let Ok(code) = crate::utils::read_lua_file(path) else { return Ok(None) };
     if let Some(mut g) = parse_serialized(&code) {
         let mut get = |n: &str| match g.remove(n) {
             Some(LVal::Tbl(t)) => Some(t),
             _ => None,
         };
-        return Ok((get("spiderT"), get("mpathMapT"), get("mrcMpathT")));
+        return Ok(Some((get("spiderT"), get("mpathMapT"), g.remove("mrcMpathT"))));
     }
     run_lua_cache_code(path, code)
 }
 
-fn run_lua_cache_code(path: &str, code: Vec<u8>) -> Result<CacheTriple, String> {
+fn run_lua_cache_code(path: &str, code: Vec<u8>) -> Result<Option<CacheGlobals>, String> {
     with_lua(|lua| {
         let env = lua.create_table().map_err(|e| e.to_string())?;
-        lua.load(code).set_name(format!("@{path}")).set_environment(env.clone()).exec().map_err(|e| e.to_string())?;
+        let Ok(f) = lua.load(code).set_name(format!("@{path}")).set_environment(env.clone()).into_function() else {
+            return Ok(None);
+        };
+        f.call::<_, ()>(()).map_err(|e| e.to_string())?;
         let get = |n: &str| match env.get::<_, Value>(n) {
             Ok(Value::Table(t)) => Some(table_to_ltbl(&t)),
             _ => None,
         };
-        Ok((get("spiderT"), get("mpathMapT"), get("mrcMpathT")))
+        let mrc = match env.get::<_, Value>("mrcMpathT").unwrap_or(Value::Nil) {
+            Value::Nil => None,
+            v => Some(crate::lua::bridge::to_lval(&v).unwrap_or(LVal::Bool(true))),
+        };
+        Ok(Some((get("spiderT"), get("mpathMapT"), mrc)))
     })
 }
 
-/// l_readCacheFile(self, mpathA, spiderTFnA): returns the number of dirs read.
-fn l_read_cache_file(this: &Rc<RefCell<Cache>>, mpath_a: &[String], spider_t_fn_a: &[CacheDirEntry]) -> usize {
+/// l_readCacheFile(self, mpathA, spiderTFnA): returns the number of dirs read;
+/// Err where the Lua function raises an error (caught by pcall in Cache:build).
+fn l_read_cache_file(this: &Rc<RefCell<Cache>>, mpath_a: &[String], spider_t_fn_a: &[CacheDirEntry]) -> Result<usize, String> {
     dbg::start(&["Cache l_readCacheFile(mpathA, spiderTFnA)"]);
     let mut dirs_read = 0;
     let ignore_cache = cosmic::value("LMOD_IGNORE_CACHE").as_deref() == Some("yes");
     let tracing = cosmic::value("LMOD_TRACING").unwrap_or_default();
     if master_tbl().borrow().ignore_cache || ignore_cache {
         dbg::fini("Cache l_readCacheFile");
-        return dirs_read;
+        return Ok(dirs_read);
     }
 
     for entry in spider_t_fn_a {
@@ -259,15 +284,20 @@ fn l_read_cache_file(this: &Rc<RefCell<Cache>>, mpath_a: &[String], spider_t_fn_
         if modification - entry.timestamp < 0.0 {
             continue;
         }
-        let Ok((g_spider_t, g_mpath_map_t, mrc_mpath_t)) = read_lua_cache_file(&fname) else {
+        let Some((g_spider_t, g_mpath_map_t, mrc_mpath_t)) = read_lua_cache_file(&fname)? else {
             dbg::print(&["Broken cache file: ", &fname, "\n"]);
             continue;
         };
-        let Some(mrc_mpath_t) = mrc_mpath_t else {
-            let mut t = msg_args(&[("fn", fname.clone().into())]);
-            t.insert("msg".into(), "e_BrokenCacheFn".into());
-            main_control::mcp().error(&t);
-            continue;
+        let mrc_mpath_t = match mrc_mpath_t {
+            None => {
+                let mut t = msg_args(&[("fn", fname.clone().into())]);
+                t.insert("msg".into(), "e_BrokenCacheFn".into());
+                main_control::mcp().error(&t);
+                continue;
+            }
+            Some(LVal::Tbl(t)) => t,
+            // mrc:import() indexes it and fails.
+            _ => return Err(format!("mrcMpathT is not a table in {fname}")),
         };
         MRC::singleton().borrow_mut().import(&mrc_mpath_t);
 
@@ -320,7 +350,7 @@ fn l_read_cache_file(this: &Rc<RefCell<Cache>>, mpath_a: &[String], spider_t_fn_
         }
     }
     dbg::fini("Cache l_readCacheFile");
-    dirs_read
+    Ok(dirs_read)
 }
 
 /// Parse `name = value` statements as tools/serializeTbl.lua writes them:
@@ -680,7 +710,15 @@ impl Cache {
         let mut sys_dirs_read = 0;
         if !(build_fresh || check_syntax) {
             let dirs = this.borrow().system_dir_a.clone();
-            sys_dirs_read = l_read_cache_file(this, &mpath_a, &dirs);
+            match l_read_cache_file(this, &mpath_a, &dirs) {
+                Ok(n) => sys_dirs_read = n,
+                Err(_) => {
+                    l_reset_spider_t(this, true);
+                    let mut t = msg_args(&[("kind", "System".into())]);
+                    t.insert("msg".into(), "w_Broken_Cache".into());
+                    main_control::lmod_warning(t);
+                }
+            }
         }
 
         // Read user cache file if it exists and is not out-of-date.
@@ -688,7 +726,15 @@ impl Cache {
         let invalid = is_file(&this.borrow().usr_cache_invalid_fn);
         if !(build_fresh || invalid) {
             let files = this.borrow().usr_spider_t_fn_a.clone();
-            usr_dirs_read = l_read_cache_file(this, &mpath_a, &files);
+            match l_read_cache_file(this, &mpath_a, &files) {
+                Ok(n) => usr_dirs_read = n,
+                Err(_) => {
+                    l_reset_spider_t(this, false);
+                    let mut t = msg_args(&[("kind", "User".into())]);
+                    t.insert("msg".into(), "w_Broken_Cache".into());
+                    main_control::lmod_warning(t);
+                }
+            }
         }
 
         let mpath_t: BTreeMap<&str, usize> = mpath_a.iter().enumerate().map(|(i, m)| (m.as_str(), i + 1)).collect();
@@ -792,13 +838,15 @@ mod tests {
             "-- Date: x\nancient = 86400\nmrcMpathT = {}\nspiderT = {\n  [\"/a/mf\"] = { foo = { fileT = {}, dirT = {} } },\n  version = 5,\n}\nmpathMapT = {}\n",
         )
         .unwrap();
-        let (s, m, r) = read_lua_cache_file(f.to_str().unwrap()).unwrap();
+        let (s, m, r) = read_lua_cache_file(f.to_str().unwrap()).unwrap().unwrap();
         let s = s.unwrap();
         assert_eq!(s.get(&"version".into()), Some(&LVal::Int(5)));
         assert!(s.get(&"/a/mf".into()).and_then(LVal::as_tbl).is_some());
         assert_eq!(m, Some(LTbl::new()));
-        assert_eq!(r, Some(LTbl::new()));
+        assert_eq!(r, Some(LVal::Tbl(LTbl::new())));
         std::fs::write(&f, "spiderT = {").unwrap();
+        assert!(read_lua_cache_file(f.to_str().unwrap()).unwrap().is_none());
+        std::fs::write(&f, "error('x')").unwrap();
         assert!(read_lua_cache_file(f.to_str().unwrap()).is_err());
         std::fs::remove_dir_all(&dir).unwrap();
     }
