@@ -1,9 +1,10 @@
-//! Compare with outputs of the Lua code, made by tests/gen_fixtures.lua.
-use rmod_markdown::{is_markdown, supports_color, to_terminal};
+//! Compare with outputs of the Lua code, made by fixtures/markdown/gen_fixtures.lua.
+use rmod::markdown_detector::try_is_markdown as is_markdown;
+use rmod::markdown_processor::{supports_color, to_terminal_color as to_terminal};
 
 #[test]
 fn matches_lua_output() {
-    let data = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures.bin")).unwrap();
+    let data = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/markdown/fixtures.bin")).unwrap();
     let f: Vec<&str> = data.split(|&c| c == 0).map(|s| std::str::from_utf8(s).unwrap()).collect();
     let mut n = 0;
     for r in f.chunks_exact(4) {

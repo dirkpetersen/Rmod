@@ -1,5 +1,5 @@
--- Regenerate tests/fixtures.bin from the real Lua code (run from the repo root):
---   lua rmod_staging/markdown/tests/gen_fixtures.lua > rmod_staging/markdown/tests/fixtures.bin
+-- Regenerate rmod/tests/fixtures/markdown/fixtures.bin from the real Lua code (run from the repo root):
+--   lua rmod/tests/fixtures/markdown/gen_fixtures.lua > rmod/tests/fixtures/markdown/fixtures.bin
 -- Record: input \0 isMarkdown ("true"/"false"/"ERR:msg") \0 toTerminal(no color) \0 toTerminal(color) \0
 package.path = "src/?.lua;tools/?.lua;" .. package.path
 local getenv = os.getenv
