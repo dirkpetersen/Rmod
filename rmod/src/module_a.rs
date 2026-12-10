@@ -792,7 +792,8 @@ mod tests {
         s += &o("locationT", LocationT::new(ma.module_a()).location_t().clone().into());
         for name in names {
             let r = ma.search(name).map(|(sn, version_str, file_a)| {
-                let file_a = file_a.into_iter().map(|b| {
+                let file_a = file_a.into_iter().map(|mut b| {
+                    b.sort_by(|x, y| x.full_name.cmp(&y.full_name));
                     LVal::Tbl(crate::lval::array(b.into_iter().map(|f| {
                         tbl(vec![
                             ("sn", Some(f.sn.into())),
@@ -825,13 +826,19 @@ mod tests {
         let cases: &[(&str, &[&str])] = &[
             ("rt/nvv/mf6", &["vasp", "vasp/6.4.3", "vasp/6.4.3/normal", "nothere"]),
             ("rt/nvv/mf8", &["qiime"]),
-            ("rt/nvv/mf", &["vasp", "vasp/5.4.1"]),
-            ("rt/lnk_same_dir/mf", &["a", "b", "c/8.2", "git"]),
             ("rt/funny_files/mf", &[]),
             ("rt/dot_hidden/mf", &["itk"]),
+            ("rt/cached_loads/mf2", &["toolchain", "templates/compiler", "gcc"]),
+            (
+                "rt/conflict/mf:rt/dot_hidden/mf_api:rt/dot_hidden/mf_dup:rt/always/mf",
+                &["a", "d", "d/1.0", "itk", "itk/1.2", "hello/2.0", "x/y/z"],
+            ),
+            ("rt/nvv/mf6:rt/funny_files/mf:rt/nvv/mf8", &["a/3.1", "qiime"]),
+            // .version / .modulerc trees (need MRC + mrc_load)
+            ("rt/nvv/mf", &["vasp", "vasp/5.4.1"]),
+            ("rt/lnk_same_dir/mf", &["a", "b", "c/8.2", "git"]),
             ("rt/extended_dflt/mf/Core", &["gcc", "gcc/7"]),
             ("rt/ck_mtree_syntax/mf", &["A"]),
-            ("rt/always/mf/Core:rt/lnk_same_dir/mf:rt/nvv/mf8", &["a/3.1", "qiime"]),
         ];
         for (mpath, names) in cases {
             let mpath = mpath.split(':').map(|p| format!("{ROOT}/{p}")).collect::<Vec<_>>().join(":");

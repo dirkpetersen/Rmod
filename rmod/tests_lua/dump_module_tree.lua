@@ -32,5 +32,9 @@ out("isNVV", mA:isNVV())
 out("locationT", LocationT:new(mA:moduleA()):locationT())
 for i = 2, #arg do
    local sn, versionStr, fileA = mA:search(arg[i])
+   -- collectFileA uses pairs(): sort each block so the order is stable.
+   for _, blk in ipairs(fileA or {}) do
+      table.sort(blk, function(a, b) return a.fullName < b.fullName end)
+   end
    out("search", {sn = sn, versionStr = versionStr, fileA = fileA})
 end
