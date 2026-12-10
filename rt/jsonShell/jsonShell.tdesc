@@ -24,7 +24,7 @@ testdescript = {
      remove_generated_lmod_files load.json
 
      runLmod --version                                             # 1
-     LD_PRELOAD= $LUA_EXEC $projectDir/src/lmod.in.lua json load A > load.json
+     LD_PRELOAD= rmodRun $LUA_EXEC $projectDir/src/lmod.in.lua json load A > load.json
      runBase $LUA_EXEC $projectDir/proj_mgmt/jsonLoadConversion load.json
 
      HOME=$ORIG_HOME

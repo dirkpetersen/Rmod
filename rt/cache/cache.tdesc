@@ -29,7 +29,7 @@ testdescript = {
 $(outputDir)/cacheDir: $(outputDir)/last_update
 EOF
 
-     lua $(projectDir)/src/spiderCacheSupport.in.lua --descriptFn fn >> .lmodrc.lua
+     rmodRun lua $(projectDir)/src/spiderCacheSupport.in.lua --descriptFn fn >> .lmodrc.lua
      mkdir cacheDir
 
      runLmod --version        # 1
