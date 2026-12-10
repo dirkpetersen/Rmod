@@ -201,7 +201,7 @@ impl Var {
             }
         }
         let v = self.store_expanded();
-        process_dynamic_vars(&self.name, Some(value), v.as_deref(), "remove_path");
+        self.process_dynamic_vars(Some(value), v.as_deref(), "remove_path");
     }
 
     /// `Var:prepend(value, nodups, priority)`.
@@ -234,7 +234,7 @@ impl Var {
         }
         self.imin = imin;
         let v = self.store_expanded();
-        process_dynamic_vars(&self.name, Some(value), v.as_deref(), "prepend_path");
+        self.process_dynamic_vars(Some(value), v.as_deref(), "prepend_path");
     }
 
     /// `Var:append(value, nodups, priority)`.
@@ -261,7 +261,7 @@ impl Var {
         }
         self.imax = imax;
         let v = self.store_expanded();
-        process_dynamic_vars(&self.name, Some(value), v.as_deref(), "append_path");
+        self.process_dynamic_vars(Some(value), v.as_deref(), "append_path");
     }
 
     /// `Var:complete(args)`.
@@ -295,7 +295,7 @@ impl Var {
         self.vtype = "var".into();
         self.func_name = "set_var".into();
         setenv_posix(&self.name, value);
-        process_dynamic_vars(&self.name, value, value, "setenv");
+        self.process_dynamic_vars(value, value, "setenv");
     }
 
     /// `Var:pop()`: remove the top (first) entry and return it.
@@ -334,7 +334,7 @@ impl Var {
             self.imin = min2 as i64;
         }
         let v = self.store_expanded();
-        process_dynamic_vars(&self.name, v.as_deref(), v.as_deref(), "unsetenv");
+        self.process_dynamic_vars(v.as_deref(), v.as_deref(), "unsetenv");
         dbg::print(&["result: ", result.as_deref().unwrap_or("nil"), "\n"]);
         dbg::fini("Var.pop");
         result
@@ -392,7 +392,7 @@ impl Var {
         if cmd_name == "unsetenv" {
             setenv_posix(&self.name, None);
         }
-        process_dynamic_vars(&self.name, None, None, "unsetenv");
+        self.process_dynamic_vars(None, None, "unsetenv");
     }
 
     /// `Var:expand()`: the value string and the helper env vars.
@@ -604,16 +604,19 @@ fn insert_func(mut vv: PathEntry, idx: i64, is_prepend: bool, nodups: bool, prio
 }
 
 /// `l_processDynamicVars`: MODULEPATH and modulerc changes notify Lmod.
-fn process_dynamic_vars(name: &str, value: Option<&str>, total_value: Option<&str>, action: &str) {
-    match name {
-        MODULE_PATH => dynamic_mp(value, total_value, action),
-        "LMOD_MODULERC" | "LMOD_MODULERCFILE" | "MODULERCFILE" => dynamic_mrc(total_value),
-        _ => {}
+impl Var {
+    fn process_dynamic_vars(&self, value: Option<&str>, total_value: Option<&str>, action: &str) {
+        match self.name.as_str() {
+            MODULE_PATH => dynamic_mp(value, total_value, action, || self.expand().0.as_str().map(str::to_string)),
+            "LMOD_MODULERC" | "LMOD_MODULERCFILE" | "MODULERCFILE" => dynamic_mrc(total_value),
+            _ => {}
+        }
     }
 }
 
 /// `l_dynamicMP`: tell the MT and ModuleA that MODULEPATH changed.
-fn dynamic_mp(value: Option<&str>, total_value: Option<&str>, action: &str) {
+/// `mpath` is `varT[ModulePath]:expand()`, from the Var itself (varT is borrowed).
+fn dynamic_mp(value: Option<&str>, total_value: Option<&str>, action: &str, mpath: impl FnOnce() -> Option<String>) {
     dbg::start(&["Var: l_dynamicMP(value: ", value.unwrap_or("nil"), ", totalValue: ", total_value.unwrap_or("nil"), ", action: ", action, ")"]);
     let (mt, sn) = {
         let fs = crate::frame_stk::FrameStk::singleton();
@@ -631,7 +634,7 @@ fn dynamic_mp(value: Option<&str>, total_value: Option<&str>, action: &str) {
         dbg::print(&["Updating moduleA\n"]);
         let spider_cache = cosmic::value("LMOD_CACHED_LOADS").as_deref() != Some("no");
         let module_a = crate::module_a::ModuleA::singleton(spider_cache);
-        module_a.borrow_mut().update(spider_cache);
+        module_a.borrow_mut().update_mpath(spider_cache, mpath());
     }
     dbg::fini("Var: l_dynamicMP");
 }
