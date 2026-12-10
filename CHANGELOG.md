@@ -25,7 +25,18 @@ For the Lmod changes, see `README.new`.
   Lmod 9.5.1 banner.
 - Test switch: with `RMOD_BIN` set, `rt/common_funcs.sh` runs the Rust
   binary in place of the Lua scripts. The gold files do not change.
-- Known differences: hash-order iteration is sorted; site Lua runs as
-  Lua 5.4; `spider -o xmlSoftwarePage` is not available (needs LuaXML).
+- Spider cache files are read by a Rust parser for the format Lmod
+  writes, with the Lua VM as fallback. On a 20,000 module tree this is
+  faster than Lmod.
+- Bytes that are not valid UTF-8 pass through unchanged (env values,
+  modulefiles, TCL output, arguments). `LC_ALL=C` is set, as in Lmod.
+- Site Lua API for `SitePackage.lua` and hooks: all `contrib/` site
+  files work (`ExitHookA`, `epoch`, `optionTbl`, posix, lfs, ...).
+- `os.date` uses the local time zone. Internal errors print the shell
+  failure code. `computeHashSum` makes its temp file with O_EXCL.
+- Vendored with small fixes (remove when omnilua fixes them):
+  `rmod/vendor/lua-lex` (a `#` line after line 1 is a syntax error) and
+  `rmod/vendor/lua-parse` (syntax errors carry file:line).
+- Known differences: see "Known differences" in `README.md`.
 - Release criterion: all `rt/` regression tests pass against `rmod` with
   the unchanged gold files. The maintainer confirms this at release.

@@ -1,6 +1,6 @@
 [package]
 name = "rmod"
-version = "0.9.5"
+version = "0.9.5" # Cargo needs 3 parts; the release is 0.9.5.1 (src/version.rs RMOD_VERSION)
 edition = "2021"
 description = "Rust port of Lmod"
 license = "MIT"

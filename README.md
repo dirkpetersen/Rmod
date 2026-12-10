@@ -39,15 +39,27 @@ release.
 
 Rmod needs a data tree at run time: `messageDir/`, `src/tcl2lua.tcl`,
 `src/RC2lua.tcl`, `init/` and the site Lua files. Rmod finds this tree in
-`$RMOD_ROOT`. If `RMOD_ROOT` is not set, Rmod uses the source tree that it
-was built from. To use TCL modulefiles, install `tclsh`.
+`$RMOD_ROOT`. If `RMOD_ROOT` is not set, Rmod looks for
+`<dir of rmod>/../messageDir` (an installed tree). If that is not there,
+Rmod uses the source tree that it was built from, but only when that tree
+still exists and belongs to you or to root. Otherwise Rmod stops and tells
+you to set `RMOD_ROOT`. To use TCL modulefiles, install `tclsh`.
 
-### From a release tarball
+### From a release
 
-    # MAINTAINER: fill in the tarball name and URL.
-    tar xf rmod-0.9.5.1-<arch>.tar.gz -C /opt
-    export RMOD_ROOT=/opt/rmod-0.9.5.1
-    $RMOD_ROOT/bin/rmod --version      # prints: rmod 0.9.5.1
+The release page (https://github.com/dirkpetersen/Rmod/releases/tag/0.9.5.1)
+has a Linux binary (linked to glibc) for x86_64 and aarch64
+(`rmod-0.9.5.1-<target>`) and the source tree (`Lmod-0.9.5.1.tar.bz2`).
+The binary needs the data tree from the source tree:
+
+    tar xf Lmod-0.9.5.1.tar.bz2 -C /opt
+    cp rmod-0.9.5.1-x86_64-unknown-linux-gnu /opt/Lmod-0.9.5.1/rmod-bin
+    chmod +x /opt/Lmod-0.9.5.1/rmod-bin
+    export RMOD_ROOT=/opt/Lmod-0.9.5.1
+    $RMOD_ROOT/rmod-bin --version      # prints: rmod 0.9.5.1
+
+For a full site install, use configure and make (below) with
+`--with-rmodBin=<path to the binary>`.
 
 ### From source with cargo
 
@@ -64,9 +76,11 @@ and set `RMOD_ROOT` to the repository root (or to a copy of the data tree).
 ### From source with configure and make
 
 `./configure --prefix=<dir> && make install` installs the Lmod tree
-(init scripts, `messageDir`, `libexec`). MAINTAINER: state here if
-`make install` also builds and installs `rmod`. If it does not, build
-`rmod` with cargo, then link it into the installed tree as shown below.
+(init scripts, `messageDir`, `libexec`). `make install` builds `rmod`
+with cargo and installs it as `libexec/rmod`, with small `sh` wrappers
+(`lmod`, `spider`, `ml_cmd`, ...) in place of the Lua programs. Lua is not
+needed. To use a binary that is already built, pass
+`--with-rmodBin=<path>` to configure (or set `RMOD_BIN` for make).
 
 ## Switch an existing Lmod site to Rmod
 
@@ -93,18 +107,32 @@ To go back to Lmod, restore the original `lmod` file.
 
 ## Known differences
 
-MAINTAINER: complete this list before the release.
-
 - Lua `pairs()` iterates in hash order. Where Lmod uses hash order, Rmod
   uses sorted order. The output is then deterministic. The gold files pass
   on Lua 5.1 to 5.4, so they do not depend on hash order.
 - Site Lua code runs in Lua 5.4. Lua 5.1-only constructs (for example
   `setfenv`, `getfenv`, `module()`, `unpack` as a global) can fail.
-  MAINTAINER: list the constructs that were tested.
+  Lua 5.4 number rules apply: `"v"..10/2` gives `v5.0` (Lua 5.1: `v5`),
+  and `string.format("%d", 3.5)` is an error. Values that a modulefile
+  gives to `setenv` and the path functions are printed as Lmod prints them.
+- Site Lua API (`SitePackage.lua`, hooks): the API is listed in
+  `RMOD_DESIGN.md` ("Site Lua API"). All `contrib/` SitePackage files
+  work. `posix` is a global. `mcp`/`MCP` answer only questions such as
+  `name`, `mode` and `myFileName`. `Hub`, `Cache`, `ModuleA`, `MRC` and
+  `Spider` can be required, but their methods give an error. `json` has
+  only `encode`.
+- Bytes that are not valid UTF-8 pass through unchanged in environment
+  values, modulefiles, TCL output and arguments. In some file paths
+  (collections, cache files, some `.modulerc` paths) they can still fail.
+- If Rmod has an internal error during a `module` command, it prints
+  "Lmod has detected the following error" and the shell failure code
+  (`false`). Lmod prints a Lua traceback.
+- Syntax errors in site Lua files and error texts use the Lua 5.4 wording.
+- `string.gsub` with a lone `%` in the replacement does not give an error
+  (omnilua).
 - Lua runtime error messages have the Lua 5.4 text.
 - `spider -o xmlSoftwarePage` does not work. Lmod needs the LuaXML module
   for it, and Rmod does not have it. Use `jsonSoftwarePage`.
-- MAINTAINER: add other differences.
 
 ## Run the tests
 
