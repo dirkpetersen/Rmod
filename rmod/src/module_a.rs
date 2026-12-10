@@ -10,10 +10,8 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;
 
-/// fileA from collectFileA: blocks of entries {sn, fullName, version,
-/// dotHiddenCanonVs, fn, wV, pV, mpath}.
-/// shortcut: entries are `LTbl` because collection_file_a.rs owns the shape; make it a struct there.
-pub type FileA = Vec<Vec<LTbl>>;
+/// fileA from collectFileA: one block of entries per matching moduleT entry.
+pub type FileA = Vec<Vec<crate::collection_file_a::FileEntry>>;
 
 /// One moduleA element: {mpath, T, brokenA}.
 #[derive(Debug, Clone, Default)]
