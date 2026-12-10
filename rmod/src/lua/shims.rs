@@ -128,7 +128,9 @@ pub fn install(lua: &Lua) -> Result<()> {
     // The modulefile functions are globals in Lmod too (SitePackage uses them).
     for (name, f) in MODFUNCS {
         let f = *f;
-        g.set(*name, lua.create_function(move |lua, args: Args| f(lua, args))?)?;
+        // Global `load` stays Lua's builtin; the modfunc is the global `load_module`.
+        let name = if *name == "load" { "load_module" } else { *name };
+        g.set(name, lua.create_function(move |lua, args: Args| f(lua, args))?)?;
     }
 
     let preload: Table = lua.globals().get::<_, Table>("package")?.get("preload")?;
