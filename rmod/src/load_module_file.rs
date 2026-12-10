@@ -208,10 +208,15 @@ mod tests {
         }
         let root = concat!(env!("CARGO_MANIFEST_DIR"), "/..");
         let mut n = 0;
-        for (dir, _, files) in crate::tools::file_ops::dir_walk(&format!("{root}/rt")) {
-            if dir.contains("/t1") || !dir.contains("/mf") {
-                continue;
+        // Walk only rt/<test>/mf trees; dir_walk follows links, and rt/*/t1 output holds link cycles.
+        let mut dirs: Vec<(String, Vec<String>, Vec<String>)> = Vec::new();
+        for e in std::fs::read_dir(format!("{root}/rt")).unwrap().flatten() {
+            let mf = e.path().join("mf");
+            if mf.is_dir() && !mf.is_symlink() {
+                dirs.extend(crate::tools::file_ops::dir_walk(&mf.to_string_lossy()));
             }
+        }
+        for (dir, _, files) in dirs {
             for f in files.iter().filter(|f| !f.starts_with('.') && !f.ends_with(".lua")) {
                 let mf = format!("{dir}/{f}");
                 if !std::fs::read_to_string(&mf).is_ok_and(|s| s.starts_with("#%Module")) || n >= 60 {
