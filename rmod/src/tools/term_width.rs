@@ -38,7 +38,7 @@ pub fn connected2_term() -> bool {
 pub fn term_width_env() -> i64 {
     let mut env = Vec::new();
     for (k, v) in [("LMOD_LD_LIBRARY_PATH", "LD_LIBRARY_PATH"), ("LMOD_LD_PRELOAD", "LD_PRELOAD")] {
-        if let Some(val) = cosmic::value(k).filter(|s| !s.is_empty()) {
+        if let Some(val) = cosmic::with(|c| c.get(k, Some(""))).filter(|s| !s.is_empty()) {
             env.push((v.to_string(), val));
         }
     }

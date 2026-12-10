@@ -13,7 +13,7 @@ pub fn capture(cmd: &str, env_t: Option<&BTreeMap<String, Option<String>>>) -> (
     dbg::start(&["capture(", cmd, ")"]);
     let mut env: BTreeMap<String, Option<String>> = env_t.cloned().unwrap_or_default();
     for (k, v) in [("LMOD_LD_LIBRARY_PATH", "LD_LIBRARY_PATH"), ("LMOD_LD_PRELOAD", "LD_PRELOAD")] {
-        if let Some(value) = cosmic::value(k).filter(|s| !s.is_empty()) {
+        if let Some(value) = cosmic::with(|c| c.get(k, Some(""))).filter(|s| !s.is_empty()) {
             env.insert(v.to_string(), Some(value));
         }
     }
