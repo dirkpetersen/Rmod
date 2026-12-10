@@ -916,7 +916,9 @@ impl MRC {
         dbg::fini("MRC:applyWeights");
     }
     /// MRC:set_display_mode(kind)
+    /// Lua always calls it as mrc:set_display_mode() on the singleton, so build it here.
     pub fn set_display_mode(kind: &str) {
+        MRC::singleton();
         S_DISPLAY_MODE.with(|m| *m.borrow_mut() = Some(kind.to_string()));
     }
     /// MRC:sane_show_hidden(): set of show-hidden modes.
