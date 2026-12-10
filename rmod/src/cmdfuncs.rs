@@ -8,17 +8,17 @@ use crate::cmd::lmod::{usage, version};
 use crate::frame_stk::FrameStk;
 use crate::hub::{
     column_tbl, cwidth, entries, hook_ltbl, lfind, lmod_error, lmod_message, lmod_warning, msg_hook, names, ok,
-    set_prt_hdr, sv, unload_internal, unload_usr_internal, Hub, PrtHdr,
+    set_prt_hdr, sv, Hub, PrtHdr,
 };
 use crate::lval::{array, LKey, LTbl, LVal};
 use crate::main_control::{self as mc, mcp, set_mcp, MRef, MCP};
 use crate::mname::{MName, MNameArg};
-use crate::modfuncs::ArgT;
+use crate::modfuncs::{lmod_error_exit, unload_internal, unload_usr_internal, ArgT};
 use crate::mrc::MRC;
 use crate::mt::{MtFromFileArgs, MT};
 use crate::my_globals::MODULE_PATH;
 use crate::options::master_tbl;
-use crate::shells::base_shell::{self, shell};
+use crate::shells::base_shell::shell;
 use crate::spider::Spider;
 use crate::tools::banner::Banner;
 use crate::tools::beautiful_tbl::{BeautifulTbl, BeautifulTblArgs};
@@ -32,7 +32,6 @@ use crate::tools::serialize_tbl::{serialize_tbl, Opts};
 use crate::tools::string_utils::{case_independent, split, trim};
 use crate::tools::term_width::term_width;
 use crate::utils;
-use crate::var::Var;
 use crate::version;
 use std::cell::RefCell;
 use std::collections::BTreeMap;
@@ -54,26 +53,6 @@ fn err_write(s: &str) {
 fn cache_build() -> Option<CacheTbls> {
     let cache = Cache::singleton(CacheOpts { build_cache: true, ..Default::default() });
     Cache::build(&cache, false)
-}
-
-/// `LmodErrorExit(msg)` of modfuncs.lua: report msg, store it in
-/// `__LMOD_LAST_ERROR`, print the shell failure code and exit 1.
-pub fn lmod_error_exit(msg: Option<&str>) -> ! {
-    let sh = shell();
-    if let Some(msg) = msg {
-        let b64 = crate::tools::base64::encode64(msg);
-        if !utils::quiet() {
-            err_write(msg);
-        }
-        let n = utils::last_error_var_name();
-        let mut v = Var::new(n, None, false, None);
-        v.set(Some(&b64));
-        let mut var_t = base_shell::VarT::new();
-        var_t.insert(n.to_string(), Rc::new(RefCell::new(v)));
-        sh.expand(&var_t);
-    }
-    sh.report_failure();
-    utils::os_exit(1)
 }
 
 /// l_Access(mode, ...): Help and Whatis go through MC_Access.

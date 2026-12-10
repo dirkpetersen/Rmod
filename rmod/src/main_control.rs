@@ -20,6 +20,7 @@ use std::rc::Rc;
 
 use crate::frame_stk::FrameStk;
 use crate::hub::Hub;
+use crate::modfuncs::{module_stack_trace_back, unload_internal, unload_usr_internal};
 use crate::lval::{array, tbl_len, LKey, LTbl, LVal};
 use crate::mc;
 use crate::mname::MName;
@@ -497,58 +498,6 @@ fn generate_msg(kind: &str, label: &str, msg: &LTbl) -> Vec<String> {
     }
 }
 
-/// `moduleStackTraceBack(msg)` (modfuncs.lua global).
-pub fn module_stack_trace_back(msg: Option<&str>) -> String {
-    use crate::tools::beautiful_tbl::{BeautifulTbl, BeautifulTblArgs};
-    let msg = msg.unwrap_or("While processing the following module(s):\n");
-    let fs = frame_stk();
-    if fs.borrow().empty() {
-        return String::new();
-    }
-    let mut aa: Vec<Vec<String>> = vec![
-        vec!["  ".into(), "Module fullname".into(), "Module Filename".into()],
-        vec!["  ".into(), "---------------".into(), "---------------".into()],
-    ];
-    let a = fs.borrow().trace_back();
-    for m in a {
-        let mut m = m.borrow_mut();
-        aa.push(vec!["  ".into(), m.full_name().unwrap_or_default(), m.fn_().unwrap_or_default()]);
-    }
-    let bt = BeautifulTbl::new(BeautifulTblArgs { tbl: aa, ..Default::default() });
-    format!("{msg}{}", bt.build_tbl())
-}
-
-/// `unload_internal(mA)` (modfuncs.lua global).
-pub fn unload_internal(m_a: &[MRef]) -> Vec<bool> {
-    dbg_ma("unload_internal", m_a);
-    crate::mrc::MRC::set_display_mode("all");
-    let cur = mcp();
-    mcp_stack_push(cur.clone());
-    let new = cur.build_unload().unwrap_or(cur);
-    set_mcp(new.clone());
-    let b = new.unload(m_a);
-    set_mcp(mcp_stack_pop());
-    dbg::print(&["Setting mcp to ", mcp().name(), "\n"]);
-    dbg::fini("unload_internal");
-    b
-}
-
-/// `unload_usr_internal(mA, force)` (modfuncs.lua global).
-pub fn unload_usr_internal(m_a: &[MRef], force: bool) -> Vec<bool> {
-    if dbg::active() {
-        dbg::start(&["unload_usr_internal(mA={", &m_a_list(m_a), "},force=", &force.to_string(), ")"]);
-    }
-    crate::mrc::MRC::set_display_mode("all");
-    mcp_stack_push(mcp());
-    let new = build("unload", None);
-    set_mcp(new.clone());
-    let b = unload_usr(new.as_ref(), m_a, force);
-    set_mcp(mcp_stack_pop());
-    dbg::print(&["Setting mcp to ", mcp().name(), "\n"]);
-    dbg::fini("unload_usr_internal");
-    b
-}
-
 // ---- user load registry ----
 
 /// l_registerUserLoads(mA)
@@ -965,7 +914,7 @@ pub fn error(_mc: &dyn MainControl, msg: &LTbl) {
         s_a.push(module_stack_trace_back(None));
         s_a.push("\n".into());
     }
-    crate::utils::lmod_error_exit(Some(&s_a.concat()))
+    crate::modfuncs::lmod_error_exit(Some(&s_a.concat()))
 }
 
 /// MainControl.quiet.

@@ -14,6 +14,7 @@ use crate::lua::sandbox::with_lua;
 use crate::lval::{array, tbl_len, LKey, LTbl, LVal};
 use crate::main_control::{self as mc, mcp, set_mcp, MRef, MCP};
 use crate::mname::{EntryT, MName};
+use crate::modfuncs::{module_stack_trace_back, unload_internal, unload_usr_internal};
 use crate::module_a::{AvailEntry, DefaultEntry, ModuleA};
 use crate::mrc::{ForbiddenT, ModT, MRC};
 use crate::mt::{ListEntry, ListResult, MT};
@@ -211,58 +212,6 @@ fn hook_mname(name: &str, mref: &MRef) {
             dbg::print(&["hook ", name, ": ", &e.to_string(), "\n"]);
         }
     });
-}
-
-/// `unload_internal(mA)` of modfuncs.lua.
-pub fn unload_internal(m_a: &[MRef]) -> Vec<bool> {
-    if dbg::active() {
-        dbg::start(&["unload_internal(mA={", &mc::m_a_list(m_a), "})"]);
-    }
-    MRC::set_display_mode("all");
-    mc::mcp_stack_push(mcp());
-    if let Some(u) = mcp().build_unload() {
-        set_mcp(u);
-    }
-    let b = mcp().unload(m_a);
-    set_mcp(mc::mcp_stack_pop());
-    dbg::print(&["Setting mcp to ", mcp().name(), "\n"]);
-    dbg::fini("unload_internal");
-    b
-}
-
-/// `unload_usr_internal(mA, force)` of modfuncs.lua.
-pub fn unload_usr_internal(m_a: &[MRef], force: bool) -> Vec<bool> {
-    if dbg::active() {
-        dbg::start(&["unload_usr_internal(mA={", &mc::m_a_list(m_a), "},force=", &force.to_string(), ")"]);
-    }
-    MRC::set_display_mode("all");
-    mc::mcp_stack_push(mcp());
-    set_mcp(mc::build("unload", None));
-    let b = mc::unload_usr(&*mcp(), m_a, force);
-    set_mcp(mc::mcp_stack_pop());
-    dbg::print(&["Setting mcp to ", mcp().name(), "\n"]);
-    dbg::fini("unload_usr_internal");
-    b
-}
-
-/// `moduleStackTraceBack(msg)` of modfuncs.lua.
-pub fn module_stack_trace_back(msg: Option<&str>) -> String {
-    let fstk = FrameStk::singleton();
-    if fstk.borrow().empty() {
-        return String::new();
-    }
-    let msg = msg.unwrap_or("While processing the following module(s):\n");
-    let mut aa: Vec<Vec<String>> = vec![
-        vec!["  ".into(), "Module fullname".into(), "Module Filename".into()],
-        vec!["  ".into(), "---------------".into(), "---------------".into()],
-    ];
-    let a = fstk.borrow().trace_back();
-    for m in a {
-        let mut m = m.borrow_mut();
-        aa.push(vec!["  ".into(), m.full_name().unwrap_or_default(), m.fn_().unwrap_or_default()]);
-    }
-    let bt = BeautifulTbl::new(BeautifulTblArgs { tbl: aa, ..Default::default() });
-    format!("{msg}{}", bt.build_tbl())
 }
 
 fn new_mref(s_type: &str, name: &str) -> MRef {

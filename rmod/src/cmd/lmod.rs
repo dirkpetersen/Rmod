@@ -380,7 +380,7 @@ pub fn main(args: Vec<String>) -> i32 {
     }
 
     let Some((_, cmd_t)) = found else {
-        cf::lmod_error_exit(Some(&format!("{}{}\n", version(), usage())));
+        crate::modfuncs::lmod_error_exit(Some(&format!("{}{}\n", version(), usage())));
     };
 
     // Do the work of Lmod.
@@ -458,7 +458,7 @@ pub fn main(args: Vec<String>) -> i32 {
     }
 
     if utils::get_status_flag() {
-        cf::lmod_error_exit(None);
+        crate::modfuncs::lmod_error_exit(None);
     }
     let _ = std::io::stdout().flush();
     let _ = std::io::stderr().flush();
