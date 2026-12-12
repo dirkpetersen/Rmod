@@ -167,7 +167,11 @@ def main():
     shutil.copytree(HERE / "assets", OUT / "assets")
 
     # pandoc drops a label that sits on a page title: link to the page then
-    ids = {p.name: set(re.findall(r'id="([^"]+)"', p.read_text(encoding="utf-8"))) for p in OUT.glob("*.md")}
+    # Markdown headings (README.md) get an id from their text, too.
+    # shortcut: simple slug (no punctuation, spaces to "-"); fine for plain ASCII headings.
+    slug = lambda h: re.sub(r"[^\w\- ]", "", h).strip().lower().replace(" ", "-")
+    ids = {p.name: set(re.findall(r'id="([^"]+)"', t)) | {slug(h) for h in re.findall(r"^#+ (.+)$", t, re.M)}
+           for p in OUT.glob("*.md") for t in [p.read_text(encoding="utf-8")]}
     for p in OUT.glob("*.md"):
         text = p.read_text(encoding="utf-8")
         fixed = re.sub(r"\]\(([\w.-]+\.md)#([^)\s]+)\)",
