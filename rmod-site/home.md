@@ -2,6 +2,22 @@
 
 ![Rmod: Lmod environment modules, ported to Rust](assets/banner.svg)
 
+## Quick install
+
+This command installs Rmod for your user. After it, the `module` and `ml`
+commands of your cluster use Rmod in place of Lmod. You do not need root.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/dirkpetersen/Rmod/Rmod/install.sh | sh
+```
+
+Then start a new shell and run `module avail`. The installer puts Rmod in
+`~/.local/share/rmod` and adds one line to `~/.bashrc`. Batch jobs use Rmod
+too. To go back to Lmod, remove that line. It works on Linux (x86_64 and
+aarch64) with bash. For TCL modulefiles, `tclsh` must be installed. To
+switch a whole site, read
+[Switch an existing Lmod site to Rmod](rmod.md#switch-an-existing-lmod-site-to-rmod).
+
 Rmod is a port of [Lmod](https://github.com/TACC/Lmod) to Rust. Rmod
 0.9.5.1 follows Lmod 9.5.1. It is a drop-in replacement for Lmod:
 
